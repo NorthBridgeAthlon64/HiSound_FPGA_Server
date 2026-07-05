@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE gowin-synthesis-project>
+<Project>
+    <Version>beta</Version>
+    <Device id="GW1NSR-4C" package="QFN48P" speed="6" partNumber="GW1NSR-LV4CQN48PC6/I5"/>
+    <FileList>
+        <File path="D:\GowinProject\TangNano4k\Project\HiSound_Server\src\pll_i2s_44_1k\pll_i2s_44_1k.v" type="verilog"/>
+        <File path="D:\GowinProject\TangNano4k\Project\HiSound_Server\src\pll_i2s_48k\pll_i2s_48k.v" type="verilog"/>
+        <File path="D:\GowinProject\TangNano4k\Project\HiSound_Server\src\i2s_clk_gen.v" type="verilog"/>
+        <File path="D:\GowinProject\TangNano4k\Project\HiSound_Server\src\i2s_clk_mux2.v" type="verilog"/>
+        <File path="D:\GowinProject\TangNano4k\Project\HiSound_Server\src\i2s_clk_top.v" type="verilog"/>
+        <File path="D:\GowinProject\TangNano4k\Project\HiSound_Server\src\i2s_data_mux4.v" type="verilog"/>
+        <File path="D:\GowinProject\TangNano4k\Project\HiSound_Server\src\i2s_dual_pll_sync.v" type="verilog"/>
+        <File path="D:\GowinProject\TangNano4k\Project\HiSound_Server\src\i2s_pll_wrapper.v" type="verilog"/>
+    </FileList>
+    <OptionList>
+        <Option type="disable_insert_pad" value="0"/>
+        <Option type="global_freq" value="50.000"/>
+        <Option type="looplimit" value="2000"/>
+        <Option type="output_file" value="D:\GowinProject\TangNano4k\Project\HiSound_Server\impl\gwsynthesis\HiSound_Server.vg"/>
+        <Option type="print_all_synthesis_warning" value="0"/>
+        <Option type="ram_rw_check" value="0"/>
+        <Option type="vcc" value="1.2"/>
+        <Option type="verilog_language" value="verilog-2001"/>
+        <Option type="vhdl_language" value="vhdl-1993"/>
+    </OptionList>
+</Project>

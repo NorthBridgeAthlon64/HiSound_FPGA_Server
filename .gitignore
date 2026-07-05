@@ -1,0 +1,8 @@
+# Gowin IDE user-specific
+*.gprj.user
+
+# Synthesis temporary files
+impl/temp/
+
+# Synthesis logs (optional, keep or ignore)
+# impl/gwsynthesis/*.log

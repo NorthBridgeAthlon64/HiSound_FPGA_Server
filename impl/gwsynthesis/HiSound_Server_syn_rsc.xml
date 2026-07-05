@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Module name="i2s_clk_top" T_Register="32(0)" T_Alu="11(0)" T_Lut="36(0)">
+ <SubModule name="u_pll">
+  <SubModule name="pll_48k"/>
+  <SubModule name="pll_44k1"/>
+ </SubModule>
+ <SubModule name="u_mux" Lut="2" T_Lut="2(2)"/>
+ <SubModule name="u_sync" Register="17" Alu="11" Lut="8" T_Register="17(17)" T_Alu="11(11)" T_Lut="8(8)"/>
+ <SubModule name="u_clkgen" Register="15" Lut="22" T_Register="15(15)" T_Lut="22(22)"/>
+ <SubModule name="mux4" Lut="4" T_Lut="4(4)"/>
+</Module>
