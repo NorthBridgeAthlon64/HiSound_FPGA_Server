@@ -23,6 +23,7 @@
         <Option type="output_file" value="D:\GowinProject\TangNano4k\Project\HiSound_Server\impl\gwsynthesis\HiSound_Server.vg"/>
         <Option type="print_all_synthesis_warning" value="0"/>
         <Option type="ram_rw_check" value="0"/>
+        <Option type="top_module" value="i2s_clk_top"/>
         <Option type="vcc" value="1.2"/>
         <Option type="verilog_language" value="verilog-2001"/>
         <Option type="vhdl_language" value="vhdl-1993"/>

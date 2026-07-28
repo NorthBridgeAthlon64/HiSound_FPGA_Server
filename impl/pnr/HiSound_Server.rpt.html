@@ -79,7 +79,7 @@ table.detail_table th.label {  min-width: 8%; width: 8%; }
 </tr>
 <tr>
 <td class="label">Created Time</td>
-<td>Tue Jul 28 19:52:58 2026
+<td>Tue Jul 28 21:28:13 2026
 </td>
 </tr>
 <tr>
@@ -93,24 +93,24 @@ table.detail_table th.label {  min-width: 8%; width: 8%; }
 <tr>
 <td class="label">Place & Route Process</td>
 <td>Running placement:
-   Placement Phase 0: CPU time = 0h 0m 0.002s, Elapsed time = 0h 0m 0.002s
-   Placement Phase 1: CPU time = 0h 0m 0.044s, Elapsed time = 0h 0m 0.044s
-   Placement Phase 2: CPU time = 0h 0m 0.001s, Elapsed time = 0h 0m 0s
-   Placement Phase 3: CPU time = 0h 0m 0.447s, Elapsed time = 0h 0m 0.448s
-   Total Placement: CPU time = 0h 0m 0.494s, Elapsed time = 0h 0m 0.494s
+   Placement Phase 0: CPU time = 0h 0m 0.003s, Elapsed time = 0h 0m 0.003s
+   Placement Phase 1: CPU time = 0h 0m 0.037s, Elapsed time = 0h 0m 0.037s
+   Placement Phase 2: CPU time = 0h 0m 0s, Elapsed time = 0h 0m 0.001s
+   Placement Phase 3: CPU time = 0h 0m 0.447s, Elapsed time = 0h 0m 0.446s
+   Total Placement: CPU time = 0h 0m 0.487s, Elapsed time = 0h 0m 0.487s
 Running routing:
    Routing Phase 0: CPU time = 0h 0m 0s, Elapsed time = 0h 0m 0s
-   Routing Phase 1: CPU time = 0h 0m 2s, Elapsed time = 0h 0m 2s
-   Routing Phase 2: CPU time = 0h 0m 0.038s, Elapsed time = 0h 0m 0.037s
+   Routing Phase 1: CPU time = 0h 0m 0.107s, Elapsed time = 0h 0m 0.107s
+   Routing Phase 2: CPU time = 0h 0m 0.035s, Elapsed time = 0h 0m 0.034s
    Routing Phase 3: CPU time = 0h 0m 0s, Elapsed time = 0h 0m 0s
-   Total Routing: CPU time = 0h 0m 2s, Elapsed time = 0h 0m 2s
+   Total Routing: CPU time = 0h 0m 0.142s, Elapsed time = 0h 0m 0.141s
 Generate output files:
-   CPU time = 0h 0m 0.355s, Elapsed time = 0h 0m 0.356s
+   CPU time = 0h 0m 0.325s, Elapsed time = 0h 0m 0.326s
 </td>
 </tr>
 <tr>
 <td class="label">Total Time and Memory Usage</td>
-<td>CPU time = 0h 0m 3s, Elapsed time = 0h 0m 3s, Peak memory usage = 370MB</td>
+<td>CPU time = 0h 0m 0.954s, Elapsed time = 0h 0m 0.954s, Peak memory usage = 374MB</td>
 </tr>
 </table>
 <br/>
@@ -125,12 +125,12 @@ Generate output files:
 </tr>
 <tr>
 <td class="label">Logic</td>
-<td>26/4608</td>
-<td><1%</td>
+<td>48/4608</td>
+<td>2%</td>
 </tr>
 <tr>
 <td class="label">&nbsp &nbsp --LUT,ALU,ROM16</td>
-<td>26(14 LUT, 12 ALU, 0 ROM16)</td>
+<td>48(36 LUT, 12 ALU, 0 ROM16)</td>
 <td>-</td>
 </tr>
 <tr>
@@ -140,7 +140,7 @@ Generate output files:
 </tr>
 <tr>
 <td class="label">Register</td>
-<td>17/3573</td>
+<td>30/3573</td>
 <td><1%</td>
 </tr>
 <tr>
@@ -150,7 +150,7 @@ Generate output files:
 </tr>
 <tr>
 <td class="label">&nbsp &nbsp --Logic Register as FF</td>
-<td>17/3456</td>
+<td>30/3456</td>
 <td><1%</td>
 </tr>
 <tr>
@@ -165,8 +165,8 @@ Generate output files:
 </tr>
 <tr>
 <td class="label">CLS</td>
-<td>18/2304</td>
-<td><1%</td>
+<td>30/2304</td>
+<td>2%</td>
 </tr>
 <tr>
 <td class="label">I/O Port</td>
@@ -227,8 +227,8 @@ Generate output files:
 </tr>
 <tr>
 <td class="label">PRIMARY</td>
-<td>6/8</td>
-<td>75%</td>
+<td>3/8</td>
+<td>38%</td>
 </tr>
 <tr>
 <td class="label">LW</td>
@@ -242,8 +242,8 @@ Generate output files:
 </tr>
 <tr>
 <td class="label">CLKDIV</td>
-<td>4/6</td>
-<td>67%</td>
+<td>1/6</td>
+<td>17%</td>
 </tr>
 <tr>
 <td class="label">DCS</td>
@@ -275,44 +275,14 @@ Generate output files:
 <td> RIGHT</td>
 </tr>
 <tr>
-<td class="label">mclk0_d</td>
+<td class="label">u_clkgen/mclk_int</td>
 <td>PRIMARY</td>
-<td> LEFT RIGHT</td>
-</tr>
-<tr>
-<td class="label">bclk2_d</td>
-<td>PRIMARY</td>
-<td> LEFT RIGHT</td>
-</tr>
-<tr>
-<td class="label">fsclk2_d</td>
-<td>PRIMARY</td>
-<td> LEFT RIGHT</td>
-</tr>
-<tr>
-<td class="label">u_clkgen/bclk_div8</td>
-<td>PRIMARY</td>
-<td> LEFT</td>
+<td> RIGHT</td>
 </tr>
 <tr>
 <td class="label">pll_4x</td>
 <td>HCLK</td>
 <td>BANK2_BANK3_HCLK1</td>
-</tr>
-<tr>
-<td class="label">mclk0_d</td>
-<td>HCLK</td>
-<td>BANK0_BANK1_HCLK1</td>
-</tr>
-<tr>
-<td class="label">bclk2_d</td>
-<td>HCLK</td>
-<td>BANK4_BANK5_HCLK1</td>
-</tr>
-<tr>
-<td class="label">u_clkgen/bclk_div8</td>
-<td>HCLK</td>
-<td>BANK4_BANK5_HCLK0</td>
 </tr>
 </table>
 <br/>

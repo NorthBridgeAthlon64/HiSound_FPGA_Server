@@ -20,8 +20,6 @@ Compiling module 'i2s_clk_dcs'("D:\GowinProject\TangNano4k\Project\HiSound_Serve
 Compiling module 'i2s_dual_pll_sync'("D:\GowinProject\TangNano4k\Project\HiSound_Server\src\i2s_dual_pll_sync.v":1)
 Compiling module 'i2s_clk_gen'("D:\GowinProject\TangNano4k\Project\HiSound_Server\src\i2s_clk_gen.v":1)
 Compiling module 'i2s_clk_div8'("D:\GowinProject\TangNano4k\Project\HiSound_Server\src\i2s_clk_div8\i2s_clk_div8.v":10)
-Compiling module 'i2s_clk_div4'("D:\GowinProject\TangNano4k\Project\HiSound_Server\src\i2s_clk_div4\i2s_clk_div4.v":10)
-WARN  (EX1998) : Net 'bclk_internal' does not have a driver("D:\GowinProject\TangNano4k\Project\HiSound_Server\src\i2s_clk_gen.v":100)
 Compiling module 'i2s_data_mux4'("D:\GowinProject\TangNano4k\Project\HiSound_Server\src\i2s_data_mux4.v":1)
 NOTE  (EX0101) : Current top module is "i2s_clk_top"
 [5%] Running netlist conversion ...
