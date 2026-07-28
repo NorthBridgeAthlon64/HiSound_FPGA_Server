@@ -3,8 +3,12 @@
 <Project>
     <Template>FPGA</Template>
     <Version>5</Version>
-    <Device name="GW1NSR-4C" pn="GW1NSR-LV4CQN48PC6/I5">gw1nsr4c-000</Device>
+    <Device name="GW1NSR-4C" pn="GW1NSR-LV4CQN48PC7/I6">gw1nsr4c-009</Device>
     <FileList>
+        <File path="src/i2s_clk_dcs/i2s_clk_dcs.v" type="file.verilog" enable="1"/>
+        <File path="src/i2s_clk_div2/i2s_clk_div2.v" type="file.verilog" enable="1"/>
+        <File path="src/i2s_clk_div4/i2s_clk_div4.v" type="file.verilog" enable="1"/>
+        <File path="src/i2s_clk_div8/i2s_clk_div8.v" type="file.verilog" enable="1"/>
         <File path="src/i2s_clk_gen.v" type="file.verilog" enable="1"/>
         <File path="src/i2s_clk_mux2.v" type="file.verilog" enable="1"/>
         <File path="src/i2s_clk_top.v" type="file.verilog" enable="1"/>

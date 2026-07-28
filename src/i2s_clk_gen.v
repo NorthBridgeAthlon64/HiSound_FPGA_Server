@@ -3,11 +3,11 @@ module i2s_clk_gen(
     input wire locked,         // PLL锁定状态
     input wire reset,         //  高电平复位
     
-    output reg mclk,                // 主时钟 MCLK
-    output reg bclk,                // 位时钟 BCLK
-    output reg fsclk                 // 帧时钟 FSCLK (LRCK)
+    output wire mclk,                // 主时钟 MCLK
+    output wire bclk,                // 位时钟 BCLK
+    output wire fsclk                 // 帧时钟 FSCLK (LRCK)
 );
-    
+/*
     // MCLK: PLL/8  (98.304/8=12.288 或 90.3168/8=11.2896)
     localparam MCLK_HALF = 4;           //8分频 → 半周期=4
     localparam MCLK_CNT_WIDTH = 3;      //计数器位宽(0~3)
@@ -23,50 +23,80 @@ module i2s_clk_gen(
     reg [MCLK_CNT_WIDTH-1:0]  mclk_cnt;
     reg [BCLK_CNT_WIDTH-1:0]  bclk_cnt;
     reg [FSCLK_CNT_WIDTH-1:0] fsclk_cnt;
+*/
 
-    //mclk = 24.576 * 4 / 8 = 12.288Mhz 计数器技术到一半即翻转电平
-    always @(posedge pll_4x or posedge reset) begin
-        if (reset) begin
-            mclk_cnt <= 3'b0;
-            mclk <= 1'b0;
-        end else if (locked) begin
-            if (mclk_cnt == MCLK_HALF - 1) begin
-                mclk_cnt <= 3'b0;
-                mclk <= ~mclk;
-            end else begin
-                mclk_cnt <= mclk_cnt + 1'b1;
-            end
-        end
-    end
+    wire bclk_div8;
 
-    //bclk = 24.576 *4 / 32 = 3.072Mhz 计数器计数到一半即翻转电平
-    always @(posedge pll_4x or posedge reset) begin
-        if (reset) begin
-            bclk_cnt <= 5'b0;
-            bclk <= 1'b0;
-        end else if (locked) begin
-            if (bclk_cnt == BCLK_HALF - 1) begin
-                bclk_cnt <= 5'b0;
-                bclk <= ~bclk;
-            end else begin
-                bclk_cnt <= bclk_cnt + 1'b1;
-            end
-        end
-    end
+    //mclk = 24.576 * 4 / 8 = 12.288Mhz
+//    always @(posedge pll_4x or posedge reset) begin
+//        if (reset) begin
+//            mclk_cnt <= 3'b0;
+//            mclk <= 1'b0;
+//        end else if (locked) begin
+//            if (mclk_cnt == MCLK_HALF - 1) begin
+//                mclk_cnt <= 3'b0;
+//                mclk <= ~mclk;
+//            end else begin
+//                mclk_cnt <= mclk_cnt + 1'b1;
+//            end
+//        end
+//    end
 
-    //fsclk: 翻转点偏移半BCLK，对齐BCLK下降沿
-    always @(posedge pll_4x or posedge reset) begin
-        if (reset) begin
-            fsclk_cnt <= 10'b0;
-            fsclk <= 1'b0;
-        end else if (locked) begin
-            if (fsclk_cnt == FSCLK_HALF - 1) begin
-                fsclk_cnt <= 10'b0;
-                fsclk <= ~fsclk;
-            end else begin
-                fsclk_cnt <= fsclk_cnt + 1'b1;
-            end
-        end
-    end
+    //mclk = 24.576 * 4 / 8 = 12.288Mhz
+    i2s_clk_div8 div8(
+        .clkout(mclk), 
+        .hclkin(pll_4x), 
+        .resetn(!reset)
+    );
+
+    //bclk = 24.576 * 4 / 32 = 3.072Mhz
+//    always @(posedge pll_4x or posedge reset) begin
+//        if (reset) begin
+//            bclk_cnt <= 5'b0;
+//            bclk <= 1'b0;
+//        end else if (locked) begin
+//            if (bclk_cnt == BCLK_HALF - 1) begin
+//                bclk_cnt <= 5'b0;
+//                bclk <= ~bclk;
+//            end else begin
+//                bclk_cnt <= bclk_cnt + 1'b1;
+//            end
+//        end
+//    end
+
+    //bclk = 24.576 * 4 / 32 = 3.072Mhz
+    i2s_clk_div4 div4(
+        .clkout(bclk), 
+        .hclkin(mclk), 
+        .resetn(!reset) 
+    );
+
+    //fsclk: 24.576 * 4 / 2048 = 3.072Mhz
+//    always @(posedge pll_4x or posedge reset) begin
+//        if (reset) begin
+//            fsclk_cnt <= 10'b0;
+//            fsclk <= 1'b0;
+//        end else if (locked) begin
+//            if (fsclk_cnt == FSCLK_HALF - 1) begin
+//                fsclk_cnt <= 10'b0;
+//                fsclk <= ~fsclk;
+//            end else begin
+//                fsclk_cnt <= fsclk_cnt + 1'b1;
+//            end
+//        end
+//    end
+
+    //fsclk: 24.576 * 4 / 2048 = 3.072Mhz
+    i2s_clk_div8 div8_2(
+        .clkout(bclk_div8), 
+        .hclkin(bclk), 
+        .resetn(!reset)
+    );
+
+    i2s_clk_div8 div8_3(
+        .clkout(fsclk), 
+        .hclkin(bclk_div8), 
+        .resetn(!reset) 
+    );
 
 endmodule

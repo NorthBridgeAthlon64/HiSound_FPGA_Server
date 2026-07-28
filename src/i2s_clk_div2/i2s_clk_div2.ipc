@@ -1,0 +1,10 @@
+[General]
+ipc_version=4
+file=i2s_clk_div2
+module=i2s_clk_div2
+target_device=gw1nsr4c-009
+type=clock_clkdiv2
+version=1.0
+
+[Config]
+Language=0

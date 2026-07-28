@@ -1,389 +1,979 @@
 //
 //Written by GowinSynthesis
-//Tool Version "V1.9.11.03 Education"
-//Sun Jul  5 11:37:34 2026
+//Tool Version "V1.9.12.02_SP1 (64-bit)"
+//Tue Jul 28 19:52:53 2026
 
 //Source file index table:
-//file0 "\D:/GowinProject/TangNano4k/Project/HiSound_Server/src/pll_i2s_44_1k/pll_i2s_44_1k.v"
-//file1 "\D:/GowinProject/TangNano4k/Project/HiSound_Server/src/pll_i2s_48k/pll_i2s_48k.v"
-//file2 "\D:/GowinProject/TangNano4k/Project/HiSound_Server/src/i2s_clk_gen.v"
-//file3 "\D:/GowinProject/TangNano4k/Project/HiSound_Server/src/i2s_clk_mux2.v"
-//file4 "\D:/GowinProject/TangNano4k/Project/HiSound_Server/src/i2s_clk_top.v"
-//file5 "\D:/GowinProject/TangNano4k/Project/HiSound_Server/src/i2s_data_mux4.v"
-//file6 "\D:/GowinProject/TangNano4k/Project/HiSound_Server/src/i2s_dual_pll_sync.v"
-//file7 "\D:/GowinProject/TangNano4k/Project/HiSound_Server/src/i2s_pll_wrapper.v"
-`pragma protect begin_protected
-`pragma protect version="2.3"
-`pragma protect author="default"
-`pragma protect author_info="default"
-`pragma protect encrypt_agent="GOWIN"
-`pragma protect encrypt_agent_info="GOWIN Encrypt Version 2.3"
-
-`pragma protect encoding=(enctype="base64", line_length=76, bytes=256)
-`pragma protect key_keyowner="GOWIN",key_keyname="GWK2023-09",key_method="rsa"
-`pragma protect key_block
-cEc4uTHG+XH8LEl7xm8AfB4PMc3sheUEkDQRbYrMIfeIVSNCAeLqh/hrS2QQZ7EizfwP9IXblMTg
-FD+b9gRWQjSOAc2WqqNNiMvMFVTW1LpIHxc+0eIDwCODAzgJCa/a5SI4KICT+XTVpsgExskAp6hM
-z5K1BRNWh+DWeJMLkBTh5MXR/nEdUk1tQcHLYRnPTN1AiAxsHyUVtanLCDXjpjBEU4eV4LJzTB3/
-3dXc8RXFb68He0UalaMiDgDIF2dg2yu32/1AbGkuhBQSxHSHSWLo3jWB2kK5XYAIohZNaJDXUyV2
-oSV/oQvz9lNIKtGSL9xf8hFGraamBBkNFRnPhA==
-
-`pragma protect encoding=(enctype="base64", line_length=76, bytes=20112)
-`pragma protect data_keyowner="default-ip-vendor"
-`pragma protect data_keyname="default-ip-key"
-`pragma protect data_method="aes128-cfb"
-`pragma protect data_block
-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
-`pragma protect end_protected
+//file0 "\D:/GowinProject/TangNano4k/Project/HiSound_Server/src/i2s_clk_dcs/i2s_clk_dcs.v"
+//file1 "\D:/GowinProject/TangNano4k/Project/HiSound_Server/src/i2s_clk_gen.v"
+//file2 "\D:/GowinProject/TangNano4k/Project/HiSound_Server/src/i2s_clk_mux2.v"
+//file3 "\D:/GowinProject/TangNano4k/Project/HiSound_Server/src/i2s_clk_top.v"
+//file4 "\D:/GowinProject/TangNano4k/Project/HiSound_Server/src/i2s_data_mux4.v"
+//file5 "\D:/GowinProject/TangNano4k/Project/HiSound_Server/src/i2s_dual_pll_sync.v"
+//file6 "\D:/GowinProject/TangNano4k/Project/HiSound_Server/src/i2s_pll_wrapper.v"
+//file7 "\D:/GowinProject/TangNano4k/Project/HiSound_Server/src/pll_i2s_44_1k/pll_i2s_44_1k.v"
+//file8 "\D:/GowinProject/TangNano4k/Project/HiSound_Server/src/pll_i2s_48k/pll_i2s_48k.v"
+//file9 "\D:/GowinProject/TangNano4k/Project/HiSound_Server/src/i2s_clk_div4/i2s_clk_div4.v"
+//file10 "\D:/GowinProject/TangNano4k/Project/HiSound_Server/src/i2s_clk_div8/i2s_clk_div8.v"
+`timescale 100 ps/100 ps
+module pll_i2s_48k (
+  clk_24_576_d,
+  reset_27,
+  pll_4x_48k
+)
+;
+input clk_24_576_d;
+input reset_27;
+output pll_4x_48k;
+wire clkoutp_o;
+wire clkoutd_o;
+wire clkoutd3_o;
+wire locked_48k;
+wire VCC;
+wire GND;
+  PLLVR pllvr_inst (
+    .CLKOUT(pll_4x_48k),
+    .CLKOUTP(clkoutp_o),
+    .CLKOUTD(clkoutd_o),
+    .CLKOUTD3(clkoutd3_o),
+    .LOCK(locked_48k),
+    .CLKIN(clk_24_576_d),
+    .CLKFB(GND),
+    .FBDSEL({GND,GND,GND,GND,GND,GND}),
+    .IDSEL({GND,GND,GND,GND,GND,GND}),
+    .ODSEL({GND,GND,GND,GND,GND,GND}),
+    .DUTYDA({GND,GND,GND,GND}),
+    .PSDA({GND,GND,GND,GND}),
+    .FDLY({GND,GND,GND,GND}),
+    .RESET(reset_27),
+    .RESET_P(GND),
+    .VREN(VCC) 
+);
+defparam pllvr_inst.CLKFB_SEL="internal";
+defparam pllvr_inst.CLKOUTD3_SRC="CLKOUT";
+defparam pllvr_inst.CLKOUTD_BYPASS="false";
+defparam pllvr_inst.CLKOUTD_SRC="CLKOUT";
+defparam pllvr_inst.CLKOUTP_BYPASS="false";
+defparam pllvr_inst.CLKOUTP_DLY_STEP=0;
+defparam pllvr_inst.CLKOUTP_FT_DIR=1'b1;
+defparam pllvr_inst.CLKOUT_BYPASS="false";
+defparam pllvr_inst.CLKOUT_DLY_STEP=0;
+defparam pllvr_inst.CLKOUT_FT_DIR=1'b1;
+defparam pllvr_inst.DEVICE="GW1NSR-4C";
+defparam pllvr_inst.DUTYDA_SEL="1000";
+defparam pllvr_inst.DYN_DA_EN="true";
+defparam pllvr_inst.DYN_FBDIV_SEL="false";
+defparam pllvr_inst.DYN_IDIV_SEL="false";
+defparam pllvr_inst.DYN_ODIV_SEL="false";
+defparam pllvr_inst.DYN_SDIV_SEL=2;
+defparam pllvr_inst.FBDIV_SEL=3;
+defparam pllvr_inst.FCLKIN="24.576";
+defparam pllvr_inst.IDIV_SEL=0;
+defparam pllvr_inst.ODIV_SEL=8;
+defparam pllvr_inst.PSDA_SEL="0000";
+  VCC VCC_cZ (
+    .V(VCC)
+);
+  GND GND_cZ (
+    .G(GND)
+);
+endmodule /* pll_i2s_48k */
+module pll_i2s_44_1k (
+  clk_22_5792_d,
+  reset_27,
+  pll_4x_44k1
+)
+;
+input clk_22_5792_d;
+input reset_27;
+output pll_4x_44k1;
+wire clkoutp_o;
+wire clkoutd_o;
+wire clkoutd3_o;
+wire locked_44k1;
+wire VCC;
+wire GND;
+  PLLVR pllvr_inst (
+    .CLKOUT(pll_4x_44k1),
+    .CLKOUTP(clkoutp_o),
+    .CLKOUTD(clkoutd_o),
+    .CLKOUTD3(clkoutd3_o),
+    .LOCK(locked_44k1),
+    .CLKIN(clk_22_5792_d),
+    .CLKFB(GND),
+    .FBDSEL({GND,GND,GND,GND,GND,GND}),
+    .IDSEL({GND,GND,GND,GND,GND,GND}),
+    .ODSEL({GND,GND,GND,GND,GND,GND}),
+    .DUTYDA({GND,GND,GND,GND}),
+    .PSDA({GND,GND,GND,GND}),
+    .FDLY({GND,GND,GND,GND}),
+    .RESET(reset_27),
+    .RESET_P(GND),
+    .VREN(VCC) 
+);
+defparam pllvr_inst.CLKFB_SEL="internal";
+defparam pllvr_inst.CLKOUTD3_SRC="CLKOUT";
+defparam pllvr_inst.CLKOUTD_BYPASS="false";
+defparam pllvr_inst.CLKOUTD_SRC="CLKOUT";
+defparam pllvr_inst.CLKOUTP_BYPASS="false";
+defparam pllvr_inst.CLKOUTP_DLY_STEP=0;
+defparam pllvr_inst.CLKOUTP_FT_DIR=1'b1;
+defparam pllvr_inst.CLKOUT_BYPASS="false";
+defparam pllvr_inst.CLKOUT_DLY_STEP=0;
+defparam pllvr_inst.CLKOUT_FT_DIR=1'b1;
+defparam pllvr_inst.DEVICE="GW1NSR-4C";
+defparam pllvr_inst.DUTYDA_SEL="1000";
+defparam pllvr_inst.DYN_DA_EN="true";
+defparam pllvr_inst.DYN_FBDIV_SEL="false";
+defparam pllvr_inst.DYN_IDIV_SEL="false";
+defparam pllvr_inst.DYN_ODIV_SEL="false";
+defparam pllvr_inst.DYN_SDIV_SEL=2;
+defparam pllvr_inst.FBDIV_SEL=3;
+defparam pllvr_inst.FCLKIN="22.579";
+defparam pllvr_inst.IDIV_SEL=0;
+defparam pllvr_inst.ODIV_SEL=8;
+defparam pllvr_inst.PSDA_SEL="0000";
+  VCC VCC_cZ (
+    .V(VCC)
+);
+  GND GND_cZ (
+    .G(GND)
+);
+endmodule /* pll_i2s_44_1k */
+module i2s_pll_wrapper (
+  clk_24_576_d,
+  reset_27,
+  clk_22_5792_d,
+  pll_4x_48k,
+  pll_4x_44k1
+)
+;
+input clk_24_576_d;
+input reset_27;
+input clk_22_5792_d;
+output pll_4x_48k;
+output pll_4x_44k1;
+wire VCC;
+wire GND;
+  pll_i2s_48k pll_48k (
+    .clk_24_576_d(clk_24_576_d),
+    .reset_27(reset_27),
+    .pll_4x_48k(pll_4x_48k)
+);
+  pll_i2s_44_1k pll_44k1 (
+    .clk_22_5792_d(clk_22_5792_d),
+    .reset_27(reset_27),
+    .pll_4x_44k1(pll_4x_44k1)
+);
+  VCC VCC_cZ (
+    .V(VCC)
+);
+  GND GND_cZ (
+    .G(GND)
+);
+endmodule /* i2s_pll_wrapper */
+module i2s_clk_dcs (
+  pll_4x_48k,
+  pll_4x_44k1,
+  n6_7,
+  sample_sel,
+  pll_4x
+)
+;
+input pll_4x_48k;
+input pll_4x_44k1;
+input n6_7;
+input sample_sel;
+output pll_4x;
+wire VCC;
+wire GND;
+  DCS dcs_inst (
+    .CLKOUT(pll_4x),
+    .CLK0(pll_4x_48k),
+    .CLK1(pll_4x_44k1),
+    .CLK2(GND),
+    .CLK3(GND),
+    .CLKSEL({GND,GND,sample_sel,n6_7}),
+    .SELFORCE(GND) 
+);
+defparam dcs_inst.DCS_MODE="RISING";
+  VCC VCC_cZ (
+    .V(VCC)
+);
+  GND GND_cZ (
+    .G(GND)
+);
+endmodule /* i2s_clk_dcs */
+module i2s_clk_mux2 (
+  sample_sel_switch_d,
+  sample_sel_3863_d,
+  pll_4x_48k,
+  pll_4x_44k1,
+  sample_sel,
+  pll_4x
+)
+;
+input sample_sel_switch_d;
+input sample_sel_3863_d;
+input pll_4x_48k;
+input pll_4x_44k1;
+input sample_sel;
+output pll_4x;
+wire n6_7;
+wire VCC;
+wire GND;
+  LUT2 n6_s2 (
+    .F(n6_7),
+    .I0(sample_sel_switch_d),
+    .I1(sample_sel_3863_d) 
+);
+defparam n6_s2.INIT=4'h7;
+  i2s_clk_dcs dcs (
+    .pll_4x_48k(pll_4x_48k),
+    .pll_4x_44k1(pll_4x_44k1),
+    .n6_7(n6_7),
+    .sample_sel(sample_sel),
+    .pll_4x(pll_4x)
+);
+  VCC VCC_cZ (
+    .V(VCC)
+);
+  GND GND_cZ (
+    .G(GND)
+);
+endmodule /* i2s_clk_mux2 */
+module i2s_dual_pll_sync (
+  pll_4x,
+  reset_27,
+  sample_sel,
+  rst_active
+)
+;
+input pll_4x;
+input reset_27;
+input sample_sel;
+output rst_active;
+wire rst_active_9;
+wire rst_active_10;
+wire rst_active_11;
+wire rst_active_12;
+wire n23_11;
+wire n86_6;
+wire n36_10;
+wire sel_d1;
+wire n22_1;
+wire n22_2;
+wire n21_1;
+wire n21_2;
+wire n20_1;
+wire n20_2;
+wire n19_1;
+wire n19_2;
+wire n18_1;
+wire n18_2;
+wire n17_1;
+wire n17_2;
+wire n16_1;
+wire n16_2;
+wire n15_1;
+wire n15_2;
+wire n14_1;
+wire n14_2;
+wire n13_1;
+wire n13_2;
+wire n12_1;
+wire n12_0_COUT;
+wire [2:0] sel_sync;
+wire [11:0] rst_cnt;
+wire VCC;
+wire GND;
+  LUT4 rst_active_s4 (
+    .F(rst_active_9),
+    .I0(rst_active_10),
+    .I1(rst_active),
+    .I2(rst_active_11),
+    .I3(rst_active_12) 
+);
+defparam rst_active_s4.INIT=16'h8000;
+  LUT4 rst_active_s5 (
+    .F(rst_active_10),
+    .I0(rst_cnt[0]),
+    .I1(rst_cnt[9]),
+    .I2(rst_cnt[10]),
+    .I3(rst_cnt[11]) 
+);
+defparam rst_active_s5.INIT=16'h0001;
+  LUT4 rst_active_s6 (
+    .F(rst_active_11),
+    .I0(rst_cnt[1]),
+    .I1(rst_cnt[2]),
+    .I2(rst_cnt[3]),
+    .I3(rst_cnt[4]) 
+);
+defparam rst_active_s6.INIT=16'h0001;
+  LUT4 rst_active_s7 (
+    .F(rst_active_12),
+    .I0(rst_cnt[5]),
+    .I1(rst_cnt[6]),
+    .I2(rst_cnt[7]),
+    .I3(rst_cnt[8]) 
+);
+defparam rst_active_s7.INIT=16'h0001;
+  LUT4 n23_s3 (
+    .F(n23_11),
+    .I0(rst_active),
+    .I1(sel_sync[2]),
+    .I2(sel_d1),
+    .I3(rst_cnt[0]) 
+);
+defparam n23_s3.INIT=16'h7D82;
+  LUT3 n86_s2 (
+    .F(n86_6),
+    .I0(sel_sync[2]),
+    .I1(sel_d1),
+    .I2(rst_active) 
+);
+defparam n86_s2.INIT=8'h90;
+  LUT4 n36_s4 (
+    .F(n36_10),
+    .I0(rst_active_9),
+    .I1(rst_active),
+    .I2(sel_sync[2]),
+    .I3(sel_d1) 
+);
+defparam n36_s4.INIT=16'h4FF4;
+  DFFC sel_sync_1_s0 (
+    .Q(sel_sync[1]),
+    .D(sel_sync[0]),
+    .CLK(pll_4x),
+    .CLEAR(reset_27) 
+);
+  DFFC sel_sync_0_s0 (
+    .Q(sel_sync[0]),
+    .D(sample_sel),
+    .CLK(pll_4x),
+    .CLEAR(reset_27) 
+);
+  DFFC sel_d1_s0 (
+    .Q(sel_d1),
+    .D(sel_sync[2]),
+    .CLK(pll_4x),
+    .CLEAR(reset_27) 
+);
+  DFFCE rst_cnt_11_s0 (
+    .Q(rst_cnt[11]),
+    .D(n12_1),
+    .CLK(pll_4x),
+    .CE(n86_6),
+    .CLEAR(reset_27) 
+);
+  DFFCE rst_cnt_10_s0 (
+    .Q(rst_cnt[10]),
+    .D(n13_1),
+    .CLK(pll_4x),
+    .CE(n86_6),
+    .CLEAR(reset_27) 
+);
+  DFFCE rst_cnt_9_s0 (
+    .Q(rst_cnt[9]),
+    .D(n14_1),
+    .CLK(pll_4x),
+    .CE(n86_6),
+    .CLEAR(reset_27) 
+);
+  DFFCE rst_cnt_8_s0 (
+    .Q(rst_cnt[8]),
+    .D(n15_1),
+    .CLK(pll_4x),
+    .CE(n86_6),
+    .CLEAR(reset_27) 
+);
+  DFFCE rst_cnt_7_s0 (
+    .Q(rst_cnt[7]),
+    .D(n16_1),
+    .CLK(pll_4x),
+    .CE(n86_6),
+    .CLEAR(reset_27) 
+);
+  DFFCE rst_cnt_6_s0 (
+    .Q(rst_cnt[6]),
+    .D(n17_1),
+    .CLK(pll_4x),
+    .CE(n86_6),
+    .CLEAR(reset_27) 
+);
+  DFFCE rst_cnt_5_s0 (
+    .Q(rst_cnt[5]),
+    .D(n18_1),
+    .CLK(pll_4x),
+    .CE(n86_6),
+    .CLEAR(reset_27) 
+);
+  DFFCE rst_cnt_4_s0 (
+    .Q(rst_cnt[4]),
+    .D(n19_1),
+    .CLK(pll_4x),
+    .CE(n86_6),
+    .CLEAR(reset_27) 
+);
+  DFFCE rst_cnt_3_s0 (
+    .Q(rst_cnt[3]),
+    .D(n20_1),
+    .CLK(pll_4x),
+    .CE(n86_6),
+    .CLEAR(reset_27) 
+);
+  DFFCE rst_cnt_2_s0 (
+    .Q(rst_cnt[2]),
+    .D(n21_1),
+    .CLK(pll_4x),
+    .CE(n86_6),
+    .CLEAR(reset_27) 
+);
+  DFFCE rst_cnt_1_s0 (
+    .Q(rst_cnt[1]),
+    .D(n22_1),
+    .CLK(pll_4x),
+    .CE(n86_6),
+    .CLEAR(reset_27) 
+);
+  DFFC sel_sync_2_s0 (
+    .Q(sel_sync[2]),
+    .D(sel_sync[1]),
+    .CLK(pll_4x),
+    .CLEAR(reset_27) 
+);
+  DFFC rst_cnt_0_s1 (
+    .Q(rst_cnt[0]),
+    .D(n23_11),
+    .CLK(pll_4x),
+    .CLEAR(reset_27) 
+);
+defparam rst_cnt_0_s1.INIT=1'b0;
+  DFFC rst_active_s8 (
+    .Q(rst_active),
+    .D(n36_10),
+    .CLK(pll_4x),
+    .CLEAR(reset_27) 
+);
+defparam rst_active_s8.INIT=1'b0;
+  ALU n22_s (
+    .SUM(n22_1),
+    .COUT(n22_2),
+    .I0(rst_cnt[1]),
+    .I1(rst_cnt[0]),
+    .I3(GND),
+    .CIN(GND) 
+);
+defparam n22_s.ALU_MODE=0;
+  ALU n21_s (
+    .SUM(n21_1),
+    .COUT(n21_2),
+    .I0(rst_cnt[2]),
+    .I1(GND),
+    .I3(GND),
+    .CIN(n22_2) 
+);
+defparam n21_s.ALU_MODE=0;
+  ALU n20_s (
+    .SUM(n20_1),
+    .COUT(n20_2),
+    .I0(rst_cnt[3]),
+    .I1(GND),
+    .I3(GND),
+    .CIN(n21_2) 
+);
+defparam n20_s.ALU_MODE=0;
+  ALU n19_s (
+    .SUM(n19_1),
+    .COUT(n19_2),
+    .I0(rst_cnt[4]),
+    .I1(GND),
+    .I3(GND),
+    .CIN(n20_2) 
+);
+defparam n19_s.ALU_MODE=0;
+  ALU n18_s (
+    .SUM(n18_1),
+    .COUT(n18_2),
+    .I0(rst_cnt[5]),
+    .I1(GND),
+    .I3(GND),
+    .CIN(n19_2) 
+);
+defparam n18_s.ALU_MODE=0;
+  ALU n17_s (
+    .SUM(n17_1),
+    .COUT(n17_2),
+    .I0(rst_cnt[6]),
+    .I1(GND),
+    .I3(GND),
+    .CIN(n18_2) 
+);
+defparam n17_s.ALU_MODE=0;
+  ALU n16_s (
+    .SUM(n16_1),
+    .COUT(n16_2),
+    .I0(rst_cnt[7]),
+    .I1(GND),
+    .I3(GND),
+    .CIN(n17_2) 
+);
+defparam n16_s.ALU_MODE=0;
+  ALU n15_s (
+    .SUM(n15_1),
+    .COUT(n15_2),
+    .I0(rst_cnt[8]),
+    .I1(GND),
+    .I3(GND),
+    .CIN(n16_2) 
+);
+defparam n15_s.ALU_MODE=0;
+  ALU n14_s (
+    .SUM(n14_1),
+    .COUT(n14_2),
+    .I0(rst_cnt[9]),
+    .I1(GND),
+    .I3(GND),
+    .CIN(n15_2) 
+);
+defparam n14_s.ALU_MODE=0;
+  ALU n13_s (
+    .SUM(n13_1),
+    .COUT(n13_2),
+    .I0(rst_cnt[10]),
+    .I1(GND),
+    .I3(GND),
+    .CIN(n14_2) 
+);
+defparam n13_s.ALU_MODE=0;
+  ALU n12_s (
+    .SUM(n12_1),
+    .COUT(n12_0_COUT),
+    .I0(rst_cnt[11]),
+    .I1(GND),
+    .I3(GND),
+    .CIN(n13_2) 
+);
+defparam n12_s.ALU_MODE=0;
+  VCC VCC_cZ (
+    .V(VCC)
+);
+  GND GND_cZ (
+    .G(GND)
+);
+endmodule /* i2s_dual_pll_sync */
+module i2s_clk_div8 (
+  pll_4x,
+  n5_5,
+  mclk0_d
+)
+;
+input pll_4x;
+input n5_5;
+output mclk0_d;
+wire VCC;
+wire GND;
+  CLKDIV clkdiv_inst (
+    .CLKOUT(mclk0_d),
+    .CALIB(GND),
+    .HCLKIN(pll_4x),
+    .RESETN(n5_5) 
+);
+defparam clkdiv_inst.DIV_MODE="8";
+defparam clkdiv_inst.GSREN="false";
+  VCC VCC_cZ (
+    .V(VCC)
+);
+  GND GND_cZ (
+    .G(GND)
+);
+endmodule /* i2s_clk_div8 */
+module i2s_clk_div4 (
+  mclk0_d,
+  n5_5,
+  bclk2_d
+)
+;
+input mclk0_d;
+input n5_5;
+output bclk2_d;
+wire VCC;
+wire GND;
+  CLKDIV clkdiv_inst (
+    .CLKOUT(bclk2_d),
+    .CALIB(GND),
+    .HCLKIN(mclk0_d),
+    .RESETN(n5_5) 
+);
+defparam clkdiv_inst.DIV_MODE="4";
+defparam clkdiv_inst.GSREN="false";
+  VCC VCC_cZ (
+    .V(VCC)
+);
+  GND GND_cZ (
+    .G(GND)
+);
+endmodule /* i2s_clk_div4 */
+module i2s_clk_div8_0 (
+  bclk2_d,
+  n5_5,
+  bclk_div8
+)
+;
+input bclk2_d;
+input n5_5;
+output bclk_div8;
+wire VCC;
+wire GND;
+  CLKDIV clkdiv_inst (
+    .CLKOUT(bclk_div8),
+    .CALIB(GND),
+    .HCLKIN(bclk2_d),
+    .RESETN(n5_5) 
+);
+defparam clkdiv_inst.DIV_MODE="8";
+defparam clkdiv_inst.GSREN="false";
+  VCC VCC_cZ (
+    .V(VCC)
+);
+  GND GND_cZ (
+    .G(GND)
+);
+endmodule /* i2s_clk_div8_0 */
+module i2s_clk_div8_1 (
+  bclk_div8,
+  n5_5,
+  fsclk2_d
+)
+;
+input bclk_div8;
+input n5_5;
+output fsclk2_d;
+wire VCC;
+wire GND;
+  CLKDIV clkdiv_inst (
+    .CLKOUT(fsclk2_d),
+    .CALIB(GND),
+    .HCLKIN(bclk_div8),
+    .RESETN(n5_5) 
+);
+defparam clkdiv_inst.DIV_MODE="8";
+defparam clkdiv_inst.GSREN="false";
+  VCC VCC_cZ (
+    .V(VCC)
+);
+  GND GND_cZ (
+    .G(GND)
+);
+endmodule /* i2s_clk_div8_1 */
+module i2s_clk_gen (
+  rst_active,
+  reset_27,
+  pll_4x,
+  mclk0_d,
+  bclk2_d,
+  fsclk2_d
+)
+;
+input rst_active;
+input reset_27;
+input pll_4x;
+output mclk0_d;
+output bclk2_d;
+output fsclk2_d;
+wire n5_5;
+wire bclk_div8;
+wire VCC;
+wire GND;
+  LUT2 n5_s1 (
+    .F(n5_5),
+    .I0(rst_active),
+    .I1(reset_27) 
+);
+defparam n5_s1.INIT=4'h1;
+  i2s_clk_div8 div8 (
+    .pll_4x(pll_4x),
+    .n5_5(n5_5),
+    .mclk0_d(mclk0_d)
+);
+  i2s_clk_div4 div4 (
+    .mclk0_d(mclk0_d),
+    .n5_5(n5_5),
+    .bclk2_d(bclk2_d)
+);
+  i2s_clk_div8_0 div8_2 (
+    .bclk2_d(bclk2_d),
+    .n5_5(n5_5),
+    .bclk_div8(bclk_div8)
+);
+  i2s_clk_div8_1 div8_3 (
+    .bclk_div8(bclk_div8),
+    .n5_5(n5_5),
+    .fsclk2_d(fsclk2_d)
+);
+  VCC VCC_cZ (
+    .V(VCC)
+);
+  GND GND_cZ (
+    .G(GND)
+);
+endmodule /* i2s_clk_gen */
+module i2s_data_mux4 (
+  di0_d,
+  pdm_di_d,
+  di1_d,
+  dev_cs_bin_3863_d,
+  dev_cs_bin_switch_d,
+  do2_d,
+  reset_27
+)
+;
+input di0_d;
+input pdm_di_d;
+input di1_d;
+input [1:0] dev_cs_bin_3863_d;
+input [1:0] dev_cs_bin_switch_d;
+output do2_d;
+output reset_27;
+wire do2_d_3;
+wire do2_d_4;
+wire VCC;
+wire GND;
+  LUT4 do2_d_s (
+    .F(do2_d),
+    .I0(di0_d),
+    .I1(pdm_di_d),
+    .I2(do2_d_3),
+    .I3(do2_d_4) 
+);
+defparam do2_d_s.INIT=16'hA0CF;
+  LUT2 do2_d_s0 (
+    .F(do2_d_3),
+    .I0(dev_cs_bin_3863_d[0]),
+    .I1(dev_cs_bin_switch_d[0]) 
+);
+defparam do2_d_s0.INIT=4'h1;
+  LUT4 do2_d_s1 (
+    .F(do2_d_4),
+    .I0(di1_d),
+    .I1(dev_cs_bin_3863_d[1]),
+    .I2(dev_cs_bin_switch_d[1]),
+    .I3(do2_d_3) 
+);
+defparam do2_d_s1.INIT=16'h03FD;
+  LUT4 reset_s24 (
+    .F(reset_27),
+    .I0(dev_cs_bin_switch_d[1]),
+    .I1(dev_cs_bin_3863_d[1]),
+    .I2(dev_cs_bin_3863_d[0]),
+    .I3(dev_cs_bin_switch_d[0]) 
+);
+defparam reset_s24.INIT=16'hEEE0;
+  VCC VCC_cZ (
+    .V(VCC)
+);
+  GND GND_cZ (
+    .G(GND)
+);
+endmodule /* i2s_data_mux4 */
+module i2s_clk_top (
+  clk_24_576,
+  clk_22_5792,
+  sample_sel_3863,
+  sample_sel_switch,
+  mclk0,
+  bclk0,
+  fsclk0,
+  di0,
+  bclk1,
+  fsclk1,
+  do1,
+  di1,
+  pdm_clk,
+  pdm_di,
+  dev_cs_bin_3863,
+  dev_cs_bin_switch,
+  bclk2,
+  fsclk2,
+  do2
+)
+;
+input clk_24_576;
+input clk_22_5792;
+input sample_sel_3863;
+input sample_sel_switch;
+output mclk0;
+output bclk0;
+output fsclk0;
+input di0;
+output bclk1;
+output fsclk1;
+output do1;
+input di1;
+output pdm_clk;
+input pdm_di;
+input [1:0] dev_cs_bin_3863;
+input [1:0] dev_cs_bin_switch;
+output bclk2;
+output fsclk2;
+output do2;
+wire clk_24_576_d;
+wire clk_22_5792_d;
+wire sample_sel_3863_d;
+wire sample_sel_switch_d;
+wire di0_d;
+wire di1_d;
+wire pdm_di_d;
+wire sample_sel;
+wire pll_4x_48k;
+wire pll_4x_44k1;
+wire pll_4x;
+wire rst_active;
+wire mclk0_d;
+wire bclk2_d;
+wire fsclk2_d;
+wire do2_d;
+wire reset_27;
+wire [1:0] dev_cs_bin_3863_d;
+wire [1:0] dev_cs_bin_switch_d;
+wire VCC;
+wire GND;
+  IBUF clk_24_576_ibuf (
+    .O(clk_24_576_d),
+    .I(clk_24_576) 
+);
+  IBUF clk_22_5792_ibuf (
+    .O(clk_22_5792_d),
+    .I(clk_22_5792) 
+);
+  IBUF sample_sel_3863_ibuf (
+    .O(sample_sel_3863_d),
+    .I(sample_sel_3863) 
+);
+  IBUF sample_sel_switch_ibuf (
+    .O(sample_sel_switch_d),
+    .I(sample_sel_switch) 
+);
+  IBUF di0_ibuf (
+    .O(di0_d),
+    .I(di0) 
+);
+  IBUF di1_ibuf (
+    .O(di1_d),
+    .I(di1) 
+);
+  IBUF pdm_di_ibuf (
+    .O(pdm_di_d),
+    .I(pdm_di) 
+);
+  IBUF dev_cs_bin_3863_0_ibuf (
+    .O(dev_cs_bin_3863_d[0]),
+    .I(dev_cs_bin_3863[0]) 
+);
+  IBUF dev_cs_bin_3863_1_ibuf (
+    .O(dev_cs_bin_3863_d[1]),
+    .I(dev_cs_bin_3863[1]) 
+);
+  IBUF dev_cs_bin_switch_0_ibuf (
+    .O(dev_cs_bin_switch_d[0]),
+    .I(dev_cs_bin_switch[0]) 
+);
+  IBUF dev_cs_bin_switch_1_ibuf (
+    .O(dev_cs_bin_switch_d[1]),
+    .I(dev_cs_bin_switch[1]) 
+);
+  OBUF mclk0_obuf (
+    .O(mclk0),
+    .I(mclk0_d) 
+);
+  OBUF bclk0_obuf (
+    .O(bclk0),
+    .I(bclk2_d) 
+);
+  OBUF fsclk0_obuf (
+    .O(fsclk0),
+    .I(fsclk2_d) 
+);
+  OBUF bclk1_obuf (
+    .O(bclk1),
+    .I(bclk2_d) 
+);
+  OBUF fsclk1_obuf (
+    .O(fsclk1),
+    .I(fsclk2_d) 
+);
+  OBUF do1_obuf (
+    .O(do1),
+    .I(do2_d) 
+);
+  OBUF pdm_clk_obuf (
+    .O(pdm_clk),
+    .I(bclk2_d) 
+);
+  OBUF bclk2_obuf (
+    .O(bclk2),
+    .I(bclk2_d) 
+);
+  OBUF fsclk2_obuf (
+    .O(fsclk2),
+    .I(fsclk2_d) 
+);
+  OBUF do2_obuf (
+    .O(do2),
+    .I(do2_d) 
+);
+  LUT2 sample_sel_s0 (
+    .F(sample_sel),
+    .I0(sample_sel_switch_d),
+    .I1(sample_sel_3863_d) 
+);
+defparam sample_sel_s0.INIT=4'h8;
+  i2s_pll_wrapper u_pll (
+    .clk_24_576_d(clk_24_576_d),
+    .reset_27(reset_27),
+    .clk_22_5792_d(clk_22_5792_d),
+    .pll_4x_48k(pll_4x_48k),
+    .pll_4x_44k1(pll_4x_44k1)
+);
+  i2s_clk_mux2 u_mux (
+    .sample_sel_switch_d(sample_sel_switch_d),
+    .sample_sel_3863_d(sample_sel_3863_d),
+    .pll_4x_48k(pll_4x_48k),
+    .pll_4x_44k1(pll_4x_44k1),
+    .sample_sel(sample_sel),
+    .pll_4x(pll_4x)
+);
+  i2s_dual_pll_sync u_sync (
+    .pll_4x(pll_4x),
+    .reset_27(reset_27),
+    .sample_sel(sample_sel),
+    .rst_active(rst_active)
+);
+  i2s_clk_gen u_clkgen (
+    .rst_active(rst_active),
+    .reset_27(reset_27),
+    .pll_4x(pll_4x),
+    .mclk0_d(mclk0_d),
+    .bclk2_d(bclk2_d),
+    .fsclk2_d(fsclk2_d)
+);
+  i2s_data_mux4 mux4 (
+    .di0_d(di0_d),
+    .pdm_di_d(pdm_di_d),
+    .di1_d(di1_d),
+    .dev_cs_bin_3863_d(dev_cs_bin_3863_d[1:0]),
+    .dev_cs_bin_switch_d(dev_cs_bin_switch_d[1:0]),
+    .do2_d(do2_d),
+    .reset_27(reset_27)
+);
+  VCC VCC_cZ (
+    .V(VCC)
+);
+  GND GND_cZ (
+    .G(GND)
+);
+  GSR GSR (
+    .GSRI(VCC) 
+);
+endmodule /* i2s_clk_top */

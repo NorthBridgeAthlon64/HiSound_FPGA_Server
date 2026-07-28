@@ -1,8 +1,8 @@
 module i2s_clk_top(
     input wire clk_24_576,      //24.576MHz晶振（48KHz系列）
     input wire clk_22_5792,     //22.5792MHz晶振（44.1KHz系列）
-    input wire sample_sel,      //采样率选择：0=48KHz, 1=44.1KHz
-    
+    input wire sample_sel_3863, //采样率选择：0=48KHz, 1=44.1KHz
+    input wire sample_sel_switch,
     //I2S输入（ADC用）
     output wire mclk0,           //主时钟
     output wire bclk0,           //位时钟
@@ -10,9 +10,9 @@ module i2s_clk_top(
     input wire di0,
 
     //I2S输入（ADC-RJ12）
-    output wire mclk1,
     output wire bclk1,
     output wire fsclk1,
+    output wire do1,
     input wire di1,
 
     //PDM输入（PDM麦克风）
@@ -32,8 +32,11 @@ module i2s_clk_top(
     output wire do2
 
 );
-    //高电平有效，由
+    //高电平有效
     wire reset;
+
+    //采样率选择
+    wire sample_sel;
     
     //PLL输出
     wire pll_4x_48k, locked_48k;
@@ -61,9 +64,9 @@ module i2s_clk_top(
     
     //时钟mux2
     i2s_clk_mux2 u_mux (
-        .clk_48k       (pll_4x_48k),
+        .pll_4x_48k    (pll_4x_48k),
         .locked_48k    (locked_48k),
-        .clk_44k1      (pll_4x_44k1),
+        .pll_4x_44k1   (pll_4x_44k1),
         .locked_44k1   (locked_44k1),
         .sample_sel    (sample_sel),
         
@@ -97,7 +100,7 @@ module i2s_clk_top(
 
     
     // RJ12时钟
-    assign mclk1  = mclk;
+    assign do1  = do2;
     assign bclk1  = bclk;
     assign fsclk1 = fsclk;
 
@@ -107,6 +110,7 @@ module i2s_clk_top(
     //3863时钟
     assign bclk2 = bclk;
     assign fsclk2 = fsclk;
+    assign sample_sel = sample_sel_switch && sample_sel_3863;
     
     //ADC、RJ12、PDM、Reset对接mux4
     i2s_data_mux4 mux4(

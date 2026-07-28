@@ -1,20 +1,27 @@
 GowinSynthesis start
 Running parser ...
-Analyzing Verilog file 'D:\GowinProject\TangNano4k\Project\HiSound_Server\src\pll_i2s_44_1k\pll_i2s_44_1k.v'
-Analyzing Verilog file 'D:\GowinProject\TangNano4k\Project\HiSound_Server\src\pll_i2s_48k\pll_i2s_48k.v'
+Analyzing Verilog file 'D:\GowinProject\TangNano4k\Project\HiSound_Server\src\i2s_clk_dcs\i2s_clk_dcs.v'
 Analyzing Verilog file 'D:\GowinProject\TangNano4k\Project\HiSound_Server\src\i2s_clk_gen.v'
 Analyzing Verilog file 'D:\GowinProject\TangNano4k\Project\HiSound_Server\src\i2s_clk_mux2.v'
 Analyzing Verilog file 'D:\GowinProject\TangNano4k\Project\HiSound_Server\src\i2s_clk_top.v'
 Analyzing Verilog file 'D:\GowinProject\TangNano4k\Project\HiSound_Server\src\i2s_data_mux4.v'
 Analyzing Verilog file 'D:\GowinProject\TangNano4k\Project\HiSound_Server\src\i2s_dual_pll_sync.v'
 Analyzing Verilog file 'D:\GowinProject\TangNano4k\Project\HiSound_Server\src\i2s_pll_wrapper.v'
+Analyzing Verilog file 'D:\GowinProject\TangNano4k\Project\HiSound_Server\src\pll_i2s_44_1k\pll_i2s_44_1k.v'
+Analyzing Verilog file 'D:\GowinProject\TangNano4k\Project\HiSound_Server\src\pll_i2s_48k\pll_i2s_48k.v'
+Analyzing Verilog file 'D:\GowinProject\TangNano4k\Project\HiSound_Server\src\i2s_clk_div4\i2s_clk_div4.v'
+Analyzing Verilog file 'D:\GowinProject\TangNano4k\Project\HiSound_Server\src\i2s_clk_div8\i2s_clk_div8.v'
 Compiling module 'i2s_clk_top'("D:\GowinProject\TangNano4k\Project\HiSound_Server\src\i2s_clk_top.v":1)
 Compiling module 'i2s_pll_wrapper'("D:\GowinProject\TangNano4k\Project\HiSound_Server\src\i2s_pll_wrapper.v":1)
 Compiling module 'pll_i2s_48k'("D:\GowinProject\TangNano4k\Project\HiSound_Server\src\pll_i2s_48k\pll_i2s_48k.v":10)
 Compiling module 'pll_i2s_44_1k'("D:\GowinProject\TangNano4k\Project\HiSound_Server\src\pll_i2s_44_1k\pll_i2s_44_1k.v":10)
 Compiling module 'i2s_clk_mux2'("D:\GowinProject\TangNano4k\Project\HiSound_Server\src\i2s_clk_mux2.v":1)
+Compiling module 'i2s_clk_dcs'("D:\GowinProject\TangNano4k\Project\HiSound_Server\src\i2s_clk_dcs\i2s_clk_dcs.v":10)
 Compiling module 'i2s_dual_pll_sync'("D:\GowinProject\TangNano4k\Project\HiSound_Server\src\i2s_dual_pll_sync.v":1)
 Compiling module 'i2s_clk_gen'("D:\GowinProject\TangNano4k\Project\HiSound_Server\src\i2s_clk_gen.v":1)
+Compiling module 'i2s_clk_div8'("D:\GowinProject\TangNano4k\Project\HiSound_Server\src\i2s_clk_div8\i2s_clk_div8.v":10)
+Compiling module 'i2s_clk_div4'("D:\GowinProject\TangNano4k\Project\HiSound_Server\src\i2s_clk_div4\i2s_clk_div4.v":10)
+WARN  (EX1998) : Net 'bclk_internal' does not have a driver("D:\GowinProject\TangNano4k\Project\HiSound_Server\src\i2s_clk_gen.v":100)
 Compiling module 'i2s_data_mux4'("D:\GowinProject\TangNano4k\Project\HiSound_Server\src\i2s_data_mux4.v":1)
 NOTE  (EX0101) : Current top module is "i2s_clk_top"
 [5%] Running netlist conversion ...
