@@ -1,8 +1,7 @@
 // ========================================
-// PDM→PCM（GW1NSR-4C）
-// BYPASS_FIR=1：CIC+DC+一阶LPF → PCM（无 FIR 时 CIC 旁瓣易混叠成滋滋声，
-//               故加轻量 LPF，并加大增益；确认清晰后再改 BYPASS_FIR=0 开 FIR）
-// BYPASS_FIR=0：BSRAM+DSP 对称 FIR
+// PDM→PCM（对齐 Water_Communication AppRx）
+// BYPASS_FIR=1：CIC+DC+双极点LPF+增益（无门限、不走 RAM）
+// BYPASS_FIR=0：再加 97-tap FIR（需 ST_LAT 对齐 ROM）
 // RESET 低有效
 // ========================================
 module PDM_TO_PCM (
@@ -14,31 +13,40 @@ module PDM_TO_PCM (
     output reg         PCM_VALID
 );
 
+    // 1=旁路（无 RAM/FIR）；0=FIR。当前现象与 RAM 无关。
     localparam integer BYPASS_FIR = 1;
+    // 1=与 STM DFSDM SPI_FALLING 一致：只采下降沿，L=R 复制
+    localparam integer MONO_FALLING = 1;
 
     localparam integer OSR        = 64;
     localparam integer CIC_W      = 28;
-    localparam integer CIC_SHIFT  = 6;   // 少右移，保留幅度
-    localparam integer DC_TO_PCM  = 12;  // 旁路增益：声小就加大（最大约 14）
-    localparam integer LPF_SHIFT  = 2;   // y += (x-y)>>LPF_SHIFT，抑制混叠滋滋声
-    localparam integer GAIN_SHIFT = 1;
+    localparam integer CIC_SHIFT  = BYPASS_FIR ? 6 : 2;
+    // FIR 路径：AppRx PCM_DIV=6。旁路不用右移，改用 BYPASS_GAIN 左移。
+    localparam integer PCM_DIV    = 6;
+    // 旧可通声路径约等价 int16≈(dc<<4)；4 起步，破音再降，太小再加到 5/6
+    localparam integer BYPASS_GAIN = 4;
+    // 两级一阶 LPF，压裸 CIC 混叠滋滋声（无门限，安静时应有轻微底噪）
+    localparam integer LPF_SHIFT  = 3;
     localparam integer SWAP_LR    = 0;
     localparam integer FIR_TAPS   = 97;
     localparam integer FIR_HALF   = 48;
 
     localparam [2:0] ST_IDLE  = 3'd0;
     localparam [2:0] ST_WRITE = 3'd1;
-    localparam [2:0] ST_ADDR0 = 3'd2;
-    localparam [2:0] ST_RUN   = 3'd3;
-    localparam [2:0] ST_WAIT  = 3'd4;
-    localparam [2:0] ST_OUT   = 3'd5;
+    localparam [2:0] ST_ADDR  = 3'd2;
+    localparam [2:0] ST_LAT   = 3'd3;
+    localparam [2:0] ST_RUN   = 3'd4;
+    localparam [2:0] ST_WAIT  = 3'd5;
+    localparam [2:0] ST_OUT   = 3'd6;
 
-    function automatic signed [23:0] sat24;
+    function automatic [23:0] pack_i2s16;
         input signed [31:0] x;
+        reg signed [31:0] v;
         begin
-            if (x > 32'sd8388607)      sat24 = 24'sh7FFFFF;
-            else if (x < -32'sd8388608) sat24 = 24'sh800000;
-            else                        sat24 = x[23:0];
+            v = x;
+            if (v > 32'sd32767)       v = 32'sd32767;
+            else if (v < -32'sd32768) v = -32'sd32768;
+            pack_i2s16 = {v[15:0], 8'b0};
         end
     endfunction
 
@@ -71,14 +79,17 @@ module PDM_TO_PCM (
 
     wire rst_a = ~RESET;
 
-    reg pdm_r_ne;
+    // 下降沿锁存（对齐 STM FALLING）；上升沿直采（双麦 DDR）
+    reg pdm_fall;
     always @(negedge PDM_CLK or negedge RESET) begin
-        if (!RESET) pdm_r_ne <= 1'b0;
-        else        pdm_r_ne <= PDM_DATA;
+        if (!RESET) pdm_fall <= 1'b0;
+        else        pdm_fall <= PDM_DATA;
     end
 
-    wire signed [1:0] pdm_l_s = PDM_DATA ? 2'sd1 : -2'sd1;
-    wire signed [1:0] pdm_r_s = pdm_r_ne ? 2'sd1 : -2'sd1;
+    wire signed [1:0] pdm_rise_s = PDM_DATA ? 2'sd1 : -2'sd1;
+    wire signed [1:0] pdm_fall_s = pdm_fall ? 2'sd1 : -2'sd1;
+    wire signed [1:0] pdm_l_s = MONO_FALLING ? pdm_fall_s : pdm_rise_s;
+    wire signed [1:0] pdm_r_s = pdm_fall_s;
 
     reg [5:0] cnt;
     reg signed [CIC_W-1:0] int1_l, int2_l, int3_l;
@@ -96,7 +107,7 @@ module PDM_TO_PCM (
     reg signed [23:0] cic_cap_l, cic_cap_r;
     reg               cic_ready;
     reg signed [23:0] dc_x1_l, dc_y1_l, dc_x1_r, dc_y1_r;
-    reg signed [23:0] lpf_l, lpf_r;
+    reg signed [23:0] lpf1_l, lpf1_r, lpf2_l, lpf2_r;
 
     reg [2:0] fir_st;
     reg [5:0] tap_addr;
@@ -160,7 +171,7 @@ module PDM_TO_PCM (
             comb_z1_r <= 0; comb_z2_r <= 0; comb_z3_r <= 0;
             cic_cap_l <= 0; cic_cap_r <= 0; cic_ready <= 0;
             dc_x1_l <= 0; dc_y1_l <= 0; dc_x1_r <= 0; dc_y1_r <= 0;
-            lpf_l <= 0; lpf_r <= 0;
+            lpf1_l <= 0; lpf1_r <= 0; lpf2_l <= 0; lpf2_r <= 0;
             fir_st <= ST_IDLE; tap_addr <= 0;
             mac_first <= 0; mac_ce <= 0; ram_we <= 0;
             wptr <= 0; newest <= 0;
@@ -191,7 +202,8 @@ module PDM_TO_PCM (
 
             if (cic_ready && fir_st == ST_IDLE) begin
                 begin : dc_kick
-                    reg signed [23:0] dc_l, dc_r;
+                    reg signed [23:0] dc_l, dc_r, yl, yr;
+                    reg signed [31:0] by_l, by_r;
 
                     dc_l = (cic_cap_l - dc_x1_l) + (dc_y1_l - (dc_y1_l >>> 8));
                     dc_r = (cic_cap_r - dc_x1_r) + (dc_y1_r - (dc_y1_r >>> 8));
@@ -199,21 +211,23 @@ module PDM_TO_PCM (
                     dc_x1_r <= cic_cap_r; dc_y1_r <= dc_r;
 
                     if (BYPASS_FIR != 0) begin
-                        // 一阶 LPF 压 CIC 混叠滋滋声；DC_TO_PCM 提高响度
-                        begin : bypass_out
-                            reg signed [23:0] yl, yr;
-                            reg signed [31:0] gl, gr;
-                            yl = lpf_l + ((dc_l - lpf_l) >>> LPF_SHIFT);
-                            yr = lpf_r + ((dc_r - lpf_r) >>> LPF_SHIFT);
-                            lpf_l <= yl;
-                            lpf_r <= yr;
-                            gl = {{8{yl[23]}}, yl} <<< DC_TO_PCM;
-                            gr = {{8{yr[23]}}, yr} <<< DC_TO_PCM;
-                            if (SWAP_LR != 0) begin
-                                PCM_L <= sat24(gr); PCM_R <= sat24(gl);
-                            end else begin
-                                PCM_L <= sat24(gl); PCM_R <= sat24(gr);
-                            end
+                        // 两级 LPF → 左移增益 → sat16（无门限；不是 RAM 问题）
+                        begin : bypass_lpf
+                            reg signed [23:0] a_l, a_r, b_l, b_r;
+                            a_l = lpf1_l + ((dc_l - lpf1_l) >>> LPF_SHIFT);
+                            a_r = lpf1_r + ((dc_r - lpf1_r) >>> LPF_SHIFT);
+                            b_l = lpf2_l + ((a_l - lpf2_l) >>> LPF_SHIFT);
+                            b_r = lpf2_r + ((a_r - lpf2_r) >>> LPF_SHIFT);
+                            lpf1_l <= a_l; lpf1_r <= a_r;
+                            lpf2_l <= b_l; lpf2_r <= b_r;
+                            yl = b_l; yr = b_r;
+                        end
+                        by_l = {{8{yl[23]}}, yl} <<< BYPASS_GAIN;
+                        by_r = {{8{yr[23]}}, yr} <<< BYPASS_GAIN;
+                        if (SWAP_LR != 0) begin
+                            PCM_L <= pack_i2s16(by_r); PCM_R <= pack_i2s16(by_l);
+                        end else begin
+                            PCM_L <= pack_i2s16(by_l); PCM_R <= pack_i2s16(by_r);
                         end
                         PCM_VALID <= 1'b1;
                     end else begin
@@ -231,14 +245,18 @@ module PDM_TO_PCM (
                         ram_we <= 1'b1;
                         if (wptr == FIR_TAPS - 1) wptr <= 7'd0;
                         else                      wptr <= wptr + 7'd1;
-                        fir_st <= ST_ADDR0;
+                        fir_st <= ST_ADDR;
                     end
-                    ST_ADDR0: begin
+                    ST_ADDR: begin
                         rd_idx0  <= newest;
                         rd_idx1  <= wrap_sub(newest, 7'd96);
                         coeff_ad <= 7'd0;
                         tap_addr <= 6'd0;
-                        fir_st   <= ST_RUN;
+                        fir_st   <= ST_LAT;
+                    end
+                    ST_LAT: begin
+                        // 地址已稳一拍，x/h 可读；下一拍开始连续 MAC
+                        fir_st <= ST_RUN;
                     end
                     ST_RUN: begin
                         mac_ce <= 1'b1;
@@ -257,21 +275,17 @@ module PDM_TO_PCM (
                         end
                     end
                     ST_WAIT: begin
-                        mac_first <= 1'b0;
-                        fir_st    <= ST_OUT;
+                        fir_st <= ST_OUT;
                     end
                     ST_OUT: begin
                         begin : fir_out
-                            reg signed [53:0] sh_l, sh_r;
                             reg signed [31:0] y_l, y_r;
-                            sh_l = mac_dout_l >>> 15;
-                            sh_r = mac_dout_r >>> 15;
-                            y_l = sh_l[31:0] <<< GAIN_SHIFT;
-                            y_r = sh_r[31:0] <<< GAIN_SHIFT;
+                            y_l = mac_dout_l >>> (15 + PCM_DIV);
+                            y_r = mac_dout_r >>> (15 + PCM_DIV);
                             if (SWAP_LR != 0) begin
-                                PCM_L <= sat24(y_r); PCM_R <= sat24(y_l);
+                                PCM_L <= pack_i2s16(y_r); PCM_R <= pack_i2s16(y_l);
                             end else begin
-                                PCM_L <= sat24(y_l); PCM_R <= sat24(y_r);
+                                PCM_L <= pack_i2s16(y_l); PCM_R <= pack_i2s16(y_r);
                             end
                             PCM_VALID <= 1'b1;
                             fir_st    <= ST_IDLE;

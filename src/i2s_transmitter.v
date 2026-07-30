@@ -1,7 +1,8 @@
 // ========================================
 // I2S 发送：PCM → 串行（Fs 由外部 FSCLK）
-// 默认按 16bit 出数（取 PCM[23:8]），兼容 Hi3863 等常见从模式 16bit 收
-// 格式：32bit 槽 = 1bit I2S 延迟 + 16bit 数据 + 填充
+// 对齐 Water_Communication：Philips I2S，16bit 左对齐（数据在槽内 MSB）
+//   AppRx loop_to_i2s_word: sat16(s>>DIV) << 16  → 32bit 字的 [31:16]
+//   本模块：PCM 已是 {int16, 8'b0}；32bit 槽 = 1bit 延迟 + 16bit 数据 + 填充
 // RESET 低有效
 // ========================================
 module I2S_TRANSMITTER (
@@ -14,7 +15,7 @@ module I2S_TRANSMITTER (
     output reg         I2S_DATA
 );
 
-    localparam integer DATA_BITS = 16; // 改 24 可回 24bit 模式
+    localparam integer DATA_BITS = 16;
 
     reg        fsclk_safe;
     reg        fsclk_d;
@@ -28,7 +29,7 @@ module I2S_TRANSMITTER (
 
     wire fsclk_edge = (fsclk_safe != fsclk_d);
 
-    // 16bit：把有效声样放到 [23:8]，低 8 位清零，便于按 16/24 收都能对齐 MSB
+    // PCM 已由 pdm_to_pcm pack_i2s16 放好；再取一次 [23:8] 保证低 8 位为 0
     function automatic [23:0] pack16;
         input [23:0] x;
         begin
@@ -65,7 +66,7 @@ module I2S_TRANSMITTER (
 
             if (fsclk_edge) begin
                 bit_cnt  <= 5'd0;
-                I2S_DATA <= 1'b0;
+                I2S_DATA <= 1'b0; // Philips 1bit 延迟
 
                 if (fsclk_safe == 1'b0) begin
                     if (pending_valid) begin
@@ -83,7 +84,6 @@ module I2S_TRANSMITTER (
                 if (bit_cnt != 5'd31)
                     bit_cnt <= bit_cnt + 1'b1;
 
-                // 边沿已送 1bit 延迟；本拍 bit_cnt=0 起送 DATA_BITS 个 MSB
                 if (bit_cnt < DATA_BITS[4:0])
                     I2S_DATA <= shift_reg[23 - bit_cnt];
                 else
