@@ -5,7 +5,8 @@ module i2s_clk_gen(
     
     output wire mclk,                // 主时钟 MCLK
     output wire bclk,                // 位时钟 BCLK
-    output wire fsclk                 // 帧时钟 FSCLK (LRCK)
+    output wire fsclk,               // 帧时钟 FSCLK (LRCK)
+    output wire pll_4x_g             // BUF 后的 PLL，供 FIR 等快逻辑
 );
     
     // MCLK: PLL/8  (98.304/8=12.288 或 90.3168/8=11.2896)
@@ -85,5 +86,6 @@ module i2s_clk_gen(
     assign mclk = g_mclk;
     assign bclk = g_bclk;
     assign fsclk = g_fsclk;
-    
+    assign pll_4x_g = g_pll_4x;
+
 endmodule

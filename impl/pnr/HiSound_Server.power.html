@@ -85,7 +85,7 @@ table.detail_table th.label {  min-width: 8%; width: 8%; }
 </tr>
 <tr>
 <td class="label">Created Time</td>
-<td>Thu Jul 30 20:41:29 2026
+<td>Thu Jul 30 21:32:32 2026
 </td>
 </tr>
 <tr>
@@ -157,7 +157,7 @@ table.detail_table th.label {  min-width: 8%; width: 8%; }
 <table class="summary_table">
 <tr>
 <td class="label">Total Power (mW)</td>
-<td>34.619</td>
+<td>46.937</td>
 </tr>
 <tr>
 <td class="label">Quiescent Power (mW)</td>
@@ -165,14 +165,14 @@ table.detail_table th.label {  min-width: 8%; width: 8%; }
 </tr>
 <tr>
 <td class="label">Dynamic Power (mW)</td>
-<td>7.419</td>
+<td>19.738</td>
 </tr>
 </table>
 <h2><a name="Thermal_Info">Thermal Information:</a></h2>
 <table class="summary_table">
 <tr>
 <td class="label">Junction Temperature</td>
-<td>25.944</td>
+<td>26.454</td>
 </tr>
 <tr>
 <td class="label">Theta JA</td>
@@ -180,7 +180,7 @@ table.detail_table th.label {  min-width: 8%; width: 8%; }
 </tr>
 <tr>
 <td class="label">Max Allowed Ambient Temperature</td>
-<td>84.056</td>
+<td>83.546</td>
 </tr>
 </table>
 <h2><a name="Supply_Summary">Supply Information:</a></h2>
@@ -195,9 +195,9 @@ table.detail_table th.label {  min-width: 8%; width: 8%; }
 <tr>
 <td>VCC</td>
 <td>1.200</td>
-<td>5.317</td>
+<td>15.583</td>
 <td>12.009</td>
-<td>20.792</td>
+<td>33.111</td>
 </tr>
 <tr>
 <td>VCCX</td>
@@ -232,9 +232,9 @@ table.detail_table th.label {  min-width: 8%; width: 8%; }
 </tr>
 <tr>
 <td>Logic</td>
-<td>0.920</td>
+<td>0.752</td>
 <td>NA</td>
-<td>6.248</td>
+<td>6.246</td>
 </tr>
 <tr>
 <td>IO</td>
@@ -243,10 +243,22 @@ table.detail_table th.label {  min-width: 8%; width: 8%; }
 <td>7.677
 </tr>
 <tr>
+<td>BSRAM</td>
+<td>8.301
+<td>NA</td>
+<td>NA</td>
+</tr>
+<tr>
 <td>PLL</td>
 <td>5.261
 <td>NA</td>
 <td>NA</td>
+</tr>
+<tr>
+<td>DSP</td>
+<td>4.185
+<td>NA</td>
+<td>0.419
 </tr>
 </table>
 <h2><a name="By_Hierarchy">Power By Hierarchy:</a></h2>
@@ -258,16 +270,16 @@ table.detail_table th.label {  min-width: 8%; width: 8%; }
 </tr>
 <tr>
 <td>i2s_clk_top</td>
-<td>6.181</td>
-<td>6.181(6.180)</td>
+<td>18.499</td>
+<td>18.499(18.498)</td>
 <tr>
 <td>i2s_clk_top/mux4/</td>
 <td>0.000</td>
 <td>0.000(0.000)</td>
 <tr>
 <td>i2s_clk_top/u_clkgen/</td>
-<td>0.004</td>
-<td>0.004(0.000)</td>
+<td>0.005</td>
+<td>0.005(0.000)</td>
 <tr>
 <td>i2s_clk_top/u_i2s_tx/</td>
 <td>0.012</td>
@@ -278,8 +290,36 @@ table.detail_table th.label {  min-width: 8%; width: 8%; }
 <td>0.000(0.000)</td>
 <tr>
 <td>i2s_clk_top/u_pdm2pcm/</td>
-<td>0.889</td>
-<td>0.889(0.000)</td>
+<td>13.206</td>
+<td>13.206(12.486)</td>
+<tr>
+<td>i2s_clk_top/u_pdm2pcm/u_h/</td>
+<td>0.189</td>
+<td>0.189(0.000)</td>
+<tr>
+<td>i2s_clk_top/u_pdm2pcm/u_mac_l/</td>
+<td>2.093</td>
+<td>2.093(0.000)</td>
+<tr>
+<td>i2s_clk_top/u_pdm2pcm/u_mac_r/</td>
+<td>2.093</td>
+<td>2.093(0.000)</td>
+<tr>
+<td>i2s_clk_top/u_pdm2pcm/u_z_l0/</td>
+<td>2.028</td>
+<td>2.028(0.000)</td>
+<tr>
+<td>i2s_clk_top/u_pdm2pcm/u_z_l1/</td>
+<td>2.028</td>
+<td>2.028(0.000)</td>
+<tr>
+<td>i2s_clk_top/u_pdm2pcm/u_z_r0/</td>
+<td>2.028</td>
+<td>2.028(0.000)</td>
+<tr>
+<td>i2s_clk_top/u_pdm2pcm/u_z_r1/</td>
+<td>2.028</td>
+<td>2.028(0.000)</td>
 <tr>
 <td>i2s_clk_top/u_pll/</td>
 <td>5.261</td>
@@ -305,19 +345,19 @@ table.detail_table th.label {  min-width: 8%; width: 8%; }
 <th class="label">Total Dynamic Power(mW)</th>
 </tr>
 <tr>
+<td>u_clkgen/bclk_int</td>
+<td>50.000</td>
+<td>0.606</td>
+</tr>
+<tr>
 <td>pll_4x</td>
 <td>50.000</td>
-<td>0.018</td>
+<td>12.635</td>
 </tr>
 <tr>
 <td>NO CLOCK DOMAIN</td>
 <td>0.000</td>
 <td>0.000</td>
-</tr>
-<tr>
-<td>u_clkgen/bclk_int</td>
-<td>50.000</td>
-<td>0.904</td>
 </tr>
 <tr>
 <td>u_clkgen/pll4x_div4/clkdiv_inst/CLKOUT.default_gen_clk</td>

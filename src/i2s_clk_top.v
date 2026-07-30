@@ -47,6 +47,7 @@ module i2s_clk_top(
     
     //时钟生成输出
     wire mclk, bclk, fsclk;
+    wire pll_4x_g;
     wire cnt_reset;
 
     // cs：00=ADC 01=RJ12 10=PDM 11=Reset（与 mux4 一致）
@@ -54,13 +55,12 @@ module i2s_clk_top(
     wire       en_adc  = (cs_bin == 2'b00);
     wire       en_rj12 = (cs_bin == 2'b01);
     wire       en_pdm  = (cs_bin == 2'b10);
-    wire       en_host = (cs_bin != 2'b11); // 非 Reset 时给 3863 时钟
+    wire       en_host = (cs_bin != 2'b11);
 
     // PDM → PCM → I2S
     wire [23:0] pcm_l, pcm_r;
     wire        pcm_valid;
     wire        i2s_pdm_do;
-    // 未选 PDM 时拉复位，避免空转耗电
     wire        pdm_rst_n = locked & ~cnt_reset & en_pdm;
 
     //PLL封装（双PLL并行干活）
@@ -103,7 +103,8 @@ module i2s_clk_top(
         .reset         (cnt_reset),
         .mclk          (mclk),
         .bclk          (bclk),
-        .fsclk         (fsclk)
+        .fsclk         (fsclk),
+        .pll_4x_g      (pll_4x_g)
     );
 
     // --- 按 cs 门控各路时钟：未选中则输出拉低，减少外设/IO 耗电 ---
@@ -122,6 +123,7 @@ module i2s_clk_top(
 
     PDM_TO_PCM u_pdm2pcm (
         .PDM_CLK   (bclk),
+        .FAST_CLK  (pll_4x_g),
         .PDM_DATA  (pdm_di),
         .RESET     (pdm_rst_n),
         .PCM_L     (pcm_l),

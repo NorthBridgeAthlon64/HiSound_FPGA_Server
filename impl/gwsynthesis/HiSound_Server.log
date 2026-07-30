@@ -25,10 +25,12 @@ Compiling module 'i2s_clk_dcs'("D:\GowinProject\TangNano4k\Project\HiSound_Serve
 Compiling module 'i2s_dual_pll_sync'("D:\GowinProject\TangNano4k\Project\HiSound_Server\src\i2s_dual_pll_sync.v":1)
 Compiling module 'i2s_clk_gen'("D:\GowinProject\TangNano4k\Project\HiSound_Server\src\i2s_clk_gen.v":1)
 Compiling module 'i2s_clk_div4'("D:\GowinProject\TangNano4k\Project\HiSound_Server\src\i2s_clk_div4\i2s_clk_div4.v":10)
-Compiling module 'PDM_TO_PCM'("D:\GowinProject\TangNano4k\Project\HiSound_Server\src\pdm_to_pcm.v":9)
+Compiling module 'PDM_TO_PCM'("D:\GowinProject\TangNano4k\Project\HiSound_Server\src\pdm_to_pcm.v":8)
 Compiling module 'fir_ram'("D:\GowinProject\TangNano4k\Project\HiSound_Server\src\fir_ram\fir_ram.v":10)
 Compiling module 'fir_coeff_rom'("D:\GowinProject\TangNano4k\Project\HiSound_Server\src\fir_coeff_rom\fir_coeff_rom.v":10)
 Compiling module 'fir_mac_multalu'("D:\GowinProject\TangNano4k\Project\HiSound_Server\src\fir_mac_multalu\fir_mac_multalu.v":10)
+WARN  (EX3791) : Expression size 44 truncated to fit in target size 32("D:\GowinProject\TangNano4k\Project\HiSound_Server\src\pdm_to_pcm.v":339)
+WARN  (EX3791) : Expression size 44 truncated to fit in target size 32("D:\GowinProject\TangNano4k\Project\HiSound_Server\src\pdm_to_pcm.v":340)
 Compiling module 'I2S_TRANSMITTER'("D:\GowinProject\TangNano4k\Project\HiSound_Server\src\i2s_transmitter.v":8)
 Compiling module 'i2s_data_mux4'("D:\GowinProject\TangNano4k\Project\HiSound_Server\src\i2s_data_mux4.v":1)
 NOTE  (EX0101) : Current top module is "i2s_clk_top"
@@ -48,13 +50,6 @@ Running technical mapping ...
 [75%] Tech-Mapping Phase 2 completed
 [80%] Tech-Mapping Phase 3 completed
 [90%] Tech-Mapping Phase 4 completed
-WARN  (NL0002) : The module "fir_coeff_rom" instantiated to "u_h" is swept in optimizing("D:\GowinProject\TangNano4k\Project\HiSound_Server\src\pdm_to_pcm.v":170)
-WARN  (NL0002) : The module "fir_mac_multalu" instantiated to "u_mac_l" is swept in optimizing("D:\GowinProject\TangNano4k\Project\HiSound_Server\src\pdm_to_pcm.v":175)
-WARN  (NL0002) : The module "fir_mac_multalu" instantiated to "u_mac_r" is swept in optimizing("D:\GowinProject\TangNano4k\Project\HiSound_Server\src\pdm_to_pcm.v":179)
-WARN  (NL0002) : The module "fir_ram" instantiated to "u_z_l0" is swept in optimizing("D:\GowinProject\TangNano4k\Project\HiSound_Server\src\pdm_to_pcm.v":154)
-WARN  (NL0002) : The module "fir_ram" instantiated to "u_z_l1" is swept in optimizing("D:\GowinProject\TangNano4k\Project\HiSound_Server\src\pdm_to_pcm.v":158)
-WARN  (NL0002) : The module "fir_ram" instantiated to "u_z_r0" is swept in optimizing("D:\GowinProject\TangNano4k\Project\HiSound_Server\src\pdm_to_pcm.v":162)
-WARN  (NL0002) : The module "fir_ram" instantiated to "u_z_r1" is swept in optimizing("D:\GowinProject\TangNano4k\Project\HiSound_Server\src\pdm_to_pcm.v":166)
 [95%] Generate netlist file "D:\GowinProject\TangNano4k\Project\HiSound_Server\impl\gwsynthesis\HiSound_Server.vg" completed
 [100%] Generate report file "D:\GowinProject\TangNano4k\Project\HiSound_Server\impl\gwsynthesis\HiSound_Server_syn.rpt.html" completed
 GowinSynthesis finish
