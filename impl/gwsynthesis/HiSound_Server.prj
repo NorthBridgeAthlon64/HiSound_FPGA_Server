@@ -17,6 +17,9 @@
         <File path="D:\GowinProject\TangNano4k\Project\HiSound_Server\src\pll_i2s_48k\pll_i2s_48k.v" type="verilog"/>
         <File path="D:\GowinProject\TangNano4k\Project\HiSound_Server\src\i2s_transmitter.v" type="verilog"/>
         <File path="D:\GowinProject\TangNano4k\Project\HiSound_Server\src\pdm_to_pcm.v" type="verilog"/>
+        <File path="D:\GowinProject\TangNano4k\Project\HiSound_Server\src\fir_ram\fir_ram.v" type="verilog"/>
+        <File path="D:\GowinProject\TangNano4k\Project\HiSound_Server\src\fir_coeff_rom\fir_coeff_rom.v" type="verilog"/>
+        <File path="D:\GowinProject\TangNano4k\Project\HiSound_Server\src\fir_mac_multalu\fir_mac_multalu.v" type="verilog"/>
     </FileList>
     <OptionList>
         <Option type="disable_insert_pad" value="0"/>

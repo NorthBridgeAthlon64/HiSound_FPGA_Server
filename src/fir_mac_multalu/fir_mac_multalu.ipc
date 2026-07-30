@@ -9,8 +9,8 @@ version=3.1
 [Config]
 DATATYPE_A=0
 DATATYPE_B=0
-INPUTA_REG_EN=true
-INPUTB_REG_EN=true
+INPUTA_REG_EN=false
+INPUTB_REG_EN=false
 INPUTC_REG_EN=false
 LANG=0
 MODE=0

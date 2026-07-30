@@ -41,8 +41,8 @@ MULTALU18X18 multalu18x18_inst (
     .RESET(reset)
 );
 
-defparam multalu18x18_inst.AREG = 1'b1;
-defparam multalu18x18_inst.BREG = 1'b1;
+defparam multalu18x18_inst.AREG = 1'b0;
+defparam multalu18x18_inst.BREG = 1'b0;
 defparam multalu18x18_inst.CREG = 1'b0;
 defparam multalu18x18_inst.DREG = 1'b0;
 defparam multalu18x18_inst.OUT_REG = 1'b1;
