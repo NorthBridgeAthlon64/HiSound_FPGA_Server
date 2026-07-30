@@ -48,6 +48,12 @@ module i2s_clk_top(
     //时钟生成输出
     wire mclk, bclk, fsclk;
     wire cnt_reset;
+
+    // PDM → PCM → I2S
+    wire [23:0] pcm_l, pcm_r;
+    wire        pcm_valid;
+    wire        i2s_pdm_do;
+    wire        pdm_rst_n = locked & ~cnt_reset;
     
     //PLL封装（双PLL并行干活）
     i2s_pll_wrapper u_pll (
@@ -87,7 +93,6 @@ module i2s_clk_top(
         .pll_4x        (pll_4x),
         .locked        (locked),
         .reset         (cnt_reset),
-        
         .mclk          (mclk),
         .bclk          (bclk),
         .fsclk         (fsclk)
@@ -104,8 +109,27 @@ module i2s_clk_top(
     assign bclk1  = bclk;
     assign fsclk1 = fsclk;
 
-    //PDM时钟
+    //PDM时钟（与 I2S BCLK 同源：48k 时 3.072 MHz）
     assign pdm_clk = bclk;
+
+    PDM_TO_PCM u_pdm2pcm (
+        .PDM_CLK   (bclk),
+        .PDM_DATA  (pdm_di),
+        .RESET     (pdm_rst_n),
+        .PCM_L     (pcm_l),
+        .PCM_R     (pcm_r),
+        .PCM_VALID (pcm_valid)
+    );
+
+    I2S_TRANSMITTER u_i2s_tx (
+        .BCLK      (bclk),
+        .FSCLK     (fsclk),
+        .RESET     (pdm_rst_n),
+        .PCM_L     (pcm_l),
+        .PCM_R     (pcm_r),
+        .PCM_VALID (pcm_valid),
+        .I2S_DATA  (i2s_pdm_do)
+    );
 
     //3863时钟
     assign bclk2 = bclk;
@@ -118,7 +142,7 @@ module i2s_clk_top(
         .cs_bin(dev_cs_bin_3863 | dev_cs_bin_switch),
         .di0(di0),
         .di1(di1),
-        .di2(pdm_di),
+        .di2(i2s_pdm_do),
         .do(do2),
         .reset(reset) //高电平有效
     );

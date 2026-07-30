@@ -39,8 +39,8 @@ module i2s_clk_gen(
     reg [FSCLK_CNT_WIDTH-1:0] fsclk_cnt;
 
     //mclk与bclk、fsclk无严格相位对齐，直接使用硬件分频
-    //mclk = 24.576 * 4 / 8 = 12.288Mhz
-    i2s_clk_div8 pll4x_div8(
+    //mclk = 24.576 * 4 / 4 = 24.Mhz
+    i2s_clk_div4 pll4x_div4(
         .clkout(mclk_int), 
         .hclkin(g_pll_4x),
         .resetn(!reset)

@@ -1,0 +1,25 @@
+-series GW1NSR
+-device GW1NSR-4C
+-device_version 
+-package QFN48P
+-part_number GW1NSR-LV4CQN48PC7/I6
+
+
+-mod_name fir_mac_multalu
+-file_name fir_mac_multalu
+-path D:/GowinProject/TangNano4k/Project/HiSound_Server/src/fir_mac_multalu/
+-type MULTALU
+-file_type vlg
+-ip_version 1.0
+-multalu_mode 0
+-width_a 18
+-width_b 18
+-width_c 54
+-data_type_a signed
+-data_type_b signed
+-reset_mode sync
+-ina_reg registered
+-inb_reg registered
+-inc_reg bypass
+-pipe_reg bypass
+-out_reg registered

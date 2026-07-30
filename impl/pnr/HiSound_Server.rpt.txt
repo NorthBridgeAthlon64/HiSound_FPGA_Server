@@ -11,27 +11,27 @@
   <Tool Version>: V1.9.12.02_SP1 (64-bit)
   <Part Number>: GW1NSR-LV4CQN48PC7/I6
   <Device>: GW1NSR-4C
-  <Created Time>:Tue Jul 28 21:28:13 2026
+  <Created Time>:Thu Jul 30 17:36:09 2026
 
 
 2. PnR Details
 
   Running placement:
-    Placement Phase 0: CPU time = 0h 0m 0.003s, Elapsed time = 0h 0m 0.003s
-    Placement Phase 1: CPU time = 0h 0m 0.037s, Elapsed time = 0h 0m 0.037s
-    Placement Phase 2: CPU time = 0h 0m 0s, Elapsed time = 0h 0m 0.001s
-    Placement Phase 3: CPU time = 0h 0m 0.447s, Elapsed time = 0h 0m 0.446s
-    Total Placement: CPU time = 0h 0m 0.487s, Elapsed time = 0h 0m 0.487s
+    Placement Phase 0: CPU time = 0h 0m 0.035s, Elapsed time = 0h 0m 0.035s
+    Placement Phase 1: CPU time = 0h 0m 0.047s, Elapsed time = 0h 0m 0.048s
+    Placement Phase 2: CPU time = 0h 0m 0.149s, Elapsed time = 0h 0m 0.148s
+    Placement Phase 3: CPU time = 0h 0m 0.533s, Elapsed time = 0h 0m 0.534s
+    Total Placement: CPU time = 0h 0m 0.764s, Elapsed time = 0h 0m 0.765s
  Running routing:
     Routing Phase 0: CPU time = 0h 0m 0s, Elapsed time = 0h 0m 0s
-    Routing Phase 1: CPU time = 0h 0m 0.107s, Elapsed time = 0h 0m 0.107s
-    Routing Phase 2: CPU time = 0h 0m 0.035s, Elapsed time = 0h 0m 0.034s
+    Routing Phase 1: CPU time = 0h 0m 0.126s, Elapsed time = 0h 0m 0.125s
+    Routing Phase 2: CPU time = 0h 0m 0.224s, Elapsed time = 0h 0m 0.224s
     Routing Phase 3: CPU time = 0h 0m 0s, Elapsed time = 0h 0m 0s
-    Total Routing: CPU time = 0h 0m 0.142s, Elapsed time = 0h 0m 0.141s
+    Total Routing: CPU time = 0h 0m 0.35s, Elapsed time = 0h 0m 0.349s
  Generate output files:
-    CPU time = 0h 0m 0.325s, Elapsed time = 0h 0m 0.326s
+    CPU time = 0h 0m 0.343s, Elapsed time = 0h 0m 0.344s
 
- Total Time and Memory Usage: CPU time = 0h 0m 0.954s, Elapsed time = 0h 0m 0.954s, Peak memory usage = 374MB
+ Total Time and Memory Usage: CPU time = 0h 0m 1s, Elapsed time = 0h 0m 1s, Peak memory usage = 347MB
 
 
 3. Resource Usage Summary
@@ -39,15 +39,15 @@
   --------------------------------------------------------------------------------
   Resources                   | Usage                               | Utilization
   --------------------------------------------------------------------------------
-  Logic                       | 48/4608                             |  2%
-    --LUT,ALU,ROM16           | 48(36 LUT, 12 ALU, 0 ROM16)         | -
+  Logic                       | 623/4608                            |  14%
+    --LUT,ALU,ROM16           | 623(163 LUT, 460 ALU, 0 ROM16)      | -
     --SSRAM(RAM16)            | 0                                   | -
-  Register                    | 30/3573                             |  <1%
+  Register                    | 614/3573                            |  18%
     --Logic Register as Latch | 0/3456                              |  0%
-    --Logic Register as FF    | 30/3456                             |  <1%
+    --Logic Register as FF    | 613/3456                            |  18%
     --I/O Register as Latch   | 0/117                               |  0%
-    --I/O Register as FF      | 0/117                               |  0%
-  CLS                         | 30/2304                             |  2%
+    --I/O Register as FF      | 1/117                               |  <1%
+  CLS                         | 516/2304                            |  23%
   I/O Port                    | 21/39                               |  54%
   I/O Buf                     | 21                                  | -
     --Input Buf               | 11                                  | -
@@ -74,8 +74,8 @@
   ------------------------------------------
   Clock Resource| Usage         | Utilization 
   ------------------------------------------
-  PRIMARY       | 3/8           | 38%
-  LW            | 0/8           | 0%
+  PRIMARY       | 4/8           | 50%
+  LW            | 3/8           | 38%
   GCLK_PIN      | 5/5           | 100%
   CLKDIV        | 1/6           | 17%
   DCS           | 1/4           | 25%
@@ -90,7 +90,11 @@
   -------------------------------------------
   clk_24_576_d   | PRIMARY        |  RIGHT
   clk_22_5792_d  | PRIMARY        |  RIGHT
+  u_clkgen/bclk_int| PRIMARY        |  LEFT RIGHT
   u_clkgen/mclk_int| PRIMARY        |  RIGHT
+  n309_8         | LW             |  -
+  u_pdm2pcm/n466_4| LW             |  -
+  u_pdm2pcm/cic_ready| LW             |  -
   pll_4x         | HCLK           | BANK2_BANK3_HCLK1
   ===========================================
 
@@ -104,9 +108,9 @@ clk_24_576            | -         | 33/2          | Y          | in    | IOR9[B]
 clk_22_5792           | -         | 35/2          | Y          | in    | IOR2[A]  | RPLL_T_in       | LVCMOS33   | NA    | NONE      | OFF       | NONE       | NA         | NA         | OFF             | NA            | 3.3       
 sample_sel_3863       | -         | 27/2          | Y          | in    | IOR17[B] | -               | LVCMOS33   | NA    | DOWN      | ON        | NONE       | NA         | NA         | OFF             | NA            | 3.3       
 sample_sel_switch     | -         | 41/1          | Y          | in    | IOT20[A] | GCLKT_1         | LVCMOS33   | NA    | DOWN      | ON        | NONE       | NA         | NA         | NA              | NA            | 3.3       
-di0                   | -         | 18/3          | Y          | in    | IOB13[A] | -               | LVCMOS18   | NA    | DOWN      | ON        | NONE       | NA         | NA         | NA              | NA            | 1.8       
-di1                   | -         | 43/1          | Y          | in    | IOT17[A] | GCLKT_0         | LVCMOS33   | NA    | DOWN      | ON        | NONE       | NA         | NA         | NA              | NA            | 3.3       
-pdm_di                | -         | 19/3          | Y          | in    | IOB13[B] | -               | LVCMOS18   | NA    | DOWN      | ON        | NONE       | NA         | NA         | NA              | NA            | 1.8       
+di0                   | -         | 18/3          | Y          | in    | IOB13[A] | -               | LVCMOS18   | NA    | DOWN      | OFF       | NONE       | NA         | NA         | NA              | NA            | 1.8       
+di1                   | -         | 43/1          | Y          | in    | IOT17[A] | GCLKT_0         | LVCMOS33   | NA    | DOWN      | OFF       | NONE       | NA         | NA         | NA              | NA            | 3.3       
+pdm_di                | -         | 19/3          | Y          | in    | IOB13[B] | -               | LVCMOS18   | NA    | DOWN      | OFF       | NONE       | NA         | NA         | NA              | NA            | 1.8       
 dev_cs_bin_3863[0]    | -         | 29/2          | Y          | in    | IOR15[B] | -               | LVCMOS33   | NA    | DOWN      | ON        | NONE       | NA         | NA         | OFF             | NA            | 3.3       
 dev_cs_bin_3863[1]    | -         | 28/2          | Y          | in    | IOR17[A] | -               | LVCMOS33   | NA    | DOWN      | ON        | NONE       | NA         | NA         | OFF             | NA            | 3.3       
 dev_cs_bin_switch[0]  | -         | 39/1          | Y          | in    | IOT26[A] | -               | LVCMOS33   | NA    | DOWN      | ON        | NONE       | NA         | NA         | NA              | NA            | 3.3       
@@ -144,7 +148,7 @@ Loc./Bank| Signal                | Dir.  | Site     | CFG             | IO Type 
 47/1     | -                     | in    | IOT11[B] | MI/D7           | LVCMOS33 | NA    | UP        | ON        | NONE       | NA         | NA         | NA              | NA            | 3.3  
 45/1     | bclk1                 | out   | IOT13[A] | LPLL_T_in       | LVCMOS33 | 8     | NONE      | NA        | NA         | OFF        | NA         | NA              | NA            | 3.3  
 46/1     | do1                   | out   | IOT13[B] | LPLL_C_in       | LVCMOS33 | 8     | DOWN      | NA        | NA         | OFF        | NA         | NA              | NA            | 3.3  
-43/1     | di1                   | in    | IOT17[A] | GCLKT_0         | LVCMOS33 | NA    | DOWN      | ON        | NONE       | NA         | NA         | NA              | NA            | 3.3  
+43/1     | di1                   | in    | IOT17[A] | GCLKT_0         | LVCMOS33 | NA    | DOWN      | OFF       | NONE       | NA         | NA         | NA              | NA            | 3.3  
 44/1     | fsclk1                | out   | IOT17[B] | GCLKC_0         | LVCMOS33 | 8     | NONE      | NA        | NA         | OFF        | NA         | NA              | NA            | 3.3  
 41/1     | sample_sel_switch     | in    | IOT20[A] | GCLKT_1         | LVCMOS33 | NA    | DOWN      | ON        | NONE       | NA         | NA         | NA              | NA            | 3.3  
 42/1     | -                     | in    | IOT20[B] | GCLKC_1         | LVCMOS33 | NA    | UP        | ON        | NONE       | NA         | NA         | NA              | NA            | 3.3  
@@ -159,8 +163,8 @@ p1-22/3  | -                     | in    | IOB5[B]  | -               | LVCMOS18
 17/3     | -                     | in    | IOB6[B]  | -               | LVCMOS18 | NA    | UP        | ON        | NONE       | NA         | NA         | NA              | NA            | 1.8  
 p1-19/3  | -                     | in    | IOB7[A]  | -               | LVCMOS18 | -     | UP        | -         | -          | -          | -          | -               | -             | -    
 p1-18/3  | -                     | in    | IOB7[B]  | -               | LVCMOS18 | -     | UP        | -         | -          | -          | -          | -               | -             | -    
-18/3     | di0                   | in    | IOB13[A] | -               | LVCMOS18 | NA    | DOWN      | ON        | NONE       | NA         | NA         | NA              | NA            | 1.8  
-19/3     | pdm_di                | in    | IOB13[B] | -               | LVCMOS18 | NA    | DOWN      | ON        | NONE       | NA         | NA         | NA              | NA            | 1.8  
+18/3     | di0                   | in    | IOB13[A] | -               | LVCMOS18 | NA    | DOWN      | OFF       | NONE       | NA         | NA         | NA              | NA            | 1.8  
+19/3     | pdm_di                | in    | IOB13[B] | -               | LVCMOS18 | NA    | DOWN      | OFF       | NONE       | NA         | NA         | NA              | NA            | 1.8  
 p1-17/3  | -                     | in    | IOB14[A] | -               | LVCMOS18 | -     | UP        | -         | -          | -          | -          | -               | -             | -    
 p1-16/3  | -                     | in    | IOB14[B] | -               | LVCMOS18 | -     | UP        | -         | -          | -          | -          | -               | -             | -    
 p1-15/3  | -                     | in    | IOB15[A] | -               | LVCMOS18 | -     | UP        | -         | -          | -          | -          | -               | -             | -    

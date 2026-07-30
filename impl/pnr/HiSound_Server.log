@@ -8,7 +8,8 @@ Running placement......
 [20%] Placement Phase 1 completed
 [30%] Placement Phase 2 completed
 WARN  (TA1132) :  'pll_4x' was determined to be a clock but was not created.
-WARN  (TA1132) :  'u_clkgen/pll4x_div8/clkdiv_inst/CLKOUT.default_gen_clk' was determined to be a clock but was not created.
+WARN  (TA1132) :  'u_clkgen/bclk_int' was determined to be a clock but was not created.
+WARN  (TA1132) :  'u_clkgen/pll4x_div4/clkdiv_inst/CLKOUT.default_gen_clk' was determined to be a clock but was not created.
 [50%] Placement Phase 3 completed
 Running routing......
 [60%] Routing Phase 0 completed
@@ -29,5 +30,5 @@ Generate file "D:\GowinProject\TangNano4k\Project\HiSound_Server\impl\pnr\HiSoun
 Generate file "D:\GowinProject\TangNano4k\Project\HiSound_Server\impl\pnr\HiSound_Server.rpt.html" completed
 Generate file "D:\GowinProject\TangNano4k\Project\HiSound_Server\impl\pnr\HiSound_Server.rpt.txt" completed
 Generate file "D:\GowinProject\TangNano4k\Project\HiSound_Server\impl\pnr\HiSound_Server.tr.html" completed
-Tue Jul 28 21:28:13 2026
+Thu Jul 30 17:36:09 2026
 

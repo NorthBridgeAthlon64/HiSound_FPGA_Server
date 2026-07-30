@@ -1,0 +1,17 @@
+[General]
+ipc_version=4
+file=fir_ram
+module=fir_ram
+target_device=gw1nsr4c-009
+type=ram_sdpb
+version=1.0
+
+[Config]
+BYTE_SIZE=0
+DEPTH_A=128
+DEPTH_B=128
+LANG=0
+READ=0
+RESET_MODE=true
+WIDTH_A=18
+WIDTH_B=18
