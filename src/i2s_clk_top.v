@@ -49,25 +49,33 @@ module i2s_clk_top(
     wire mclk, bclk, fsclk;
     wire cnt_reset;
 
+    // cs：00=ADC 01=RJ12 10=PDM 11=Reset（与 mux4 一致）
+    wire [1:0] cs_bin = dev_cs_bin_3863 | dev_cs_bin_switch;
+    wire       en_adc  = (cs_bin == 2'b00);
+    wire       en_rj12 = (cs_bin == 2'b01);
+    wire       en_pdm  = (cs_bin == 2'b10);
+    wire       en_host = (cs_bin != 2'b11); // 非 Reset 时给 3863 时钟
+
     // PDM → PCM → I2S
     wire [23:0] pcm_l, pcm_r;
     wire        pcm_valid;
     wire        i2s_pdm_do;
-    wire        pdm_rst_n = locked & ~cnt_reset;
-    
+    // 未选 PDM 时拉复位，避免空转耗电
+    wire        pdm_rst_n = locked & ~cnt_reset & en_pdm;
+
     //PLL封装（双PLL并行干活）
     i2s_pll_wrapper u_pll (
         .clk_24_576    (clk_24_576),
         .clk_22_5792   (clk_22_5792),
         .reset         (reset),
-        
+
         .pll_4x_48k    (pll_4x_48k),
         .locked_48k    (locked_48k),
-        
+
         .pll_4x_44k1   (pll_4x_44k1),
         .locked_44k1   (locked_44k1)
     );
-    
+
     //时钟mux2
     i2s_clk_mux2 u_mux (
         .pll_4x_48k    (pll_4x_48k),
@@ -75,7 +83,7 @@ module i2s_clk_top(
         .pll_4x_44k1   (pll_4x_44k1),
         .locked_44k1   (locked_44k1),
         .sample_sel    (sample_sel),
-        
+
         .pll_4x        (pll_4x),
         .locked        (locked)
     );
@@ -87,8 +95,8 @@ module i2s_clk_top(
         .reset         (reset),
         .cnt_reset     (cnt_reset)
     );
-    
-    //I2S时钟分频生成器
+
+    //I2S时钟分频生成器（内部仍常开；仅关断未选中通路的 IO 翻转）
     i2s_clk_gen u_clkgen (
         .pll_4x        (pll_4x),
         .locked        (locked),
@@ -96,21 +104,21 @@ module i2s_clk_top(
         .mclk          (mclk),
         .bclk          (bclk),
         .fsclk         (fsclk)
-    );  
-    
-    // ADC时钟
-    assign mclk0  = mclk;
-    assign bclk0  = bclk;
-    assign fsclk0 = fsclk;
+    );
 
-    
-    // RJ12时钟
-    assign do1  = do2;
-    assign bclk1  = bclk;
-    assign fsclk1 = fsclk;
+    // --- 按 cs 门控各路时钟：未选中则输出拉低，减少外设/IO 耗电 ---
+    // ADC
+    assign mclk0  = en_adc  ? mclk  : 1'b0;
+    assign bclk0  = en_adc  ? bclk  : 1'b0;
+    assign fsclk0 = en_adc  ? fsclk : 1'b0;
 
-    //PDM时钟（与 I2S BCLK 同源：48k 时 3.072 MHz）
-    assign pdm_clk = bclk;
+    // RJ12
+    assign do1    = do2;
+    assign bclk1  = en_rj12 ? bclk  : 1'b0;
+    assign fsclk1 = en_rj12 ? fsclk : 1'b0;
+
+    // PDM（与 I2S BCLK 同源：48k 时 3.072 MHz）
+    assign pdm_clk = en_pdm ? bclk : 1'b0;
 
     PDM_TO_PCM u_pdm2pcm (
         .PDM_CLK   (bclk),
@@ -131,15 +139,14 @@ module i2s_clk_top(
         .I2S_DATA  (i2s_pdm_do)
     );
 
-    //3863时钟
-    assign bclk2 = bclk;
-    assign fsclk2 = fsclk;
+    // Hi3863：有音频源时开，Reset(11) 时关
+    assign bclk2 = en_host ? bclk  : 1'b0;
+    assign fsclk2 = en_host ? fsclk : 1'b0;
     assign sample_sel = sample_sel_switch && sample_sel_3863;
-    
+
     //ADC、RJ12、PDM、Reset对接mux4
     i2s_data_mux4 mux4(
-    //归一化data_cs解码器，按位与
-        .cs_bin(dev_cs_bin_3863 | dev_cs_bin_switch),
+        .cs_bin(cs_bin),
         .di0(di0),
         .di1(di1),
         .di2(i2s_pdm_do),
