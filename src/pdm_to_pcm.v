@@ -1,8 +1,12 @@
 // ========================================
 // PDM→PCM
-// BYPASS_FIR=1：bclk 域 CIC+DC+LPF（已验证：人声+轻沙）
+// BYPASS_FIR=1：bclk 域 CIC+DC+LPF（对照）
 // BYPASS_FIR=0：bclk 域 CIC+DC → FAST_CLK 域 97-tap 对称 FIR
-//   FIR 每抽头：ADDR → CAPT(锁存) → MAC，跑在 pll_4x(~98MHz)，避免 bclk 上抢拍错位
+//
+// 时钟：PDM_CLK=bclk=pll/32；FAST_CLK=pll_4x；每 PCM 样点 = 64*bclk = 2048*fast
+// FIR 流水线：ADDR→LAT→CAPT(锁存x/h)→MAC(CE)→HOLD→ACC(锁存dout到acc)
+//   C 只接 acc；HOLD 错开 OUT_REG 同沿，避免 acc 采到脏数据
+// CDC：samp 握手 + 1 深 skid；fir_y 先锁存再翻 done
 // RESET 低有效
 // ========================================
 module PDM_TO_PCM (
@@ -15,29 +19,36 @@ module PDM_TO_PCM (
     output reg         PCM_VALID
 );
 
-    // 0=快钟 FIR（低通 CIC 补偿，压沙沙）；1=旁路（3 阶 IIR，人声+轻沙）
     localparam integer BYPASS_FIR   = 0;
     localparam integer MONO_FALLING = 1;
 
     localparam integer OSR         = 64;
     localparam integer CIC_W       = 32;
-    // FIR/旁路统一 CIC_SHIFT=6（与通声旁路同前端）
     localparam integer CIC_SHIFT   = 6;
-    // 旁路是 <<< BYPASS_GAIN；FIR 后 << FIR_GAIN 对齐响度（勿再 >>PCM_DIV，否则正常说话无声）
-    localparam integer FIR_GAIN    = 5;
+    // 增益：参考 H7 GAIN_SHIFT≈2 量级；IN_SHR 留峰值余量，GAIN 补回通声
+    // 勿再叠「强 SHR + 弱 GAIN + 四级 SHIFT=1」→ 静音
+    localparam integer FIR_IN_SHR  = 1;
+    localparam integer FIR_GAIN    = 6;
     localparam integer BYPASS_GAIN = 5;
     localparam integer LPF_SHIFT   = 3;
+    localparam integer PRE_LPF_SHIFT  = 3; // 进 FIR 前轻压 HF 沙沙
+    localparam integer POST_LPF_SHIFT = 2; // 3 级后置，抑沙且不太闷
     localparam integer SWAP_LR     = 0;
     localparam integer FIR_TAPS    = 97;
     localparam integer FIR_HALF    = 48;
 
-    localparam [2:0] ST_IDLE  = 3'd0;
-    localparam [2:0] ST_WRITE = 3'd1;
-    localparam [2:0] ST_ADDR  = 3'd2;
-    localparam [2:0] ST_CAPT  = 3'd3;
-    localparam [2:0] ST_MAC   = 3'd4;
-    localparam [2:0] ST_WAIT  = 3'd5;
-    localparam [2:0] ST_OUT   = 3'd6;
+    // ADDR→LAT→CAPT→MAC→HOLD→ACC，约 1+49*6+2 = 297 ≪ 2048
+    // HOLD：避开 OUT_REG 与 acc 同沿采样竞态（否则 FIR≈0 → 静音）
+    localparam [3:0] ST_IDLE  = 4'd0;
+    localparam [3:0] ST_WRITE = 4'd1;
+    localparam [3:0] ST_ADDR  = 4'd2;
+    localparam [3:0] ST_LAT   = 4'd3;
+    localparam [3:0] ST_CAPT  = 4'd4;
+    localparam [3:0] ST_MAC   = 4'd5;
+    localparam [3:0] ST_HOLD  = 4'd6;
+    localparam [3:0] ST_ACC   = 4'd7;
+    localparam [3:0] ST_OUT   = 4'd8;
+    localparam [3:0] ST_DONE  = 4'd9;
 
     function automatic signed [23:0] sat24;
         input signed [31:0] x;
@@ -48,18 +59,53 @@ module PDM_TO_PCM (
         end
     endfunction
 
+    // 单调软限幅（无折叠）：降低起压门限，封顶留功放余量，消大声爆鸣
+    // T1=12288(~-8.5dBFS) 起压；二次过渡终点≈20480；硬顶 20480(~-4dBFS)
+    // 参考链路用 sat24；本板功放更易破，故数字侧更早限幅
+    function automatic signed [31:0] softclip;
+        input signed [31:0] x;
+        reg signed [31:0] ax, d, mag, y;
+        reg        [31:0] d2;
+        localparam signed [31:0] T1   = 32'sd12288;
+        localparam signed [31:0] SPAN = 32'sd16384; // 2^14
+        localparam signed [31:0] SAT  = 32'sd20480; // = T1+SPAN-(SPAN^2>>15)
+        begin
+            ax = (x >= 0) ? x : -x;
+            if (ax <= T1) begin
+                y = x;
+            end else if (ax <= T1 + SPAN) begin
+                d   = ax - T1;
+                d2  = d * d;
+                mag = T1 + d - (d2 >> 15);
+                if (mag > SAT) mag = SAT;
+                y = (x >= 0) ? mag : -mag;
+            end else begin
+                y = (x >= 0) ? SAT : -SAT;
+            end
+            softclip = y;
+        end
+    endfunction
+
     function automatic [23:0] pack_i2s16;
         input signed [31:0] x;
         reg signed [31:0] v;
         begin
+            // 后置 LPF 后已接近 int16，这里只做最终饱和
             v = x;
-            if (v > 32'sd24576)
-                v = 32'sd24576 + ((v - 32'sd24576) >>> 2);
-            else if (v < -32'sd24576)
-                v = -32'sd24576 - (((-v) - 32'sd24576) >>> 2);
             if (v > 32'sd32767)       v = 32'sd32767;
             else if (v < -32'sd32768) v = -32'sd32768;
             pack_i2s16 = {v[15:0], 8'b0};
+        end
+    endfunction
+
+    function automatic signed [31:0] fir_gain_sat;
+        input signed [53:0] mac;
+        reg signed [53:0] y;
+        begin
+            y = (mac >>> 15) <<< FIR_GAIN;
+            if (y > 54'sd2147483647)       fir_gain_sat = 32'sh7FFFFFFF;
+            else if (y < -54'sd2147483648) fir_gain_sat = -32'sh80000000;
+            else                           fir_gain_sat = y[31:0];
         end
     endfunction
 
@@ -120,23 +166,27 @@ module PDM_TO_PCM (
     reg               cic_ready;
     reg signed [23:0] dc_x1_l, dc_y1_l, dc_x1_r, dc_y1_r;
     reg signed [23:0] lpf1_l, lpf1_r, lpf2_l, lpf2_r, lpf3_l, lpf3_r;
+    reg signed [23:0] lpf4_l, lpf4_r;
+    reg signed [23:0] pre_lpf_l, pre_lpf_r;
 
-    // bclk → fast handshake
     reg               samp_req;
     reg signed [17:0] samp_l, samp_r;
-    reg               fir_busy_b; // bclk view: ignore new samp while FIR busy
+    reg               fir_busy_b;
+    // busy 时新样点进 skid，避免丢样 → 混叠沙沙
+    reg               skid_valid;
+    reg signed [17:0] skid_l, skid_r;
 
-    // fast → bclk result
     reg               fir_done_f;
     reg signed [31:0] fir_y_l, fir_y_r;
     reg               done_meta, done_sync, done_d;
 
     // -------- FIR @ FAST_CLK --------
-    reg [2:0] fir_st;
+    reg [3:0] fir_st;
     reg [5:0] tap_addr;
-    reg       mac_ce, ram_we, mac_first_r;
+    reg       ram_we, mac_ce_r, mac_first_r;
     reg [6:0] wptr, newest, rd_idx0, rd_idx1, coeff_ad;
     reg signed [17:0] wr_l, wr_r, a_l_r, a_r_r, b_r;
+    reg signed [53:0] acc_l, acc_r; // 显式累加器，切断 dout→C 组合环
     reg               req_meta, req_sync, req_d;
 
     wire signed [17:0] x_l0, x_l1, x_r0, x_r1, h_coeff;
@@ -145,14 +195,18 @@ module PDM_TO_PCM (
     wire signed [53:0] mac_dout_r = $signed(mac_dout_r_u);
     wire [54:0] mac_caso_l, mac_caso_r;
 
+    // CAPT 置 CE，MAC 拍真正乘加；ACC 拍再采 dout
+    wire mac_ce = mac_ce_r;
+
     wire at_center = (rd_idx0 == rd_idx1);
     wire signed [18:0] pre_l =
         at_center ? {x_l0[17], x_l0} : ($signed(x_l0) + $signed(x_l1));
     wire signed [18:0] pre_r =
         at_center ? {x_r0[17], x_r0} : ($signed(x_r0) + $signed(x_r1));
 
-    wire signed [53:0] mac_c_l = mac_first_r ? 54'sd0 : mac_dout_l;
-    wire signed [53:0] mac_c_r = mac_first_r ? 54'sd0 : mac_dout_r;
+    // C 只来自已锁存的 acc，首抽头清零
+    wire signed [53:0] mac_c_l = mac_first_r ? 54'sd0 : acc_l;
+    wire signed [53:0] mac_c_r = mac_first_r ? 54'sd0 : acc_r;
 
     fir_ram u_z_l0 (
         .dout(x_l0), .clka(FAST_CLK), .cea(ram_we), .reseta(rst_a),
@@ -196,8 +250,10 @@ module PDM_TO_PCM (
             cic_cap_l <= 0; cic_cap_r <= 0; cic_ready <= 0;
             dc_x1_l <= 0; dc_y1_l <= 0; dc_x1_r <= 0; dc_y1_r <= 0;
             lpf1_l <= 0; lpf1_r <= 0; lpf2_l <= 0; lpf2_r <= 0;
-            lpf3_l <= 0; lpf3_r <= 0;
+            lpf3_l <= 0; lpf3_r <= 0; lpf4_l <= 0; lpf4_r <= 0;
+            pre_lpf_l <= 0; pre_lpf_r <= 0;
             samp_req <= 0; samp_l <= 0; samp_r <= 0; fir_busy_b <= 0;
+            skid_valid <= 0; skid_l <= 0; skid_r <= 0;
             done_meta <= 0; done_sync <= 0; done_d <= 0;
         end else begin
             PCM_VALID <= 1'b0;
@@ -220,19 +276,65 @@ module PDM_TO_PCM (
             end else
                 cnt <= cnt + 6'd1;
 
-            // sync fir_done
             done_meta <= fir_done_f;
             done_sync <= done_meta;
             done_d    <= done_sync;
-            if (done_sync != done_d)
-                fir_busy_b <= 1'b0;
 
-            if (cic_ready) begin
-                begin : dc_kick
-                    reg signed [23:0] dc_l, dc_r;
-                    reg signed [31:0] by_l, by_r;
-                    reg signed [23:0] a_l, a_r, b_l, b_r, c_l, c_r;
+            begin : fir_sched
+                reg busy_nxt;
+                reg kick_now;
+                reg signed [17:0] kick_l, kick_r;
+                reg signed [23:0] dc_l, dc_r;
+                reg signed [31:0] by_l, by_r;
+                reg signed [23:0] a_l, a_r, b_l, b_r, c_l, c_r, d_l, d_r;
+                reg signed [17:0] s18_l, s18_r;
+                reg signed [31:0] s_l, s_r;
+                reg signed [23:0] t_l, t_r;
+                reg signed [23:0] p_l, p_r;
 
+                busy_nxt = fir_busy_b;
+                kick_now = 1'b0;
+                kick_l = samp_l;
+                kick_r = samp_r;
+
+                // 1) 先处理 FIR 完成（出数 + 排空 skid）
+                if (BYPASS_FIR == 0 && (done_sync != done_d)) begin
+                    s_l = softclip(fir_y_l);
+                    s_r = softclip(fir_y_r);
+                    t_l = s_l[23:0];
+                    t_r = s_r[23:0];
+                    // 3 级后置 LPF：压沙沙；SHIFT=2 比 SHIFT=1 少闷人声
+                    a_l = lpf1_l + ((t_l - lpf1_l) >>> POST_LPF_SHIFT);
+                    a_r = lpf1_r + ((t_r - lpf1_r) >>> POST_LPF_SHIFT);
+                    b_l = lpf2_l + ((a_l - lpf2_l) >>> POST_LPF_SHIFT);
+                    b_r = lpf2_r + ((a_r - lpf2_r) >>> POST_LPF_SHIFT);
+                    c_l = lpf3_l + ((b_l - lpf3_l) >>> POST_LPF_SHIFT);
+                    c_r = lpf3_r + ((b_r - lpf3_r) >>> POST_LPF_SHIFT);
+                    lpf1_l <= a_l; lpf1_r <= a_r;
+                    lpf2_l <= b_l; lpf2_r <= b_r;
+                    lpf3_l <= c_l; lpf3_r <= c_r;
+
+                    if (SWAP_LR != 0) begin
+                        PCM_L <= pack_i2s16({{8{c_r[23]}}, c_r});
+                        PCM_R <= pack_i2s16({{8{c_l[23]}}, c_l});
+                    end else begin
+                        PCM_L <= pack_i2s16({{8{c_l[23]}}, c_l});
+                        PCM_R <= pack_i2s16({{8{c_r[23]}}, c_r});
+                    end
+                    PCM_VALID <= 1'b1;
+
+                    if (skid_valid) begin
+                        kick_now   = 1'b1;
+                        kick_l     = skid_l;
+                        kick_r     = skid_r;
+                        skid_valid <= 1'b0;
+                        busy_nxt   = 1'b1;
+                    end else
+                        busy_nxt = 1'b0;
+                end
+
+                // 2) 再处理新 CIC 样点（用 busy_nxt，避免同拍竞态）
+                if (cic_ready) begin
                     dc_l = (cic_cap_l - dc_x1_l) + (dc_y1_l - (dc_y1_l >>> 8));
                     dc_r = (cic_cap_r - dc_x1_r) + (dc_y1_r - (dc_y1_r >>> 8));
                     dc_x1_l <= cic_cap_l; dc_y1_l <= dc_l;
@@ -256,41 +358,60 @@ module PDM_TO_PCM (
                             PCM_L <= pack_i2s16(by_l); PCM_R <= pack_i2s16(by_r);
                         end
                         PCM_VALID <= 1'b1;
-                    end else if (!fir_busy_b) begin
-                        samp_l     <= sat18({{8{dc_l[23]}}, dc_l});
-                        samp_r     <= sat18({{8{dc_r[23]}}, dc_r});
-                        samp_req   <= ~samp_req;
-                        fir_busy_b <= 1'b1;
+                    end else begin
+                        // 前置 LPF 再进 FIR，先砍一层高频沙沙
+                        p_l = pre_lpf_l + ((dc_l - pre_lpf_l) >>> PRE_LPF_SHIFT);
+                        p_r = pre_lpf_r + ((dc_r - pre_lpf_r) >>> PRE_LPF_SHIFT);
+                        pre_lpf_l <= p_l;
+                        pre_lpf_r <= p_r;
+                        s18_l = sat18({{8{p_l[23]}}, p_l} >>> FIR_IN_SHR);
+                        s18_r = sat18({{8{p_r[23]}}, p_r} >>> FIR_IN_SHR);
+                        if (!busy_nxt) begin
+                            kick_now = 1'b1;
+                            kick_l   = s18_l;
+                            kick_r   = s18_r;
+                            busy_nxt = 1'b1;
+                        end else begin
+                            // 忙则覆盖 skid（保留最新）；FIR≪样点周期，满 skid 几乎不发生
+                            skid_l     <= s18_l;
+                            skid_r     <= s18_r;
+                            skid_valid <= 1'b1;
+                        end
                     end
                 end
-            end
 
-            // take FIR result
-            if (BYPASS_FIR == 0 && (done_sync != done_d)) begin
-                if (SWAP_LR != 0) begin
-                    PCM_L <= pack_i2s16(fir_y_r); PCM_R <= pack_i2s16(fir_y_l);
-                end else begin
-                    PCM_L <= pack_i2s16(fir_y_l); PCM_R <= pack_i2s16(fir_y_r);
+                if (kick_now) begin
+                    samp_l   <= kick_l;
+                    samp_r   <= kick_r;
+                    samp_req <= ~samp_req;
                 end
-                PCM_VALID <= 1'b1;
+                fir_busy_b <= busy_nxt;
             end
         end
     end
 
     // ===== FAST_CLK FIR =====
+    // 流水线（每抽头）：
+    //   ADDR 给 RAM/ROM 地址
+    //   LAT  等 1 拍读出稳定
+    //   CAPT 锁存 x、h，并预约 CE
+    //   MAC  CE=1，ALU 计算 a*b+C → 本拍末 OUT_REG 更新
+    //   HOLD 空一拍，让 dout 稳定（禁止与 OUT_REG 同沿采 acc）
+    //   ACC  把稳定 dout 锁进 acc，供下一抽头 C 使用
     always @(posedge FAST_CLK or negedge RESET) begin
         if (!RESET) begin
             fir_st <= ST_IDLE; tap_addr <= 0;
-            mac_ce <= 0; ram_we <= 0; mac_first_r <= 0;
+            ram_we <= 0; mac_ce_r <= 0; mac_first_r <= 0;
             wptr <= 0; newest <= 0;
             rd_idx0 <= 0; rd_idx1 <= 0; coeff_ad <= 0;
             wr_l <= 0; wr_r <= 0;
             a_l_r <= 0; a_r_r <= 0; b_r <= 0;
+            acc_l <= 0; acc_r <= 0;
             req_meta <= 0; req_sync <= 0; req_d <= 0;
             fir_done_f <= 0; fir_y_l <= 0; fir_y_r <= 0;
         end else begin
-            mac_ce <= 1'b0;
-            ram_we <= 1'b0;
+            ram_we   <= 1'b0;
+            mac_ce_r <= 1'b0;
 
             req_meta <= samp_req;
             req_sync <= req_meta;
@@ -310,34 +431,51 @@ module PDM_TO_PCM (
                     if (wptr == FIR_TAPS - 1) wptr <= 7'd0;
                     else                      wptr <= wptr + 7'd1;
                     tap_addr <= 6'd0;
+                    acc_l    <= 54'sd0;
+                    acc_r    <= 54'sd0;
                     fir_st   <= ST_ADDR;
                 end
                 ST_ADDR: begin
                     rd_idx0  <= wrap_sub(newest, {1'b0, tap_addr});
                     rd_idx1  <= wrap_sub(newest, 7'd96 - {1'b0, tap_addr});
                     coeff_ad <= {1'b0, tap_addr};
-                    fir_st   <= ST_CAPT;
+                    fir_st   <= ST_LAT;
                 end
+                ST_LAT: fir_st <= ST_CAPT;
                 ST_CAPT: begin
+                    // RAM/ROM 数据已稳，锁存后再进 ALU
                     a_l_r       <= sat18_19(pre_l);
                     a_r_r       <= sat18_19(pre_r);
                     b_r         <= h_coeff;
                     mac_first_r <= (tap_addr == 6'd0);
+                    mac_ce_r    <= 1'b1;
                     fir_st      <= ST_MAC;
                 end
                 ST_MAC: begin
-                    mac_ce <= 1'b1;
+                    // 本拍 CE=1；dout 在进入下一拍的沿上更新
+                    fir_st <= ST_HOLD;
+                end
+                ST_HOLD: begin
+                    // dout 已在进入本拍时更新，整拍保持稳定
+                    fir_st <= ST_ACC;
+                end
+                ST_ACC: begin
+                    // 与 OUT_REG 更新沿错开，采稳定值
+                    acc_l <= mac_dout_l;
+                    acc_r <= mac_dout_r;
                     if (tap_addr == FIR_HALF[5:0])
-                        fir_st <= ST_WAIT;
+                        fir_st <= ST_OUT;
                     else begin
                         tap_addr <= tap_addr + 6'd1;
                         fir_st   <= ST_ADDR;
                     end
                 end
-                ST_WAIT: fir_st <= ST_OUT;
                 ST_OUT: begin
-                    fir_y_l    <= (mac_dout_l >>> 15) <<< FIR_GAIN;
-                    fir_y_r    <= (mac_dout_r >>> 15) <<< FIR_GAIN;
+                    fir_y_l <= fir_gain_sat(acc_l);
+                    fir_y_r <= fir_gain_sat(acc_r);
+                    fir_st  <= ST_DONE;
+                end
+                ST_DONE: begin
                     fir_done_f <= ~fir_done_f;
                     fir_st     <= ST_IDLE;
                 end

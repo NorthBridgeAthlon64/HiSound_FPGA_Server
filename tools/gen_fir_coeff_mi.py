@@ -8,10 +8,12 @@ fs = 48000.0
 R = 64.0
 Ncic = 3.0
 ntaps = 97
-PASS_GAIN = 1.2
-# Cut sand: pass ~6.5 kHz, hard stop by ~9.5 kHz (old design passed to 14–18 kHz + speech boost)
-f_cap = 6500.0
-f_stop = 9500.0
+PASS_GAIN = 1.0
+# 抑沙沙：人声主能量 ~0.3–4 kHz；过窄(3.2k)会闷，过宽(5.5k+)沙沙明显
+# 对齐参考 H7 链路“语音段优先”，但用低通 CIC-comp 压高频量化噪
+f_cap = 4000.0
+f_stop = 6500.0
+HCOMP_CAP = 1.25
 
 nfft = 2048
 f = np.linspace(0, fs / 2, nfft, endpoint=False)
@@ -28,7 +30,7 @@ Hcomp = 1.0 / Hcic
 
 boost = np.zeros_like(f)
 for i, fi in enumerate(f):
-    g = min(Hcomp[i], 1.6) * PASS_GAIN
+    g = min(Hcomp[i], HCOMP_CAP) * PASS_GAIN
     if fi <= f_cap:
         boost[i] = g
     elif fi < f_stop:

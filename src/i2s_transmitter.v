@@ -3,6 +3,9 @@
 // 对齐 Water_Communication：Philips I2S，16bit 左对齐（数据在槽内 MSB）
 //   AppRx loop_to_i2s_word: sat16(s>>DIV) << 16  → 32bit 字的 [31:16]
 //   本模块：PCM 已是 {int16, 8'b0}；32bit 槽 = 1bit 延迟 + 16bit 数据 + 填充
+//
+// FSCLK 采样：posedge 打一拍再在 negedge 用（与已验证通声版本一致）。
+//   勿在 negedge 直接用原始 FSCLK 判边沿——会相对 LRCK 错半拍 BCLK，实机易变差。
 // RESET 低有效
 // ========================================
 module I2S_TRANSMITTER (
@@ -29,7 +32,6 @@ module I2S_TRANSMITTER (
 
     wire fsclk_edge = (fsclk_safe != fsclk_d);
 
-    // PCM 已由 pdm_to_pcm pack_i2s16 放好；再取一次 [23:8] 保证低 8 位为 0
     function automatic [23:0] pack16;
         input [23:0] x;
         begin
