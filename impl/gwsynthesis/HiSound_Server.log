@@ -48,13 +48,13 @@ Running technical mapping ...
 [75%] Tech-Mapping Phase 2 completed
 [80%] Tech-Mapping Phase 3 completed
 [90%] Tech-Mapping Phase 4 completed
-WARN  (NL0002) : The module "fir_coeff_rom" instantiated to "u_h" is swept in optimizing("D:\GowinProject\TangNano4k\Project\HiSound_Server\src\pdm_to_pcm.v":310)
-WARN  (NL0002) : The module "fir_mac_multalu" instantiated to "u_mac_l" is swept in optimizing("D:\GowinProject\TangNano4k\Project\HiSound_Server\src\pdm_to_pcm.v":315)
-WARN  (NL0002) : The module "fir_mac_multalu" instantiated to "u_mac_r" is swept in optimizing("D:\GowinProject\TangNano4k\Project\HiSound_Server\src\pdm_to_pcm.v":319)
-WARN  (NL0002) : The module "fir_ram" instantiated to "u_z_l0" is swept in optimizing("D:\GowinProject\TangNano4k\Project\HiSound_Server\src\pdm_to_pcm.v":294)
-WARN  (NL0002) : The module "fir_ram" instantiated to "u_z_l1" is swept in optimizing("D:\GowinProject\TangNano4k\Project\HiSound_Server\src\pdm_to_pcm.v":298)
-WARN  (NL0002) : The module "fir_ram" instantiated to "u_z_r0" is swept in optimizing("D:\GowinProject\TangNano4k\Project\HiSound_Server\src\pdm_to_pcm.v":302)
-WARN  (NL0002) : The module "fir_ram" instantiated to "u_z_r1" is swept in optimizing("D:\GowinProject\TangNano4k\Project\HiSound_Server\src\pdm_to_pcm.v":306)
+WARN  (NL0002) : The module "fir_coeff_rom" instantiated to "u_h" is swept in optimizing("D:\GowinProject\TangNano4k\Project\HiSound_Server\src\pdm_to_pcm.v":309)
+WARN  (NL0002) : The module "fir_mac_multalu" instantiated to "u_mac_l" is swept in optimizing("D:\GowinProject\TangNano4k\Project\HiSound_Server\src\pdm_to_pcm.v":314)
+WARN  (NL0002) : The module "fir_mac_multalu" instantiated to "u_mac_r" is swept in optimizing("D:\GowinProject\TangNano4k\Project\HiSound_Server\src\pdm_to_pcm.v":318)
+WARN  (NL0002) : The module "fir_ram" instantiated to "u_z_l0" is swept in optimizing("D:\GowinProject\TangNano4k\Project\HiSound_Server\src\pdm_to_pcm.v":293)
+WARN  (NL0002) : The module "fir_ram" instantiated to "u_z_l1" is swept in optimizing("D:\GowinProject\TangNano4k\Project\HiSound_Server\src\pdm_to_pcm.v":297)
+WARN  (NL0002) : The module "fir_ram" instantiated to "u_z_r0" is swept in optimizing("D:\GowinProject\TangNano4k\Project\HiSound_Server\src\pdm_to_pcm.v":301)
+WARN  (NL0002) : The module "fir_ram" instantiated to "u_z_r1" is swept in optimizing("D:\GowinProject\TangNano4k\Project\HiSound_Server\src\pdm_to_pcm.v":305)
 [95%] Generate netlist file "D:\GowinProject\TangNano4k\Project\HiSound_Server\impl\gwsynthesis\HiSound_Server.vg" completed
 [100%] Generate report file "D:\GowinProject\TangNano4k\Project\HiSound_Server\impl\gwsynthesis\HiSound_Server_syn.rpt.html" completed
 GowinSynthesis finish
