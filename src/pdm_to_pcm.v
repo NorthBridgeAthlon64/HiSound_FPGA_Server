@@ -267,10 +267,17 @@ module PDM_TO_PCM (
     // ===== bclk domain =====
     // 关键：FIR 完成分支先算 pcm_n（组合），再统一寄存到 PCM_*。
     // 否则 fir_y→softclip→LPF→pack 在 3.072MHz 域被错误按 50MHz 约束时会违例。
+    // 上电/使能静音：IM72D128V01 需 3ms idle tone + 20ms 建立(±0.5dB)；
+    // RESET 释放后静音 50ms，期间 PCM_VALID=0（I2S 侧保持发 0）。
+    // 50ms 同时让 DC blocker(τ≈5ms) 充分收敛，解除静音即干净音频。
+    // 诊断：=0 时 muted 恒 0（与 044738e 完全等价），用于隔离"全静音"根因
+    localparam [17:0] MUTE_CYCLES = 18'd0; // 50ms @ 3.072MHz 时取 18'd153600
+    reg [17:0] mute_cnt;
+    wire muted = (mute_cnt != MUTE_CYCLES);
     reg signed [23:0] pcm_l_n, pcm_r_n;
     always @(posedge PDM_CLK or negedge RESET) begin
         if (!RESET) begin
-            cnt <= 0;
+            cnt <= 0; mute_cnt <= 0;
             PCM_L <= 0; PCM_R <= 0; PCM_VALID <= 0;
             int1_l <= 0; int2_l <= 0; int3_l <= 0;
             int1_r <= 0; int2_r <= 0; int3_r <= 0;
@@ -289,6 +296,7 @@ module PDM_TO_PCM (
         end else begin
             PCM_VALID <= 1'b0;
             cic_ready <= 1'b0;
+            if (muted) mute_cnt <= mute_cnt + 18'd1;
 
             int1_l <= int1_l + {{(CIC_W-2){pdm_l_s[1]}}, pdm_l_s};
             int2_l <= int2_l + int1_l;
@@ -359,7 +367,7 @@ module PDM_TO_PCM (
                     end
                     PCM_L <= pcm_l_n;
                     PCM_R <= pcm_r_n;
-                    PCM_VALID <= 1'b1;
+                    PCM_VALID <= ~muted;
 
                     if (skid_valid) begin
                         kick_now   = 1'b1;
@@ -395,7 +403,7 @@ module PDM_TO_PCM (
                         end else begin
                             PCM_L <= pack_i2s16(by_l); PCM_R <= pack_i2s16(by_r);
                         end
-                        PCM_VALID <= 1'b1;
+                        PCM_VALID <= ~muted;
                     end else begin
                         // 前置 LPF 再进 FIR，先砍一层高频沙沙
                         p_l = pre_lpf_l + ((dc_l - pre_lpf_l) >>> PRE_LPF_SHIFT);
