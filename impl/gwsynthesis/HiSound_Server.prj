@@ -4,6 +4,9 @@
     <Version>beta</Version>
     <Device id="GW1NSR-4C" package="QFN48P" speed="7" partNumber="GW1NSR-LV4CQN48PC7/I6"/>
     <FileList>
+        <File path="D:\GowinProject\TangNano4k\Project\HiSound_Server\src\fir_coeff_rom\fir_coeff_rom.v" type="verilog"/>
+        <File path="D:\GowinProject\TangNano4k\Project\HiSound_Server\src\fir_mac_multalu\fir_mac_multalu.v" type="verilog"/>
+        <File path="D:\GowinProject\TangNano4k\Project\HiSound_Server\src\fir_ram\fir_ram.v" type="verilog"/>
         <File path="D:\GowinProject\TangNano4k\Project\HiSound_Server\src\i2s_clk_dcs\i2s_clk_dcs.v" type="verilog"/>
         <File path="D:\GowinProject\TangNano4k\Project\HiSound_Server\src\i2s_clk_div4\i2s_clk_div4.v" type="verilog"/>
         <File path="D:\GowinProject\TangNano4k\Project\HiSound_Server\src\i2s_clk_div8\i2s_clk_div8.v" type="verilog"/>
@@ -13,13 +16,10 @@
         <File path="D:\GowinProject\TangNano4k\Project\HiSound_Server\src\i2s_data_mux4.v" type="verilog"/>
         <File path="D:\GowinProject\TangNano4k\Project\HiSound_Server\src\i2s_dual_pll_sync.v" type="verilog"/>
         <File path="D:\GowinProject\TangNano4k\Project\HiSound_Server\src\i2s_pll_wrapper.v" type="verilog"/>
-        <File path="D:\GowinProject\TangNano4k\Project\HiSound_Server\src\pll_i2s_44_1k\pll_i2s_44_1k.v" type="verilog"/>
-        <File path="D:\GowinProject\TangNano4k\Project\HiSound_Server\src\pll_i2s_48k\pll_i2s_48k.v" type="verilog"/>
         <File path="D:\GowinProject\TangNano4k\Project\HiSound_Server\src\i2s_transmitter.v" type="verilog"/>
         <File path="D:\GowinProject\TangNano4k\Project\HiSound_Server\src\pdm_to_pcm.v" type="verilog"/>
-        <File path="D:\GowinProject\TangNano4k\Project\HiSound_Server\src\fir_ram\fir_ram.v" type="verilog"/>
-        <File path="D:\GowinProject\TangNano4k\Project\HiSound_Server\src\fir_coeff_rom\fir_coeff_rom.v" type="verilog"/>
-        <File path="D:\GowinProject\TangNano4k\Project\HiSound_Server\src\fir_mac_multalu\fir_mac_multalu.v" type="verilog"/>
+        <File path="D:\GowinProject\TangNano4k\Project\HiSound_Server\src\pll_i2s_44_1k\pll_i2s_44_1k.v" type="verilog"/>
+        <File path="D:\GowinProject\TangNano4k\Project\HiSound_Server\src\pll_i2s_48k\pll_i2s_48k.v" type="verilog"/>
     </FileList>
     <OptionList>
         <Option type="disable_insert_pad" value="0"/>

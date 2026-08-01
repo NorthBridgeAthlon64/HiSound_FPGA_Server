@@ -6,7 +6,8 @@
 // 时钟：PDM_CLK=bclk=pll/32；FAST_CLK=pll_4x；每 PCM 样点 = 64*bclk = 2048*fast
 // FIR 流水线：ADDR→LAT→CAPT(锁存x/h)→MAC(CE)→HOLD→ACC(锁存dout到acc)
 //   C 只接 acc；HOLD 错开 OUT_REG 同沿，避免 acc 采到脏数据
-// CDC：samp 握手 + 1 深 skid；fir_y 先锁存再翻 done
+// CDC：samp 握手 + 1 深 skid；fir_y 先锁存再翻 done，bclk 域再二次锁存
+// 后处理：softclip → 后置 LPF → I2S pack
 // RESET 低有效
 // ========================================
 module PDM_TO_PCM (
@@ -25,14 +26,14 @@ module PDM_TO_PCM (
     localparam integer OSR         = 64;
     localparam integer CIC_W       = 32;
     localparam integer CIC_SHIFT   = 6;
-    // 增益：参考 H7 GAIN_SHIFT≈2 量级；IN_SHR 留峰值余量，GAIN 补回通声
-    // 勿再叠「强 SHR + 弱 GAIN + 四级 SHIFT=1」→ 静音
+    // 增益：GAIN=4 会把人声压到沙沙以下（需大喊）。恢复已能听清人声的基线 6；
+    // 大声破音用 softclip 处理，不再用把 GAIN 打到 4 的方式。
     localparam integer FIR_IN_SHR  = 1;
     localparam integer FIR_GAIN    = 6;
     localparam integer BYPASS_GAIN = 5;
     localparam integer LPF_SHIFT   = 3;
-    localparam integer PRE_LPF_SHIFT  = 3; // 进 FIR 前轻压 HF 沙沙
-    localparam integer POST_LPF_SHIFT = 2; // 3 级后置，抑沙且不太闷
+    localparam integer PRE_LPF_SHIFT  = 3;
+    localparam integer POST_LPF_SHIFT = 2;
     localparam integer SWAP_LR     = 0;
     localparam integer FIR_TAPS    = 97;
     localparam integer FIR_HALF    = 48;
@@ -59,16 +60,16 @@ module PDM_TO_PCM (
         end
     endfunction
 
-    // 单调软限幅（无折叠）：降低起压门限，封顶留功放余量，消大声爆鸣
-    // T1=12288(~-8.5dBFS) 起压；二次过渡终点≈20480；硬顶 20480(~-4dBFS)
-    // 参考链路用 sat24；本板功放更易破，故数字侧更早限幅
+    // 单调二次软限幅（平滑，不折叠）：之前 SAT=18432 的线性过渡太陡，
+    // 正常人声峰值落在压缩区 → 一说话就出沙沙谐波。这里只压极端峰值。
+    // T1=16384 起压；二次段终点=24576；再大封顶。
     function automatic signed [31:0] softclip;
         input signed [31:0] x;
         reg signed [31:0] ax, d, mag, y;
         reg        [31:0] d2;
-        localparam signed [31:0] T1   = 32'sd12288;
+        localparam signed [31:0] T1   = 32'sd16384;
         localparam signed [31:0] SPAN = 32'sd16384; // 2^14
-        localparam signed [31:0] SAT  = 32'sd20480; // = T1+SPAN-(SPAN^2>>15)
+        localparam signed [31:0] SAT  = 32'sd24576; // = T1+SPAN-(SPAN^2>>15)
         begin
             ax = (x >= 0) ? x : -x;
             if (ax <= T1) begin
@@ -139,6 +140,7 @@ module PDM_TO_PCM (
     wire rst_a = ~RESET;
 
     // -------- PDM DDR --------
+    // 回退：已通声方案——下降沿锁存、上升沿组合；IDDR 版会造成小声无声+大声破，暂不用
     reg pdm_fall;
     always @(negedge PDM_CLK or negedge RESET) begin
         if (!RESET) pdm_fall <= 1'b0;
@@ -178,6 +180,7 @@ module PDM_TO_PCM (
 
     reg               fir_done_f;
     reg signed [31:0] fir_y_l, fir_y_r;
+    reg signed [31:0] fir_y_bl, fir_y_br; // bclk 域二次锁存（配合同步后的 done 使用）
     reg               done_meta, done_sync, done_d;
 
     // -------- FIR @ FAST_CLK --------
@@ -239,6 +242,9 @@ module PDM_TO_PCM (
         .ce(mac_ce), .clk(FAST_CLK), .reset(rst_a));
 
     // ===== bclk domain =====
+    // 关键：FIR 完成分支先算 pcm_n（组合），再统一寄存到 PCM_*。
+    // 否则 fir_y→softclip→LPF→pack 在 3.072MHz 域被错误按 50MHz 约束时会违例。
+    reg signed [23:0] pcm_l_n, pcm_r_n;
     always @(posedge PDM_CLK or negedge RESET) begin
         if (!RESET) begin
             cnt <= 0;
@@ -252,8 +258,10 @@ module PDM_TO_PCM (
             lpf1_l <= 0; lpf1_r <= 0; lpf2_l <= 0; lpf2_r <= 0;
             lpf3_l <= 0; lpf3_r <= 0; lpf4_l <= 0; lpf4_r <= 0;
             pre_lpf_l <= 0; pre_lpf_r <= 0;
+            pcm_l_n <= 0; pcm_r_n <= 0;
             samp_req <= 0; samp_l <= 0; samp_r <= 0; fir_busy_b <= 0;
             skid_valid <= 0; skid_l <= 0; skid_r <= 0;
+            fir_y_bl <= 0; fir_y_br <= 0;
             done_meta <= 0; done_sync <= 0; done_d <= 0;
         end else begin
             PCM_VALID <= 1'b0;
@@ -279,6 +287,11 @@ module PDM_TO_PCM (
             done_meta <= fir_done_f;
             done_sync <= done_meta;
             done_d    <= done_sync;
+            // 数据通路：done 同步后再锁存一次，避免读 fir_y 过渡态
+            if (done_sync != done_d) begin
+                fir_y_bl <= fir_y_l;
+                fir_y_br <= fir_y_r;
+            end
 
             begin : fir_sched
                 reg busy_nxt;
@@ -299,8 +312,8 @@ module PDM_TO_PCM (
 
                 // 1) 先处理 FIR 完成（出数 + 排空 skid）
                 if (BYPASS_FIR == 0 && (done_sync != done_d)) begin
-                    s_l = softclip(fir_y_l);
-                    s_r = softclip(fir_y_r);
+                    s_l = softclip(fir_y_bl);
+                    s_r = softclip(fir_y_br);
                     t_l = s_l[23:0];
                     t_r = s_r[23:0];
                     // 3 级后置 LPF：压沙沙；SHIFT=2 比 SHIFT=1 少闷人声
@@ -315,12 +328,14 @@ module PDM_TO_PCM (
                     lpf3_l <= c_l; lpf3_r <= c_r;
 
                     if (SWAP_LR != 0) begin
-                        PCM_L <= pack_i2s16({{8{c_r[23]}}, c_r});
-                        PCM_R <= pack_i2s16({{8{c_l[23]}}, c_l});
+                        pcm_l_n = pack_i2s16({{8{c_r[23]}}, c_r});
+                        pcm_r_n = pack_i2s16({{8{c_l[23]}}, c_l});
                     end else begin
-                        PCM_L <= pack_i2s16({{8{c_l[23]}}, c_l});
-                        PCM_R <= pack_i2s16({{8{c_r[23]}}, c_r});
+                        pcm_l_n = pack_i2s16({{8{c_l[23]}}, c_l});
+                        pcm_r_n = pack_i2s16({{8{c_r[23]}}, c_r});
                     end
+                    PCM_L <= pcm_l_n;
+                    PCM_R <= pcm_r_n;
                     PCM_VALID <= 1'b1;
 
                     if (skid_valid) begin

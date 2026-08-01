@@ -3,6 +3,7 @@
 -pn GW1NSR-LV4CQN48PC7/I6
 -cst D:\GowinProject\TangNano4k\Project\HiSound_Server\src\HiSound_Server.cst
 -cfg D:\GowinProject\TangNano4k\Project\HiSound_Server\impl\pnr\device.cfg
+-sdc D:\GowinProject\TangNano4k\Project\HiSound_Server\src\HiSound_Server.sdc
 -bit
 -tr
 -ph

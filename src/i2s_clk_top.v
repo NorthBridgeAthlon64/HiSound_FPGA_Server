@@ -114,11 +114,11 @@ module i2s_clk_top(
     assign fsclk0 = en_adc  ? fsclk : 1'b0;
 
     // RJ12
-    assign do1    = do2;
+    assign do1    = 0;//之前是do2，为了省电就置为0
     assign bclk1  = en_rj12 ? bclk  : 1'b0;
     assign fsclk1 = en_rj12 ? fsclk : 1'b0;
 
-    // PDM（与 I2S BCLK 同源：48k 时 3.072 MHz）
+    // PDM 时钟：回退为通声版 LUT 门控；ODDR 转发会使麦采样相位/电平变差，暂不用
     assign pdm_clk = en_pdm ? bclk : 1'b0;
 
     PDM_TO_PCM u_pdm2pcm (

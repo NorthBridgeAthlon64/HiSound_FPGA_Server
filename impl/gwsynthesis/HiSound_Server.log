@@ -1,5 +1,8 @@
 GowinSynthesis start
 Running parser ...
+Analyzing Verilog file 'D:\GowinProject\TangNano4k\Project\HiSound_Server\src\fir_coeff_rom\fir_coeff_rom.v'
+Analyzing Verilog file 'D:\GowinProject\TangNano4k\Project\HiSound_Server\src\fir_mac_multalu\fir_mac_multalu.v'
+Analyzing Verilog file 'D:\GowinProject\TangNano4k\Project\HiSound_Server\src\fir_ram\fir_ram.v'
 Analyzing Verilog file 'D:\GowinProject\TangNano4k\Project\HiSound_Server\src\i2s_clk_dcs\i2s_clk_dcs.v'
 Analyzing Verilog file 'D:\GowinProject\TangNano4k\Project\HiSound_Server\src\i2s_clk_div4\i2s_clk_div4.v'
 Analyzing Verilog file 'D:\GowinProject\TangNano4k\Project\HiSound_Server\src\i2s_clk_div8\i2s_clk_div8.v'
@@ -9,13 +12,10 @@ Analyzing Verilog file 'D:\GowinProject\TangNano4k\Project\HiSound_Server\src\i2
 Analyzing Verilog file 'D:\GowinProject\TangNano4k\Project\HiSound_Server\src\i2s_data_mux4.v'
 Analyzing Verilog file 'D:\GowinProject\TangNano4k\Project\HiSound_Server\src\i2s_dual_pll_sync.v'
 Analyzing Verilog file 'D:\GowinProject\TangNano4k\Project\HiSound_Server\src\i2s_pll_wrapper.v'
-Analyzing Verilog file 'D:\GowinProject\TangNano4k\Project\HiSound_Server\src\pll_i2s_44_1k\pll_i2s_44_1k.v'
-Analyzing Verilog file 'D:\GowinProject\TangNano4k\Project\HiSound_Server\src\pll_i2s_48k\pll_i2s_48k.v'
 Analyzing Verilog file 'D:\GowinProject\TangNano4k\Project\HiSound_Server\src\i2s_transmitter.v'
 Analyzing Verilog file 'D:\GowinProject\TangNano4k\Project\HiSound_Server\src\pdm_to_pcm.v'
-Analyzing Verilog file 'D:\GowinProject\TangNano4k\Project\HiSound_Server\src\fir_ram\fir_ram.v'
-Analyzing Verilog file 'D:\GowinProject\TangNano4k\Project\HiSound_Server\src\fir_coeff_rom\fir_coeff_rom.v'
-Analyzing Verilog file 'D:\GowinProject\TangNano4k\Project\HiSound_Server\src\fir_mac_multalu\fir_mac_multalu.v'
+Analyzing Verilog file 'D:\GowinProject\TangNano4k\Project\HiSound_Server\src\pll_i2s_44_1k\pll_i2s_44_1k.v'
+Analyzing Verilog file 'D:\GowinProject\TangNano4k\Project\HiSound_Server\src\pll_i2s_48k\pll_i2s_48k.v'
 Compiling module 'i2s_clk_top'("D:\GowinProject\TangNano4k\Project\HiSound_Server\src\i2s_clk_top.v":1)
 Compiling module 'i2s_pll_wrapper'("D:\GowinProject\TangNano4k\Project\HiSound_Server\src\i2s_pll_wrapper.v":1)
 Compiling module 'pll_i2s_48k'("D:\GowinProject\TangNano4k\Project\HiSound_Server\src\pll_i2s_48k\pll_i2s_48k.v":10)
@@ -25,7 +25,7 @@ Compiling module 'i2s_clk_dcs'("D:\GowinProject\TangNano4k\Project\HiSound_Serve
 Compiling module 'i2s_dual_pll_sync'("D:\GowinProject\TangNano4k\Project\HiSound_Server\src\i2s_dual_pll_sync.v":1)
 Compiling module 'i2s_clk_gen'("D:\GowinProject\TangNano4k\Project\HiSound_Server\src\i2s_clk_gen.v":1)
 Compiling module 'i2s_clk_div4'("D:\GowinProject\TangNano4k\Project\HiSound_Server\src\i2s_clk_div4\i2s_clk_div4.v":10)
-Compiling module 'PDM_TO_PCM'("D:\GowinProject\TangNano4k\Project\HiSound_Server\src\pdm_to_pcm.v":12)
+Compiling module 'PDM_TO_PCM'("D:\GowinProject\TangNano4k\Project\HiSound_Server\src\pdm_to_pcm.v":13)
 Compiling module 'fir_ram'("D:\GowinProject\TangNano4k\Project\HiSound_Server\src\fir_ram\fir_ram.v":10)
 Compiling module 'fir_coeff_rom'("D:\GowinProject\TangNano4k\Project\HiSound_Server\src\fir_coeff_rom\fir_coeff_rom.v":10)
 Compiling module 'fir_mac_multalu'("D:\GowinProject\TangNano4k\Project\HiSound_Server\src\fir_mac_multalu\fir_mac_multalu.v":10)
