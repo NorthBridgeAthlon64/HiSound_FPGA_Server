@@ -61,6 +61,7 @@ module i2s_clk_top(
     wire [23:0] pcm_l, pcm_r;
     wire        pcm_valid;
     wire        i2s_pdm_do;
+    wire        mic_clk_en;
     wire        pdm_rst_n = locked & ~cnt_reset & en_pdm;
 
     //PLL封装（双PLL并行干活）
@@ -118,17 +119,36 @@ module i2s_clk_top(
     assign bclk1  = en_rj12 ? bclk  : 1'b0;
     assign fsclk1 = en_rj12 ? fsclk : 1'b0;
 
-    // PDM 时钟：回退为通声版 LUT 门控；ODDR 转发会使麦采样相位/电平变差，暂不用
-    assign pdm_clk = en_pdm ? bclk : 1'b0;
+    // ==================== 诊断模式：四相引脚隔离 ====================
+    // 上电后每 ~5.5s 自动进一相，逐根放开引脚；第 3 相起 SD 输出 1kHz 正弦作时间标记
+    //   相0(0~5.5s)    ：全部静止 bclk2=fsclk2=do2=pdm_clk=0 → 有沙=电源/地传导
+    //   相1(5.5~11s)   ：+bclk2/fsclk2 翻转                  → 有沙=I2S 时钟串扰
+    //   相2(11~16.4s)  ：+pdm_clk 翻转                       → 有沙=PDM_CLK 耦合
+    //   相3(16.4~21.8s)：+do2 输出 1kHz 正弦（时间标记）      → 只在此时有沙=SD 数据耦合
+    localparam integer PIN_DIAG = 0;   // 诊断已完成：沙沙=下游AGC被信号泵起
+    reg [25:0] ph_cnt;
+    always @(posedge bclk or negedge locked) begin
+        if (!locked) ph_cnt <= 26'd0;
+        else         ph_cnt <= ph_cnt + 26'd1;
+    end
+    wire [1:0] phase   = ph_cnt[25:24];
+    wire       diag_en = (PIN_DIAG != 0);
+    wire       ph_clk  = ~diag_en | (phase >= 2'd1);
+    wire       ph_pdm  = ~diag_en | (phase >= 2'd2);
+    wire       ph_sd   = ~diag_en | (phase >= 2'd3);
+
+    // PDM 时钟：LUT 门控；静噪后由 MIC_CLK_EN 关断（灭麦线 aggressor）
+    assign pdm_clk = (en_pdm & ph_pdm & mic_clk_en) ? bclk : 1'b0;
 
     PDM_TO_PCM u_pdm2pcm (
-        .PDM_CLK   (bclk),
-        .FAST_CLK  (pll_4x_g),
-        .PDM_DATA  (pdm_di),
-        .RESET     (pdm_rst_n),
-        .PCM_L     (pcm_l),
-        .PCM_R     (pcm_r),
-        .PCM_VALID (pcm_valid)
+        .PDM_CLK    (bclk),
+        .FAST_CLK   (pll_4x_g),
+        .PDM_DATA   (pdm_di),
+        .RESET      (pdm_rst_n),
+        .PCM_L      (pcm_l),
+        .PCM_R      (pcm_r),
+        .PCM_VALID  (pcm_valid),
+        .MIC_CLK_EN (mic_clk_en)
     );
 
     I2S_TRANSMITTER u_i2s_tx (
@@ -142,18 +162,20 @@ module i2s_clk_top(
     );
 
     // Hi3863：有音频源时开，Reset(11) 时关
-    assign bclk2 = en_host ? bclk  : 1'b0;
-    assign fsclk2 = en_host ? fsclk : 1'b0;
+    assign bclk2 = (en_host & ph_clk) ? bclk  : 1'b0;
+    assign fsclk2 = (en_host & ph_clk) ? fsclk : 1'b0;
     assign sample_sel = sample_sel_switch && sample_sel_3863;
 
     //ADC、RJ12、PDM、Reset对接mux4
+    wire mux4_do;
     i2s_data_mux4 mux4(
         .cs_bin(cs_bin),
         .di0(di0),
         .di1(di1),
         .di2(i2s_pdm_do),
-        .do(do2),
+        .do(mux4_do),
         .reset(reset) //高电平有效
     );
+    assign do2 = ph_sd ? mux4_do : 1'b0;
 
 endmodule

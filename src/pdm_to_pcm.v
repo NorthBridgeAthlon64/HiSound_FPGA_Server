@@ -7,7 +7,9 @@
 // FIR 流水线：ADDR→LAT→CAPT(锁存x/h)→MAC(CE)→HOLD→ACC(锁存dout到acc)
 //   C 只接 acc；HOLD 错开 OUT_REG 同沿，避免 acc 采到脏数据
 // CDC：samp 握手 + 1 深 skid；fir_y 先锁存再翻 done，bclk 域再二次锁存
-// 后处理：softclip → 后置 LPF → I2S pack
+// 后处理：softclip(8:1渐近尾) → 后置LPF → 连续比率扩展器 → I2S pack
+// ★DC阻断器/前置LPF 移位死区保底：否则大声后残余直流(≤255)永久卡死，
+//  经 FIR×166 放大成输出恒定直流(~61%FS) → "大声后持续沙沙/破音"的真根因
 // RESET 低有效
 // ========================================
 module PDM_TO_PCM (
@@ -17,21 +19,48 @@ module PDM_TO_PCM (
     input  wire        RESET,
     output reg  [23:0] PCM_L,
     output reg  [23:0] PCM_R,
-    output reg         PCM_VALID
+    output reg         PCM_VALID,
+    // 静噪后关麦时钟：麦线活动是沙沙 aggressor（全零数据+时钟开=有沙；时钟关=死寂）
+    // 关麦期间周期性短探声，避免永远听不到人声
+    output reg         MIC_CLK_EN
 );
 
-    localparam integer BYPASS_FIR   = 0;
+    localparam integer BYPASS_FIR   = 1;   // 退回已验证通声基线（CIC+DC+LPF）
+    // ---- 自测试音（排障）：=1 时旁路全部采集链，I2S 直接输出 1kHz 正弦 ----
+    localparam integer TEST_SINE    = 0;
     localparam integer OSR         = 64;
     localparam integer CIC_W       = 32;
     localparam integer CIC_SHIFT   = 6;
-    // 增益：GAIN=4 会把人声压到沙沙以下（需大喊）。恢复已能听清人声的基线 6；
-    // 大声破音用 softclip 处理，不再用把 GAIN 打到 4 的方式。
+    // 增益：GAIN=4 会把人声压到沙沙以下（需大喊）。基线 6 已能听清；
+    // 提到 7（×2，人声 +6dB）——噪声同倍放大但由扩展器门控回收，
+    // 大声仍由 softclip 绝对封顶（SAT 不动）防爆鸣。
     localparam integer FIR_IN_SHR  = 1;
-    localparam integer FIR_GAIN    = 6;
+    localparam integer FIR_GAIN    = 7;   // 先与通声基线对齐；人声偏小再加到 8
     localparam integer BYPASS_GAIN = 5;
     localparam integer LPF_SHIFT   = 3;
     localparam integer PRE_LPF_SHIFT  = 3;
     localparam integer POST_LPF_SHIFT = 2;
+    // ---- 连续比率下行扩展器（软降噪，固定阈值）----
+    // 双通道包络链接取最大，快攻慢放；
+    // 目标增益 gt = clamp(env>>>EXP_UNITY_SH, FLOOR, 64) 连续跟随包络：
+    //   env≥8192(强语音)→unity；4096→−6dB；2048→−12dB；≤512→地板−18dB。
+    // 语音间隙/弱音素处包络下掉 → 沙沙按比例压下；eg 每 4 样点 ±1 步进无爆音。
+    // EXP_EN=0 整体旁路。沙沙仍明显→EXP_UNITY_SH 减 1；人声被压→加 1。
+    // 硬静噪曾把人声锁死（PCM=0），耦合沙沙仍在 → "有沙无人声"。先关扩展器通声。
+    localparam integer EXP_EN   = 0;
+    localparam integer EXP_UNITY_SH = 7;   // unity 包络点 = 64<<7 = 8192
+    localparam integer EXP_FLOOR    = 8;   // 地板增益（/64）：8≈−18dB
+    localparam integer EXP_ATK  = 5;   // 包络上升 τ≈32 样点 ≈0.67ms
+    localparam integer EXP_REL  = 11;  // 包络下降 τ≈2048 样点 ≈43ms（词间更快收沙沙）
+    // ---- 硬静噪（只静数字输出，不停麦时钟）----
+    // 曾试「静噪后关 pdm_clk + 周期性探声」→ 麦时钟断续使 CIC 阶跃，
+    // 经 FIR 放大成 800Hz~1.5kHz 巨响。GATE_MIC_CLK 必须保持 0。
+    localparam integer EXP_SQL_CLOSE = 2000;  // 静噪关门包络
+    localparam integer EXP_SQL_OPEN  = 4000;  // 开门包络（迟滞）
+    localparam integer SQL_HOLD      = 4800;  // 关门保持 100ms
+    localparam integer GATE_MIC_CLK  = 0;     // 1=关麦时钟（已证实会巨响，勿开）
+    localparam integer PROBE_PERIOD  = 9600;
+    localparam integer PROBE_ON      = 2400;
     localparam integer SWAP_LR     = 0;
     localparam integer FIR_TAPS    = 97;
     localparam integer FIR_HALF    = 48;
@@ -58,28 +87,35 @@ module PDM_TO_PCM (
         end
     endfunction
 
-    // 单调二次软限幅（平滑，不折叠）：之前 SAT=18432 的线性过渡太陡，
-    // 正常人声峰值落在压缩区 → 一说话就出沙沙谐波。这里只压极端峰值。
-    // T1=16384 起压；二次段终点=24576；再大封顶。
+    // 单调软限幅（平滑，不折叠，不平顶）：
+    //   |x|≤T1        线性（人声区不动）；
+    //   T1..T2        二次膝（斜率 1→0 平滑过渡）；
+    //   >T2           8:1 渐近尾（SAT+超出量/8，升至 32767 满幅才真封顶）。
+    // 旧版 >T2 直接钉死 SAT=24576 → 大声输入平顶削波 → 破音源。
+    // 尾部保留波形走向，大声只被压缩不失真；满幅 32767 与 pack 饱和一致。
     function automatic signed [31:0] softclip;
         input signed [31:0] x;
-        reg signed [31:0] ax, d, mag, y;
+        reg signed [31:0] ax, d, e, mag, y;
         reg        [31:0] d2;
         localparam signed [31:0] T1   = 32'sd16384;
         localparam signed [31:0] SPAN = 32'sd16384; // 2^14
+        localparam signed [31:0] T2   = 32'sd32768; // = T1+SPAN
         localparam signed [31:0] SAT  = 32'sd24576; // = T1+SPAN-(SPAN^2>>15)
         begin
             ax = (x >= 0) ? x : -x;
             if (ax <= T1) begin
                 y = x;
-            end else if (ax <= T1 + SPAN) begin
+            end else if (ax <= T2) begin
                 d   = ax - T1;
                 d2  = d * d;
                 mag = T1 + d - (d2 >> 15);
                 if (mag > SAT) mag = SAT;
                 y = (x >= 0) ? mag : -mag;
             end else begin
-                y = (x >= 0) ? SAT : -SAT;
+                e   = ax - T2;
+                mag = SAT + (e >>> 3);          // 8:1 渐近尾
+                if (mag > 32'sd32767) mag = 32'sd32767;
+                y = (x >= 0) ? mag : -mag;
             end
             softclip = y;
         end
@@ -145,13 +181,18 @@ module PDM_TO_PCM (
     // 半周期=16 快拍(162.8ns)；有效窗=[沿+115ns(含IO延迟), 对面沿+5ns]。
     // SMP_OFF=14 → 实际采样≈沿+145ns，双侧余量均 ≥20ns。
     localparam integer SMP_OFF = 14;
+    // ---- 诊断：=1 时无视麦克风，CIC 输入改为合成 PDM 静音码流(1010…交替) ----
+    // 输出死寂→CIC/DC/LPF 干净，噪声在采样器或麦本体；仍有沙→后级有硬件 bug
+    localparam integer TEST_PDM_MUTE = 0;   // 诊断完：恢复真实麦采样
     reg [1:0] pdm_clk_sr, pdm_di_sr;
     reg [5:0] smp_cnt;
     reg       bit_rise, bit_fall; // 上升沿后/下降沿后中窗锁存的比特
+    reg       sil_tog;
     always @(posedge FAST_CLK or negedge RESET) begin
         if (!RESET) begin
             pdm_clk_sr <= 2'b00; pdm_di_sr <= 2'b00;
             smp_cnt <= 6'd63; bit_rise <= 1'b0; bit_fall <= 1'b0;
+            sil_tog <= 1'b0;
         end else begin
             pdm_clk_sr <= {pdm_clk_sr[0], PDM_CLK};
             pdm_di_sr  <= {pdm_di_sr[0], PDM_DATA};
@@ -160,8 +201,14 @@ module PDM_TO_PCM (
             else if (smp_cnt != 6'd63)
                 smp_cnt <= smp_cnt + 6'd1;
             if (smp_cnt == SMP_OFF) begin
-                if (pdm_clk_sr[1]) bit_rise <= pdm_di_sr[1]; // 高半周期中窗
-                else               bit_fall <= pdm_di_sr[1]; // 低半周期中窗
+                if (TEST_PDM_MUTE != 0) begin
+                    bit_rise <= sil_tog;
+                    bit_fall <= sil_tog;
+                    sil_tog  <= ~sil_tog;
+                end else begin
+                    if (pdm_clk_sr[1]) bit_rise <= pdm_di_sr[1]; // 高半周期中窗
+                    else               bit_fall <= pdm_di_sr[1]; // 低半周期中窗
+                end
             end
         end
     end
@@ -205,6 +252,13 @@ module PDM_TO_PCM (
     reg signed [31:0] fir_y_l, fir_y_r;
     reg signed [31:0] fir_y_bl, fir_y_br; // bclk 域二次锁存（配合同步后的 done 使用）
     reg               done_meta, done_sync, done_d;
+
+    // 扩展器状态：env 包络；eg 增益（上电置地板，开门靠包络攻击）；eg_tick 步进分频
+    reg signed [23:0] env;
+    reg [6:0] eg;
+    reg [1:0] eg_tick;
+    reg [12:0] sql_cnt;   // 硬静噪保持计数：env 持续低于关门阈值的样点数
+    reg [13:0] probe_cnt; // 关麦期间探声相位计数
 
     // -------- FIR @ FAST_CLK --------
     reg [3:0] fir_st;
@@ -268,16 +322,62 @@ module PDM_TO_PCM (
     // 关键：FIR 完成分支先算 pcm_n（组合），再统一寄存到 PCM_*。
     // 否则 fir_y→softclip→LPF→pack 在 3.072MHz 域被错误按 50MHz 约束时会违例。
     // 上电/使能静音：IM72D128V01 需 3ms idle tone + 20ms 建立(±0.5dB)；
-    // RESET 释放后静音 50ms，期间 PCM_VALID=0（I2S 侧保持发 0）。
-    // 50ms 同时让 DC blocker(τ≈5ms) 充分收敛，解除静音即干净音频。
-    // 诊断：=0 时 muted 恒 0（与 044738e 完全等价），用于隔离"全静音"根因
-    localparam [17:0] MUTE_CYCLES = 18'd0; // 50ms @ 3.072MHz 时取 18'd153600
+    // 静音 50ms 同时让 DC blocker(τ≈5ms) 收敛，解除即干净音频。
+    // ★静音计时器在独立 always（非主复位域）：板上存在毛刺复位(实机复现)，
+    //   若毛刺就清零 mute_cnt → 永久静音。现要求 RESET 连续拉低 ≥1024 拍
+    //   (≈333µs，真实上电/切源)才重新武装静音；毛刺对静音无影响。
+    localparam [17:0] MUTE_CYCLES = 18'd153600; // 50ms @ 3.072MHz；=0 可整体关闭
     reg [17:0] mute_cnt;
-    wire muted = (mute_cnt != MUTE_CYCLES);
+    reg [9:0]  rl_cnt; // RESET 连续拉低计数（去抖）
+    wire muted = (MUTE_CYCLES != 0) && (mute_cnt != MUTE_CYCLES);
+
+    always @(posedge PDM_CLK) begin
+        if (!RESET) begin
+            if (rl_cnt != 10'd1023) rl_cnt <= rl_cnt + 10'd1;
+        end else begin
+            if (rl_cnt == 10'd1023)
+                mute_cnt <= 18'd0;          // 持续复位 → 重新武装静音
+            else if (muted)
+                mute_cnt <= mute_cnt + 18'd1;
+            rl_cnt <= 10'd0;
+        end
+    end
     reg signed [23:0] pcm_l_n, pcm_r_n;
+
+    // ---- 自测试音：1kHz 正弦 LUT，48 点 @48kHz，幅度 12000（-8.7dBFS）----
+    reg  [5:0]  test_idx;
+    function signed [15:0] sine_lut(input [5:0] i);
+        case (i)
+            6'd0 : sine_lut = 16'sd0;      6'd1 : sine_lut = 16'sd1566;
+            6'd2 : sine_lut = 16'sd3106;   6'd3 : sine_lut = 16'sd4592;
+            6'd4 : sine_lut = 16'sd6000;   6'd5 : sine_lut = 16'sd7305;
+            6'd6 : sine_lut = 16'sd8485;   6'd7 : sine_lut = 16'sd9520;
+            6'd8 : sine_lut = 16'sd10392;  6'd9 : sine_lut = 16'sd11087;
+            6'd10: sine_lut = 16'sd11591;  6'd11: sine_lut = 16'sd11897;
+            6'd12: sine_lut = 16'sd12000;  6'd13: sine_lut = 16'sd11897;
+            6'd14: sine_lut = 16'sd11591;  6'd15: sine_lut = 16'sd11087;
+            6'd16: sine_lut = 16'sd10392;  6'd17: sine_lut = 16'sd9520;
+            6'd18: sine_lut = 16'sd8485;   6'd19: sine_lut = 16'sd7305;
+            6'd20: sine_lut = 16'sd6000;   6'd21: sine_lut = 16'sd4592;
+            6'd22: sine_lut = 16'sd3106;   6'd23: sine_lut = 16'sd1566;
+            6'd24: sine_lut = 16'sd0;      6'd25: sine_lut = -16'sd1566;
+            6'd26: sine_lut = -16'sd3106;  6'd27: sine_lut = -16'sd4592;
+            6'd28: sine_lut = -16'sd6000;  6'd29: sine_lut = -16'sd7305;
+            6'd30: sine_lut = -16'sd8485;  6'd31: sine_lut = -16'sd9520;
+            6'd32: sine_lut = -16'sd10392; 6'd33: sine_lut = -16'sd11087;
+            6'd34: sine_lut = -16'sd11591; 6'd35: sine_lut = -16'sd11897;
+            6'd36: sine_lut = -16'sd12000; 6'd37: sine_lut = -16'sd11897;
+            6'd38: sine_lut = -16'sd11591; 6'd39: sine_lut = -16'sd11087;
+            6'd40: sine_lut = -16'sd10392; 6'd41: sine_lut = -16'sd9520;
+            6'd42: sine_lut = -16'sd8485;  6'd43: sine_lut = -16'sd7305;
+            6'd44: sine_lut = -16'sd6000;  6'd45: sine_lut = -16'sd4592;
+            6'd46: sine_lut = -16'sd3106;  default: sine_lut = -16'sd1566;
+        endcase
+    endfunction
+
     always @(posedge PDM_CLK or negedge RESET) begin
         if (!RESET) begin
-            cnt <= 0; mute_cnt <= 0;
+            cnt <= 0;
             PCM_L <= 0; PCM_R <= 0; PCM_VALID <= 0;
             int1_l <= 0; int2_l <= 0; int3_l <= 0;
             int1_r <= 0; int2_r <= 0; int3_r <= 0;
@@ -293,10 +393,13 @@ module PDM_TO_PCM (
             skid_valid <= 0; skid_l <= 0; skid_r <= 0;
             fir_y_bl <= 0; fir_y_br <= 0;
             done_meta <= 0; done_sync <= 0; done_d <= 0;
+            env <= 0; eg <= 7'd8; eg_tick <= 0;
+            sql_cnt <= 0; probe_cnt <= 0;
+            MIC_CLK_EN <= 1'b1;
+            test_idx <= 0;
         end else begin
             PCM_VALID <= 1'b0;
             cic_ready <= 1'b0;
-            if (muted) mute_cnt <= mute_cnt + 18'd1;
 
             int1_l <= int1_l + {{(CIC_W-2){pdm_l_s[1]}}, pdm_l_s};
             int2_l <= int2_l + int1_l;
@@ -329,12 +432,17 @@ module PDM_TO_PCM (
                 reg kick_now;
                 reg signed [17:0] kick_l, kick_r;
                 reg signed [23:0] dc_l, dc_r;
+                reg signed [23:0] leak_l, leak_r, step_l, step_r;
                 reg signed [31:0] by_l, by_r;
                 reg signed [23:0] a_l, a_r, b_l, b_r, c_l, c_r, d_l, d_r;
                 reg signed [17:0] s18_l, s18_r;
                 reg signed [31:0] s_l, s_r;
                 reg signed [23:0] t_l, t_r;
                 reg signed [23:0] p_l, p_r;
+                reg signed [23:0] ax_l, ax_r, mx, env_n, ge_l, ge_r;
+                reg signed [23:0] dec;
+                reg        [6:0]  gt;
+                reg        [16:0] gtw;
 
                 busy_nxt = fir_busy_b;
                 kick_now = 1'b0;
@@ -358,12 +466,68 @@ module PDM_TO_PCM (
                     lpf2_l <= b_l; lpf2_r <= b_r;
                     lpf3_l <= c_l; lpf3_r <= c_r;
 
-                    if (SWAP_LR != 0) begin
-                        pcm_l_n = pack_i2s16({{8{c_r[23]}}, c_r});
-                        pcm_r_n = pack_i2s16({{8{c_l[23]}}, c_l});
+                    // ---- 连续比率扩展：包络更新 → 连续目标增益 → 斜坡 → 应用 ----
+                    if (EXP_EN != 0) begin
+                        ax_l = (c_l >= 0) ? c_l : -c_l;
+                        ax_r = (c_r >= 0) ? c_r : -c_r;
+                        mx = (ax_l > ax_r) ? ax_l : ax_r;
+                        if (mx > env) begin
+                            env_n = env + ((mx - env) >>> EXP_ATK);
+                        end else begin
+                            // 移位死区消除：(env-mx)<2^EXP_REL 时移位结果为 0，
+                            // 包络会卡死在 底噪+2048 → 说话后沙沙永不消失。
+                            // 步进保底 1，包络才能回落到真实底噪（≈43ms 收尾）。
+                            dec = (env - mx) >>> EXP_REL;
+                            if (dec == 24'd0) dec = 24'd1;
+                            env_n = env - dec;
+                        end
+                        env <= env_n;
+                        gtw = env_n >>> EXP_UNITY_SH;
+                        if (gtw > 17'd64)         gt = 7'd64;
+                        else if (gtw < EXP_FLOOR) gt = EXP_FLOOR;
+                        else                      gt = gtw[6:0];
+                        // 硬静噪：包络 <CLOSE 累计 HOLD 样点后锁存静噪，
+                        // 直到 >OPEN（语音回来）才解锁；gt=0 → 输出真零，
+                        // 下游 AGC/信号检测失去"活动"依据，必然释放 → 绝对安静
+                        if (env_n >= EXP_SQL_OPEN) begin
+                            sql_cnt   <= 13'd0;
+                            probe_cnt <= 14'd0;
+                        end else if (sql_cnt >= SQL_HOLD) begin
+                            gt = 7'd0;
+                            if (GATE_MIC_CLK != 0) begin
+                                if (probe_cnt >= PROBE_PERIOD - 1)
+                                    probe_cnt <= 14'd0;
+                                else
+                                    probe_cnt <= probe_cnt + 14'd1;
+                            end
+                        end else if (env_n < EXP_SQL_CLOSE) begin
+                            sql_cnt <= sql_cnt + 13'd1;
+                        end
+                        // 默认麦时钟常开；仅 GATE_MIC_CLK=1 时才在静噪期探声开关（勿开）
+                        if (GATE_MIC_CLK == 0)
+                            MIC_CLK_EN <= 1'b1;
+                        else if (env_n >= EXP_SQL_OPEN || sql_cnt < SQL_HOLD)
+                            MIC_CLK_EN <= 1'b1;
+                        else
+                            MIC_CLK_EN <= (probe_cnt < PROBE_ON);
+                        eg_tick <= eg_tick + 2'd1;
+                        if (eg_tick == 2'd3) begin
+                            if (eg < gt)      eg <= eg + 7'd1;
+                            else if (eg > gt) eg <= eg - 7'd1;
+                        end
+                        ge_l = sat24((c_l * $signed({1'b0, eg})) >>> 6);
+                        ge_r = sat24((c_r * $signed({1'b0, eg})) >>> 6);
                     end else begin
-                        pcm_l_n = pack_i2s16({{8{c_l[23]}}, c_l});
-                        pcm_r_n = pack_i2s16({{8{c_r[23]}}, c_r});
+                        ge_l = c_l;
+                        ge_r = c_r;
+                    end
+
+                    if (SWAP_LR != 0) begin
+                        pcm_l_n = pack_i2s16({{8{ge_r[23]}}, ge_r});
+                        pcm_r_n = pack_i2s16({{8{ge_l[23]}}, ge_l});
+                    end else begin
+                        pcm_l_n = pack_i2s16({{8{ge_l[23]}}, ge_l});
+                        pcm_r_n = pack_i2s16({{8{ge_r[23]}}, ge_r});
                     end
                     PCM_L <= pcm_l_n;
                     PCM_R <= pcm_r_n;
@@ -381,8 +545,16 @@ module PDM_TO_PCM (
 
                 // 2) 再处理新 CIC 样点（用 busy_nxt，避免同拍竞态）
                 if (cic_ready) begin
-                    dc_l = (cic_cap_l - dc_x1_l) + (dc_y1_l - (dc_y1_l >>> 8));
-                    dc_r = (cic_cap_r - dc_x1_r) + (dc_y1_r - (dc_y1_r >>> 8));
+                    // DC 阻断器泄漏保底：y1∈[0,255] 时 y1>>>8=0 → 移位死区！
+                    // 大声后残余直流(≤255，∝大声尾部)永久卡死，经 FIR×166 放大成
+                    // 输出恒定直流(实测 ~61%FS) → 后级功放工作点偏移 =
+                    // "大声后持续沙沙/破音、响度正比、断电才恢复"的真根因。
+                    leak_l = dc_y1_l >>> 8;
+                    if (dc_y1_l > 24'sd0 && leak_l == 24'sd0) leak_l = 24'sd1;
+                    leak_r = dc_y1_r >>> 8;
+                    if (dc_y1_r > 24'sd0 && leak_r == 24'sd0) leak_r = 24'sd1;
+                    dc_l = (cic_cap_l - dc_x1_l) + (dc_y1_l - leak_l);
+                    dc_r = (cic_cap_r - dc_x1_r) + (dc_y1_r - leak_r);
                     dc_x1_l <= cic_cap_l; dc_y1_l <= dc_l;
                     dc_x1_r <= cic_cap_r; dc_y1_r <= dc_r;
 
@@ -406,8 +578,13 @@ module PDM_TO_PCM (
                         PCM_VALID <= ~muted;
                     end else begin
                         // 前置 LPF 再进 FIR，先砍一层高频沙沙
-                        p_l = pre_lpf_l + ((dc_l - pre_lpf_l) >>> PRE_LPF_SHIFT);
-                        p_r = pre_lpf_r + ((dc_r - pre_lpf_r) >>> PRE_LPF_SHIFT);
+                        // 同型移位死区保底：正向差值<2^SHIFT 时步进为 0 会残留直流
+                        step_l = (dc_l - pre_lpf_l) >>> PRE_LPF_SHIFT;
+                        if ((dc_l > pre_lpf_l) && step_l == 24'sd0) step_l = 24'sd1;
+                        step_r = (dc_r - pre_lpf_r) >>> PRE_LPF_SHIFT;
+                        if ((dc_r > pre_lpf_r) && step_r == 24'sd0) step_r = 24'sd1;
+                        p_l = pre_lpf_l + step_l;
+                        p_r = pre_lpf_r + step_r;
                         pre_lpf_l <= p_l;
                         pre_lpf_r <= p_r;
                         s18_l = sat18({{8{p_l[23]}}, p_l} >>> FIR_IN_SHR);
@@ -432,6 +609,14 @@ module PDM_TO_PCM (
                     samp_req <= ~samp_req;
                 end
                 fir_busy_b <= busy_nxt;
+            end
+
+            // ---- 自测试音：连续 1kHz 正弦（配合顶层四相引脚隔离作时间标记）----
+            if (TEST_SINE != 0 && cic_ready) begin
+                test_idx  <= (test_idx == 6'd47) ? 6'd0 : test_idx + 6'd1;
+                PCM_L     <= {sine_lut(test_idx), 8'b0};
+                PCM_R     <= {sine_lut(test_idx), 8'b0};
+                PCM_VALID <= ~muted;
             end
         end
     end
