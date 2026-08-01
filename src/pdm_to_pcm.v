@@ -21,8 +21,6 @@ module PDM_TO_PCM (
 );
 
     localparam integer BYPASS_FIR   = 0;
-    localparam integer MONO_FALLING = 1;
-
     localparam integer OSR         = 64;
     localparam integer CIC_W       = 32;
     localparam integer CIC_SHIFT   = 6;
@@ -139,17 +137,42 @@ module PDM_TO_PCM (
 
     wire rst_a = ~RESET;
 
-    // -------- PDM DDR --------
-    // 回退：已通声方案——下降沿锁存、上升沿组合；IDDR 版会造成小声无声+大声破，暂不用
-    reg pdm_fall;
-    always @(negedge PDM_CLK or negedge RESET) begin
-        if (!RESET) pdm_fall <= 1'b0;
-        else        pdm_fall <= PDM_DATA;
+    // -------- PDM 采样：FAST_CLK 过采样 + 中窗锁存 --------
+    // IM72D128V01 (Table 8/6)：DATA1(LR=GND)下降沿驱动、DATA2(LR=VDD)上升沿驱动；
+    // tDV(沿→数据有效)最大 100ns，对面沿后 tHZ=5~30ns 即高阻。
+    // 任何"沿上直采"都落在两麦交接间隙(一个已放、一个未驱动)→垃圾比特=沙沙源。
+    // 做法(参考 H7/Amaranth)：2FF 同步进 FAST_CLK + 边沿检测后第 SMP_OFF 拍锁存。
+    // 半周期=16 快拍(162.8ns)；有效窗=[沿+115ns(含IO延迟), 对面沿+5ns]。
+    // SMP_OFF=14 → 实际采样≈沿+145ns，双侧余量均 ≥20ns。
+    localparam integer SMP_OFF = 14;
+    reg [1:0] pdm_clk_sr, pdm_di_sr;
+    reg [5:0] smp_cnt;
+    reg       bit_rise, bit_fall; // 上升沿后/下降沿后中窗锁存的比特
+    always @(posedge FAST_CLK or negedge RESET) begin
+        if (!RESET) begin
+            pdm_clk_sr <= 2'b00; pdm_di_sr <= 2'b00;
+            smp_cnt <= 6'd63; bit_rise <= 1'b0; bit_fall <= 1'b0;
+        end else begin
+            pdm_clk_sr <= {pdm_clk_sr[0], PDM_CLK};
+            pdm_di_sr  <= {pdm_di_sr[0], PDM_DATA};
+            if (pdm_clk_sr == 2'b01 || pdm_clk_sr == 2'b10)
+                smp_cnt <= 6'd0;
+            else if (smp_cnt != 6'd63)
+                smp_cnt <= smp_cnt + 6'd1;
+            if (smp_cnt == SMP_OFF) begin
+                if (pdm_clk_sr[1]) bit_rise <= pdm_di_sr[1]; // 高半周期中窗
+                else               bit_fall <= pdm_di_sr[1]; // 低半周期中窗
+            end
+        end
     end
-    wire signed [1:0] pdm_rise_s = PDM_DATA ? 2'sd1 : -2'sd1;
-    wire signed [1:0] pdm_fall_s = pdm_fall ? 2'sd1 : -2'sd1;
-    wire signed [1:0] pdm_l_s = MONO_FALLING ? pdm_fall_s : pdm_rise_s;
-    wire signed [1:0] pdm_r_s = pdm_fall_s;
+
+    // bit_rise/bit_fall 每 PDM 周期只翻一次，距 bclk 任意沿 ≥100ns，读取无竞态。
+    // 立体声通道映射(IM72D128V01)：bit_rise=DATA2(LR=VDD 麦)，bit_fall=DATA1(LR=GND 麦)。
+    // 实物左右若反，置 SWAP_LR=1 即可（在 PCM 输出级交换）。
+    wire signed [1:0] pdm_rise_s = bit_rise ? 2'sd1 : -2'sd1;
+    wire signed [1:0] pdm_fall_s = bit_fall ? 2'sd1 : -2'sd1;
+    wire signed [1:0] pdm_l_s = pdm_rise_s; // DATA2 (LR=VDD)
+    wire signed [1:0] pdm_r_s = pdm_fall_s; // DATA1 (LR=GND)
 
     // -------- CIC + DC @ bclk --------
     reg [5:0] cnt;

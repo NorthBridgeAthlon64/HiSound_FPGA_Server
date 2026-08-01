@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<Module name="i2s_clk_top" Lut="9" T_Register="1309(0)" T_Alu="1060(0)" T_Lut="1074(9)" T_MULT36X36="2(0)" T_MULTALU18X18="2(0)" T_Bsram="5(0)">
+<Module name="i2s_clk_top" Lut="9" T_Register="1320(0)" T_Alu="1060(0)" T_Lut="1102(9)" T_MULT36X36="2(0)" T_MULTALU18X18="2(0)" T_Bsram="5(0)">
  <SubModule name="u_pll">
   <SubModule name="pll_48k"/>
   <SubModule name="pll_44k1"/>
@@ -11,7 +11,7 @@
  <SubModule name="u_clkgen" Register="17" Lut="26" T_Register="17(17)" T_Lut="26(26)">
   <SubModule name="pll4x_div4"/>
  </SubModule>
- <SubModule name="u_pdm2pcm" Register="1186" Alu="1049" Lut="971" MULT36X36="2" T_Register="1186(1186)" T_Alu="1049(1049)" T_Lut="971(971)" T_MULT36X36="2(2)" T_MULTALU18X18="2(0)" T_Bsram="5(0)">
+ <SubModule name="u_pdm2pcm" Register="1197" Alu="1049" Lut="999" MULT36X36="2" T_Register="1197(1197)" T_Alu="1049(1049)" T_Lut="999(999)" T_MULT36X36="2(2)" T_MULTALU18X18="2(0)" T_Bsram="5(0)">
   <SubModule name="u_z_l0" Bsram="1" T_Bsram="1(1)"/>
   <SubModule name="u_z_l1" Bsram="1" T_Bsram="1(1)"/>
   <SubModule name="u_z_r0" Bsram="1" T_Bsram="1(1)"/>
@@ -20,6 +20,6 @@
   <SubModule name="u_mac_l" MULTALU18X18="1" T_MULTALU18X18="1(1)"/>
   <SubModule name="u_mac_r" MULTALU18X18="1" T_MULTALU18X18="1(1)"/>
  </SubModule>
- <SubModule name="u_i2s_tx" Register="89" Lut="53" T_Register="89(89)" T_Lut="53(53)"/>
- <SubModule name="mux4" Lut="6" T_Lut="6(6)"/>
+ <SubModule name="u_i2s_tx" Register="89" Lut="54" T_Register="89(89)" T_Lut="54(54)"/>
+ <SubModule name="mux4" Lut="5" T_Lut="5(5)"/>
 </Module>
