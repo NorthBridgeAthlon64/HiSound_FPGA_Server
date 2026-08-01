@@ -42,9 +42,9 @@ module PDM_TO_PCM (
     // EXP_SQL_EN 必须 0：硬静噪会锁死人声且杀不掉耦合沙沙
     localparam integer EXP_EN       = 1;
     localparam integer EXP_UNITY_SH = 6;   // unity = 64<<6 = 4096
-    localparam integer EXP_FLOOR    = 16;  // −12dB 地板
+    localparam integer EXP_FLOOR    = 16;  // −14.5dB 地板（再压安静沙沙；人声被压则改回 16）
     localparam integer EXP_ATK      = 5;
-    localparam integer EXP_REL      = 10;  // 略快收沙沙
+    localparam integer EXP_REL      = 8;   // 词间更快收沙沙
     localparam integer EXP_SQL_EN   = 0;   // 禁止硬静噪 gt=0
     localparam integer EXP_SQL_CLOSE = 2000;
     localparam integer EXP_SQL_OPEN  = 4000;
@@ -392,7 +392,7 @@ module PDM_TO_PCM (
             skid_valid <= 0; skid_l <= 0; skid_r <= 0;
             fir_y_bl <= 0; fir_y_br <= 0;
             done_meta <= 0; done_sync <= 0; done_d <= 0;
-            env <= 0; eg <= 7'd16; eg_tick <= 0;
+            env <= 0; eg <= 7'd12; eg_tick <= 0;
             sql_cnt <= 0; probe_cnt <= 0;
             MIC_CLK_EN <= 1'b1;
             test_idx <= 0;

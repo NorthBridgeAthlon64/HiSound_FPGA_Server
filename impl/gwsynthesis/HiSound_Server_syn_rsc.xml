@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<Module name="i2s_clk_top" Lut="13" T_Register="960(0)" T_Alu="1112(0)" T_Lut="992(13)" T_MULT36X36="2(0)" T_MULTALU36X18="2(0)">
+<Module name="i2s_clk_top" Lut="13" T_Register="960(0)" T_Alu="1112(0)" T_Lut="969(13)" T_MULT36X36="2(0)" T_MULTALU36X18="2(0)">
  <SubModule name="u_pll">
   <SubModule name="pll_48k"/>
   <SubModule name="pll_44k1"/>
@@ -11,7 +11,7 @@
  <SubModule name="u_clkgen" Register="17" Lut="26" T_Register="17(17)" T_Lut="26(26)">
   <SubModule name="pll4x_div4"/>
  </SubModule>
- <SubModule name="u_pdm2pcm" Register="837" Alu="1101" Lut="887" MULT36X36="2" MULTALU36X18="2" T_Register="837(837)" T_Alu="1101(1101)" T_Lut="887(887)" T_MULT36X36="2(2)" T_MULTALU36X18="2(2)"/>
+ <SubModule name="u_pdm2pcm" Register="837" Alu="1101" Lut="864" MULT36X36="2" MULTALU36X18="2" T_Register="837(837)" T_Alu="1101(1101)" T_Lut="864(864)" T_MULT36X36="2(2)" T_MULTALU36X18="2(2)"/>
  <SubModule name="u_i2s_tx" Register="89" Lut="54" T_Register="89(89)" T_Lut="54(54)"/>
  <SubModule name="mux4" Lut="3" T_Lut="3(3)"/>
 </Module>
