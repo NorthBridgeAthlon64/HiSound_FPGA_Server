@@ -1,7 +1,7 @@
 // ========================================
 // PDM→PCM
-// BYPASS_FIR=1：bclk 域 CIC+DC+LPF（对照）
-// BYPASS_FIR=0：bclk 域 CIC+DC → FAST_CLK 域 97-tap 对称 FIR
+// BYPASS_FIR=1：bclk 域 4级CIC+DC+LPF（对照）
+// BYPASS_FIR=0：bclk 域 4级CIC+DC → FAST_CLK 域 97-tap 对称 FIR
 //
 // 时钟：PDM_CLK=bclk=pll/32；FAST_CLK=pll_4x；每 PCM 样点 = 64*bclk = 2048*fast
 // FIR 流水线：ADDR→LAT→CAPT(锁存x/h)→MAC(CE)→HOLD→ACC(锁存dout到acc)
@@ -29,7 +29,7 @@ module PDM_TO_PCM (
     localparam integer TEST_SINE    = 0;
     localparam integer OSR         = 64;
     localparam integer CIC_W       = 32;
-    localparam integer CIC_SHIFT   = 6;
+    localparam integer CIC_SHIFT   = 12;  // 4级CIC：gain=64^4=2^24，>>12归一化到2^12
     localparam integer FIR_IN_SHR  = 1;
     localparam integer FIR_GAIN    = 7;
     // 旁路：GAIN+1 提人声；softclip 防爆；轻扩展器压安静沙沙（无硬静噪、无关麦时钟）
@@ -222,16 +222,18 @@ module PDM_TO_PCM (
 
     // -------- CIC + DC @ bclk --------
     reg [5:0] cnt;
-    reg signed [CIC_W-1:0] int1_l, int2_l, int3_l;
-    reg signed [CIC_W-1:0] comb_z1_l, comb_z2_l, comb_z3_l;
-    reg signed [CIC_W-1:0] int1_r, int2_r, int3_r;
-    reg signed [CIC_W-1:0] comb_z1_r, comb_z2_r, comb_z3_r;
-    wire signed [CIC_W-1:0] comb1_l = int3_l - comb_z1_l;
+    reg signed [CIC_W-1:0] int1_l, int2_l, int3_l, int4_l;
+    reg signed [CIC_W-1:0] comb_z1_l, comb_z2_l, comb_z3_l, comb_z4_l;
+    reg signed [CIC_W-1:0] int1_r, int2_r, int3_r, int4_r;
+    reg signed [CIC_W-1:0] comb_z1_r, comb_z2_r, comb_z3_r, comb_z4_r;
+    wire signed [CIC_W-1:0] comb1_l = int4_l - comb_z1_l;
     wire signed [CIC_W-1:0] comb2_l = comb1_l - comb_z2_l;
     wire signed [CIC_W-1:0] comb3_l = comb2_l - comb_z3_l;
-    wire signed [CIC_W-1:0] comb1_r = int3_r - comb_z1_r;
+    wire signed [CIC_W-1:0] comb4_l = comb3_l - comb_z4_l;
+    wire signed [CIC_W-1:0] comb1_r = int4_r - comb_z1_r;
     wire signed [CIC_W-1:0] comb2_r = comb1_r - comb_z2_r;
     wire signed [CIC_W-1:0] comb3_r = comb2_r - comb_z3_r;
+    wire signed [CIC_W-1:0] comb4_r = comb3_r - comb_z4_r;
 
     reg signed [23:0] cic_cap_l, cic_cap_r;
     reg               cic_ready;
@@ -378,10 +380,10 @@ module PDM_TO_PCM (
         if (!RESET) begin
             cnt <= 0;
             PCM_L <= 0; PCM_R <= 0; PCM_VALID <= 0;
-            int1_l <= 0; int2_l <= 0; int3_l <= 0;
-            int1_r <= 0; int2_r <= 0; int3_r <= 0;
-            comb_z1_l <= 0; comb_z2_l <= 0; comb_z3_l <= 0;
-            comb_z1_r <= 0; comb_z2_r <= 0; comb_z3_r <= 0;
+            int1_l <= 0; int2_l <= 0; int3_l <= 0; int4_l <= 0;
+            int1_r <= 0; int2_r <= 0; int3_r <= 0; int4_r <= 0;
+            comb_z1_l <= 0; comb_z2_l <= 0; comb_z3_l <= 0; comb_z4_l <= 0;
+            comb_z1_r <= 0; comb_z2_r <= 0; comb_z3_r <= 0; comb_z4_r <= 0;
             cic_cap_l <= 0; cic_cap_r <= 0; cic_ready <= 0;
             dc_x1_l <= 0; dc_y1_l <= 0; dc_x1_r <= 0; dc_y1_r <= 0;
             lpf1_l <= 0; lpf1_r <= 0; lpf2_l <= 0; lpf2_r <= 0;
@@ -403,16 +405,18 @@ module PDM_TO_PCM (
             int1_l <= int1_l + {{(CIC_W-2){pdm_l_s[1]}}, pdm_l_s};
             int2_l <= int2_l + int1_l;
             int3_l <= int3_l + int2_l;
+            int4_l <= int4_l + int3_l;
             int1_r <= int1_r + {{(CIC_W-2){pdm_r_s[1]}}, pdm_r_s};
             int2_r <= int2_r + int1_r;
             int3_r <= int3_r + int2_r;
+            int4_r <= int4_r + int3_r;
 
             if (cnt == OSR - 1) begin
                 cnt <= 6'd0;
-                comb_z1_l <= int3_l; comb_z2_l <= comb1_l; comb_z3_l <= comb2_l;
-                comb_z1_r <= int3_r; comb_z2_r <= comb1_r; comb_z3_r <= comb2_r;
-                cic_cap_l <= sat24(comb3_l >>> CIC_SHIFT);
-                cic_cap_r <= sat24(comb3_r >>> CIC_SHIFT);
+                comb_z1_l <= int4_l; comb_z2_l <= comb1_l; comb_z3_l <= comb2_l; comb_z4_l <= comb3_l;
+                comb_z1_r <= int4_r; comb_z2_r <= comb1_r; comb_z3_r <= comb2_r; comb_z4_r <= comb3_r;
+                cic_cap_l <= sat24(comb4_l >>> CIC_SHIFT);
+                cic_cap_r <= sat24(comb4_r >>> CIC_SHIFT);
                 cic_ready <= 1'b1;
             end else
                 cnt <= cnt + 6'd1;
