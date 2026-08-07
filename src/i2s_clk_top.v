@@ -19,9 +19,10 @@ module i2s_clk_top(
     output wire pdm_clk,
     input wire pdm_di,
 
-    //选择是ADC还是RJ12还是PDM 三选一输入
-    //ADC:00 RJ12:01 PDM:10 Reset:11
-    input wire[1:0] dev_cs_bin_3863,
+    //SPI从机（MCU→FPGA单向控制）
+    input wire SPI_SCK,
+    input wire SPI_DI,
+    input wire SPI_CSn,
     //数据选择器可以由外部开关与3863软GPIO双重控制，下面可由与或分配优先级
     //与：软硬件有一个拉高即可；或：软硬件都拉高才可以。两种模式下，硬件开关仲裁权均更高  
     input wire[1:0] dev_cs_bin_switch,
@@ -50,8 +51,43 @@ module i2s_clk_top(
     wire pll_4x_g;
     wire cnt_reset;
 
+    // SPI从机：MCU→FPGA单向控制，接收源选择命令
+    // SPI_SCK 为独立时钟域，与 I2S 时钟(bclk/pll_4x)完全隔离
+    // spi_slave 全部逻辑在 SCK 域运行，输出经 CDC 同步到 bclk 域
+    wire [7:0] spi_rx_data;
+    wire       spi_rx_valid;
+
+    spi_slave u_spi (
+        .SCLK     (SPI_SCK),
+        .MOSI     (SPI_DI),
+        .MISO     (),
+        .SS       (SPI_CSn),
+        .rx_data  (spi_rx_data),
+        .rx_valid (spi_rx_valid)
+    );
+
+    // CDC：独立SPI域(SCK) → I2S域(bclk)，2-FF同步 + 边沿检测
+    // rx_data 在 valid 同步稳定后才被采样，无亚稳态风险
+    reg spi_valid_meta, spi_valid_sync, spi_valid_d;
+    reg [1:0] spi_cs_bin;
+    always @(posedge bclk or negedge locked) begin
+        if (!locked) begin
+            spi_valid_meta <= 1'b0;
+            spi_valid_sync <= 1'b0;
+            spi_valid_d    <= 1'b0;
+            spi_cs_bin     <= 2'b11;  // 默认 Reset
+        end else begin
+            spi_valid_meta <= spi_rx_valid;
+            spi_valid_sync <= spi_valid_meta;
+            spi_valid_d    <= spi_valid_sync;
+            if (spi_valid_sync && !spi_valid_d)
+                spi_cs_bin <= spi_rx_data[1:0];
+        end
+    end
+
     // cs：00=ADC 01=RJ12 10=PDM 11=Reset（与 mux4 一致）
-    wire [1:0] cs_bin = dev_cs_bin_3863 | dev_cs_bin_switch;
+    // SPI软件设定 OR 硬件开关（开关拉高即覆盖）
+    wire [1:0] cs_bin = spi_cs_bin | dev_cs_bin_switch;
     wire       en_adc  = (cs_bin == 2'b00);
     wire       en_rj12 = (cs_bin == 2'b01);
     wire       en_pdm  = (cs_bin == 2'b10);
