@@ -1,0 +1,2639 @@
+//Copyright (C)2014-2026 Gowin Semiconductor Corporation.
+//All rights reserved.
+//File Title: Post-PnR Verilog Simulation Model file
+//Tool Version: V1.9.12.02_SP1 (64-bit)
+//Created Time: Fri Aug  7 16:58:22 2026
+
+`timescale 100 ps/100 ps
+module i2s_dds_ii(
+	clk_i,
+	rst_n_i,
+	config_valid_i,
+	config_inc_i,
+	phase_out_o,
+	data_valid_o
+);
+input clk_i;
+input rst_n_i;
+input config_valid_i;
+input [31:0] config_inc_i;
+output [31:0] phase_out_o;
+output data_valid_o;
+wire GND;
+wire VCC;
+wire clk_i;
+wire [31:0] config_inc_i;
+wire config_valid_i;
+wire data_valid_o;
+wire [31:0] phase_out_o;
+wire rst_n_i;
+wire \u_dds_compiler_core/w_phase_valid ;
+wire \u_dds_compiler_core/n46_5 ;
+wire [31:0] \u_dds_compiler_core/w_chX_poff ;
+wire [31:0] \u_dds_compiler_core/w_chX_pinc ;
+wire \u_dds_compiler_core/u_dds_pha_cfg/n1289_4 ;
+wire \u_dds_compiler_core/u_dds_pha_cfg/stable_cnt_3_6 ;
+wire \u_dds_compiler_core/u_dds_pha_cfg/r_chX_pinc_27_6 ;
+wire \u_dds_compiler_core/u_dds_pha_cfg/n38_7 ;
+wire \u_dds_compiler_core/u_dds_pha_cfg/n39_7 ;
+wire \u_dds_compiler_core/u_dds_pha_cfg/n40_7 ;
+wire \u_dds_compiler_core/u_dds_pha_cfg/n41_7 ;
+wire \u_dds_compiler_core/u_dds_pha_cfg/n1289_5 ;
+wire \u_dds_compiler_core/u_dds_pha_cfg/stable_cnt_3_7 ;
+wire \u_dds_compiler_core/u_dds_pha_cfg/n15_1 ;
+wire \u_dds_compiler_core/u_dds_pha_cfg/n15_2 ;
+wire \u_dds_compiler_core/u_dds_pha_cfg/n14_1 ;
+wire \u_dds_compiler_core/u_dds_pha_cfg/n14_2 ;
+wire \u_dds_compiler_core/u_dds_pha_cfg/n13_1 ;
+wire \u_dds_compiler_core/u_dds_pha_cfg/n13_2 ;
+wire \u_dds_compiler_core/u_dds_pha_cfg/n12_1 ;
+wire \u_dds_compiler_core/u_dds_pha_cfg/n12_0_COUT ;
+wire \u_dds_compiler_core/u_dds_pha_cfg/n16_6 ;
+wire [4:0] \u_dds_compiler_core/u_dds_pha_cfg/stable_cnt ;
+wire [3:0] \u_dds_compiler_core/u_dds_pha_cfg/ch_config_cnt ;
+wire [3:0] \u_dds_compiler_core/u_dds_pha_cfg/ch_phase_cnt ;
+wire [27:27] \u_dds_compiler_core/u_dds_pha_cfg/w_chX_pinc_0 ;
+wire [31:0] \u_dds_compiler_core/u_dds_pha_cfg/latch_chX_pinc[0] ;
+wire \u_dds_compiler_core/u_dds_pha_gen/n37_3 ;
+wire \u_dds_compiler_core/u_dds_pha_gen/n9_4 ;
+wire \u_dds_compiler_core/u_dds_pha_gen/n8_4 ;
+wire \u_dds_compiler_core/u_dds_pha_gen/n7_4 ;
+wire \u_dds_compiler_core/u_dds_pha_gen/n37_4 ;
+wire \u_dds_compiler_core/u_dds_pha_gen/r1_phase_valid ;
+wire \u_dds_compiler_core/u_dds_pha_gen/r2_phase_valid ;
+wire \u_dds_compiler_core/u_dds_pha_gen/n70_1 ;
+wire \u_dds_compiler_core/u_dds_pha_gen/n70_2 ;
+wire \u_dds_compiler_core/u_dds_pha_gen/n69_1 ;
+wire \u_dds_compiler_core/u_dds_pha_gen/n69_2 ;
+wire \u_dds_compiler_core/u_dds_pha_gen/n68_1 ;
+wire \u_dds_compiler_core/u_dds_pha_gen/n68_2 ;
+wire \u_dds_compiler_core/u_dds_pha_gen/n67_1 ;
+wire \u_dds_compiler_core/u_dds_pha_gen/n67_2 ;
+wire \u_dds_compiler_core/u_dds_pha_gen/n66_1 ;
+wire \u_dds_compiler_core/u_dds_pha_gen/n66_2 ;
+wire \u_dds_compiler_core/u_dds_pha_gen/n65_1 ;
+wire \u_dds_compiler_core/u_dds_pha_gen/n65_2 ;
+wire \u_dds_compiler_core/u_dds_pha_gen/n64_1 ;
+wire \u_dds_compiler_core/u_dds_pha_gen/n64_2 ;
+wire \u_dds_compiler_core/u_dds_pha_gen/n63_1 ;
+wire \u_dds_compiler_core/u_dds_pha_gen/n63_2 ;
+wire \u_dds_compiler_core/u_dds_pha_gen/n62_1 ;
+wire \u_dds_compiler_core/u_dds_pha_gen/n62_2 ;
+wire \u_dds_compiler_core/u_dds_pha_gen/n61_1 ;
+wire \u_dds_compiler_core/u_dds_pha_gen/n61_2 ;
+wire \u_dds_compiler_core/u_dds_pha_gen/n60_1 ;
+wire \u_dds_compiler_core/u_dds_pha_gen/n60_2 ;
+wire \u_dds_compiler_core/u_dds_pha_gen/n59_1 ;
+wire \u_dds_compiler_core/u_dds_pha_gen/n59_2 ;
+wire \u_dds_compiler_core/u_dds_pha_gen/n58_1 ;
+wire \u_dds_compiler_core/u_dds_pha_gen/n58_2 ;
+wire \u_dds_compiler_core/u_dds_pha_gen/n57_1 ;
+wire \u_dds_compiler_core/u_dds_pha_gen/n57_2 ;
+wire \u_dds_compiler_core/u_dds_pha_gen/n56_1 ;
+wire \u_dds_compiler_core/u_dds_pha_gen/n56_2 ;
+wire \u_dds_compiler_core/u_dds_pha_gen/n55_1 ;
+wire \u_dds_compiler_core/u_dds_pha_gen/n55_2 ;
+wire \u_dds_compiler_core/u_dds_pha_gen/n54_1 ;
+wire \u_dds_compiler_core/u_dds_pha_gen/n54_2 ;
+wire \u_dds_compiler_core/u_dds_pha_gen/n53_1 ;
+wire \u_dds_compiler_core/u_dds_pha_gen/n53_2 ;
+wire \u_dds_compiler_core/u_dds_pha_gen/n52_1 ;
+wire \u_dds_compiler_core/u_dds_pha_gen/n52_2 ;
+wire \u_dds_compiler_core/u_dds_pha_gen/n51_1 ;
+wire \u_dds_compiler_core/u_dds_pha_gen/n51_2 ;
+wire \u_dds_compiler_core/u_dds_pha_gen/n50_1 ;
+wire \u_dds_compiler_core/u_dds_pha_gen/n50_2 ;
+wire \u_dds_compiler_core/u_dds_pha_gen/n49_1 ;
+wire \u_dds_compiler_core/u_dds_pha_gen/n49_2 ;
+wire \u_dds_compiler_core/u_dds_pha_gen/n48_1 ;
+wire \u_dds_compiler_core/u_dds_pha_gen/n48_2 ;
+wire \u_dds_compiler_core/u_dds_pha_gen/n47_1 ;
+wire \u_dds_compiler_core/u_dds_pha_gen/n47_2 ;
+wire \u_dds_compiler_core/u_dds_pha_gen/n46_1 ;
+wire \u_dds_compiler_core/u_dds_pha_gen/n46_2 ;
+wire \u_dds_compiler_core/u_dds_pha_gen/n45_1 ;
+wire \u_dds_compiler_core/u_dds_pha_gen/n45_2 ;
+wire \u_dds_compiler_core/u_dds_pha_gen/n44_1 ;
+wire \u_dds_compiler_core/u_dds_pha_gen/n44_2 ;
+wire \u_dds_compiler_core/u_dds_pha_gen/n43_1 ;
+wire \u_dds_compiler_core/u_dds_pha_gen/n43_2 ;
+wire \u_dds_compiler_core/u_dds_pha_gen/n42_1 ;
+wire \u_dds_compiler_core/u_dds_pha_gen/n42_2 ;
+wire \u_dds_compiler_core/u_dds_pha_gen/n41_1 ;
+wire \u_dds_compiler_core/u_dds_pha_gen/n41_2 ;
+wire \u_dds_compiler_core/u_dds_pha_gen/n40_1 ;
+wire \u_dds_compiler_core/u_dds_pha_gen/n40_2 ;
+wire \u_dds_compiler_core/u_dds_pha_gen/n39_1 ;
+wire \u_dds_compiler_core/u_dds_pha_gen/n39_0_COUT ;
+wire \u_dds_compiler_core/u_dds_pha_gen/n232_1 ;
+wire \u_dds_compiler_core/u_dds_pha_gen/n232_2 ;
+wire \u_dds_compiler_core/u_dds_pha_gen/n231_1 ;
+wire \u_dds_compiler_core/u_dds_pha_gen/n231_2 ;
+wire \u_dds_compiler_core/u_dds_pha_gen/n230_1 ;
+wire \u_dds_compiler_core/u_dds_pha_gen/n230_2 ;
+wire \u_dds_compiler_core/u_dds_pha_gen/n229_1 ;
+wire \u_dds_compiler_core/u_dds_pha_gen/n229_2 ;
+wire \u_dds_compiler_core/u_dds_pha_gen/n228_1 ;
+wire \u_dds_compiler_core/u_dds_pha_gen/n228_2 ;
+wire \u_dds_compiler_core/u_dds_pha_gen/n227_1 ;
+wire \u_dds_compiler_core/u_dds_pha_gen/n227_2 ;
+wire \u_dds_compiler_core/u_dds_pha_gen/n226_1 ;
+wire \u_dds_compiler_core/u_dds_pha_gen/n226_2 ;
+wire \u_dds_compiler_core/u_dds_pha_gen/n225_1 ;
+wire \u_dds_compiler_core/u_dds_pha_gen/n225_2 ;
+wire \u_dds_compiler_core/u_dds_pha_gen/n224_1 ;
+wire \u_dds_compiler_core/u_dds_pha_gen/n224_2 ;
+wire \u_dds_compiler_core/u_dds_pha_gen/n223_1 ;
+wire \u_dds_compiler_core/u_dds_pha_gen/n223_2 ;
+wire \u_dds_compiler_core/u_dds_pha_gen/n222_1 ;
+wire \u_dds_compiler_core/u_dds_pha_gen/n222_2 ;
+wire \u_dds_compiler_core/u_dds_pha_gen/n221_1 ;
+wire \u_dds_compiler_core/u_dds_pha_gen/n221_2 ;
+wire \u_dds_compiler_core/u_dds_pha_gen/n220_1 ;
+wire \u_dds_compiler_core/u_dds_pha_gen/n220_2 ;
+wire \u_dds_compiler_core/u_dds_pha_gen/n219_1 ;
+wire \u_dds_compiler_core/u_dds_pha_gen/n219_2 ;
+wire \u_dds_compiler_core/u_dds_pha_gen/n218_1 ;
+wire \u_dds_compiler_core/u_dds_pha_gen/n218_2 ;
+wire \u_dds_compiler_core/u_dds_pha_gen/n217_1 ;
+wire \u_dds_compiler_core/u_dds_pha_gen/n217_2 ;
+wire \u_dds_compiler_core/u_dds_pha_gen/n216_1 ;
+wire \u_dds_compiler_core/u_dds_pha_gen/n216_2 ;
+wire \u_dds_compiler_core/u_dds_pha_gen/n215_1 ;
+wire \u_dds_compiler_core/u_dds_pha_gen/n215_2 ;
+wire \u_dds_compiler_core/u_dds_pha_gen/n214_1 ;
+wire \u_dds_compiler_core/u_dds_pha_gen/n214_2 ;
+wire \u_dds_compiler_core/u_dds_pha_gen/n213_1 ;
+wire \u_dds_compiler_core/u_dds_pha_gen/n213_2 ;
+wire \u_dds_compiler_core/u_dds_pha_gen/n212_1 ;
+wire \u_dds_compiler_core/u_dds_pha_gen/n212_2 ;
+wire \u_dds_compiler_core/u_dds_pha_gen/n211_1 ;
+wire \u_dds_compiler_core/u_dds_pha_gen/n211_2 ;
+wire \u_dds_compiler_core/u_dds_pha_gen/n210_1 ;
+wire \u_dds_compiler_core/u_dds_pha_gen/n210_2 ;
+wire \u_dds_compiler_core/u_dds_pha_gen/n209_1 ;
+wire \u_dds_compiler_core/u_dds_pha_gen/n209_2 ;
+wire \u_dds_compiler_core/u_dds_pha_gen/n208_1 ;
+wire \u_dds_compiler_core/u_dds_pha_gen/n208_2 ;
+wire \u_dds_compiler_core/u_dds_pha_gen/n207_1 ;
+wire \u_dds_compiler_core/u_dds_pha_gen/n207_2 ;
+wire \u_dds_compiler_core/u_dds_pha_gen/n206_1 ;
+wire \u_dds_compiler_core/u_dds_pha_gen/n206_2 ;
+wire \u_dds_compiler_core/u_dds_pha_gen/n205_1 ;
+wire \u_dds_compiler_core/u_dds_pha_gen/n205_2 ;
+wire \u_dds_compiler_core/u_dds_pha_gen/n204_1 ;
+wire \u_dds_compiler_core/u_dds_pha_gen/n204_2 ;
+wire \u_dds_compiler_core/u_dds_pha_gen/n203_1 ;
+wire \u_dds_compiler_core/u_dds_pha_gen/n203_2 ;
+wire \u_dds_compiler_core/u_dds_pha_gen/n202_1 ;
+wire \u_dds_compiler_core/u_dds_pha_gen/n202_2 ;
+wire \u_dds_compiler_core/u_dds_pha_gen/n201_1 ;
+wire \u_dds_compiler_core/u_dds_pha_gen/n201_0_COUT ;
+wire \u_dds_compiler_core/u_dds_pha_gen/n10_6 ;
+wire [3:0] \u_dds_compiler_core/u_dds_pha_gen/local_cnt ;
+wire [3:0] \u_dds_compiler_core/u_dds_pha_gen/r1_local_cnt ;
+wire [3:0] \u_dds_compiler_core/u_dds_pha_gen/r2_local_cnt ;
+wire [31:0] \u_dds_compiler_core/u_dds_pha_gen/accu_reg ;
+wire [31:0] \u_dds_compiler_core/u_dds_pha_gen/accu_off ;
+wire [31:0] \u_dds_compiler_core/u_dds_pha_gen/true_accu_reg[0] ;
+VCC VCC_cZ (
+  .V(VCC)
+);
+GND GND_cZ (
+  .G(GND)
+);
+GSR GSR (
+	.GSRI(VCC)
+);
+LUT2 \u_dds_compiler_core/u_dds_pha_cfg/n1289_s0  (
+	.I0(\u_dds_compiler_core/u_dds_pha_cfg/n1289_5 ),
+	.I1(config_valid_i),
+	.F(\u_dds_compiler_core/u_dds_pha_cfg/n1289_4 )
+);
+defparam \u_dds_compiler_core/u_dds_pha_cfg/n1289_s0 .INIT=4'h8;
+LUT2 \u_dds_compiler_core/u_dds_pha_cfg/stable_cnt_3_s2  (
+	.I0(\u_dds_compiler_core/u_dds_pha_cfg/stable_cnt_3_7 ),
+	.I1(\u_dds_compiler_core/u_dds_pha_cfg/stable_cnt [0]),
+	.F(\u_dds_compiler_core/u_dds_pha_cfg/stable_cnt_3_6 )
+);
+defparam \u_dds_compiler_core/u_dds_pha_cfg/stable_cnt_3_s2 .INIT=4'h7;
+LUT2 \u_dds_compiler_core/u_dds_pha_cfg/r_chX_pinc_27_s3  (
+	.I0(\u_dds_compiler_core/u_dds_pha_cfg/latch_chX_pinc[0] [27]),
+	.I1(rst_n_i),
+	.F(\u_dds_compiler_core/u_dds_pha_cfg/r_chX_pinc_27_6 )
+);
+defparam \u_dds_compiler_core/u_dds_pha_cfg/r_chX_pinc_27_s3 .INIT=4'hB;
+LUT4 \u_dds_compiler_core/u_dds_pha_cfg/n38_s2  (
+	.I0(\u_dds_compiler_core/u_dds_pha_cfg/ch_config_cnt [0]),
+	.I1(\u_dds_compiler_core/u_dds_pha_cfg/ch_config_cnt [1]),
+	.I2(\u_dds_compiler_core/u_dds_pha_cfg/ch_config_cnt [2]),
+	.I3(\u_dds_compiler_core/u_dds_pha_cfg/ch_config_cnt [3]),
+	.F(\u_dds_compiler_core/u_dds_pha_cfg/n38_7 )
+);
+defparam \u_dds_compiler_core/u_dds_pha_cfg/n38_s2 .INIT=16'h7F80;
+LUT3 \u_dds_compiler_core/u_dds_pha_cfg/n39_s2  (
+	.I0(\u_dds_compiler_core/u_dds_pha_cfg/ch_config_cnt [0]),
+	.I1(\u_dds_compiler_core/u_dds_pha_cfg/ch_config_cnt [1]),
+	.I2(\u_dds_compiler_core/u_dds_pha_cfg/ch_config_cnt [2]),
+	.F(\u_dds_compiler_core/u_dds_pha_cfg/n39_7 )
+);
+defparam \u_dds_compiler_core/u_dds_pha_cfg/n39_s2 .INIT=8'h78;
+LUT2 \u_dds_compiler_core/u_dds_pha_cfg/n40_s2  (
+	.I0(\u_dds_compiler_core/u_dds_pha_cfg/ch_config_cnt [0]),
+	.I1(\u_dds_compiler_core/u_dds_pha_cfg/ch_config_cnt [1]),
+	.F(\u_dds_compiler_core/u_dds_pha_cfg/n40_7 )
+);
+defparam \u_dds_compiler_core/u_dds_pha_cfg/n40_s2 .INIT=4'h6;
+LUT2 \u_dds_compiler_core/u_dds_pha_cfg/n41_s2  (
+	.I0(\u_dds_compiler_core/u_dds_pha_cfg/n1289_5 ),
+	.I1(\u_dds_compiler_core/u_dds_pha_cfg/ch_config_cnt [0]),
+	.F(\u_dds_compiler_core/u_dds_pha_cfg/n41_7 )
+);
+defparam \u_dds_compiler_core/u_dds_pha_cfg/n41_s2 .INIT=4'h1;
+LUT4 \u_dds_compiler_core/u_dds_pha_cfg/n1289_s1  (
+	.I0(\u_dds_compiler_core/u_dds_pha_cfg/ch_config_cnt [0]),
+	.I1(\u_dds_compiler_core/u_dds_pha_cfg/ch_config_cnt [1]),
+	.I2(\u_dds_compiler_core/u_dds_pha_cfg/ch_config_cnt [2]),
+	.I3(\u_dds_compiler_core/u_dds_pha_cfg/ch_config_cnt [3]),
+	.F(\u_dds_compiler_core/u_dds_pha_cfg/n1289_5 )
+);
+defparam \u_dds_compiler_core/u_dds_pha_cfg/n1289_s1 .INIT=16'h0001;
+LUT4 \u_dds_compiler_core/u_dds_pha_cfg/stable_cnt_3_s3  (
+	.I0(\u_dds_compiler_core/u_dds_pha_cfg/stable_cnt [1]),
+	.I1(\u_dds_compiler_core/u_dds_pha_cfg/stable_cnt [2]),
+	.I2(\u_dds_compiler_core/u_dds_pha_cfg/stable_cnt [3]),
+	.I3(\u_dds_compiler_core/u_dds_pha_cfg/stable_cnt [4]),
+	.F(\u_dds_compiler_core/u_dds_pha_cfg/stable_cnt_3_7 )
+);
+defparam \u_dds_compiler_core/u_dds_pha_cfg/stable_cnt_3_s3 .INIT=16'h8000;
+DFFE \u_dds_compiler_core/u_dds_pha_cfg/stable_cnt_3_s0  (
+	.D(\u_dds_compiler_core/u_dds_pha_cfg/n13_1 ),
+	.CLK(clk_i),
+	.CE(\u_dds_compiler_core/u_dds_pha_cfg/stable_cnt_3_6 ),
+	.Q(\u_dds_compiler_core/u_dds_pha_cfg/stable_cnt [3])
+);
+defparam \u_dds_compiler_core/u_dds_pha_cfg/stable_cnt_3_s0 .INIT=1'b0;
+DFFE \u_dds_compiler_core/u_dds_pha_cfg/stable_cnt_2_s0  (
+	.D(\u_dds_compiler_core/u_dds_pha_cfg/n14_1 ),
+	.CLK(clk_i),
+	.CE(\u_dds_compiler_core/u_dds_pha_cfg/stable_cnt_3_6 ),
+	.Q(\u_dds_compiler_core/u_dds_pha_cfg/stable_cnt [2])
+);
+defparam \u_dds_compiler_core/u_dds_pha_cfg/stable_cnt_2_s0 .INIT=1'b0;
+DFFE \u_dds_compiler_core/u_dds_pha_cfg/stable_cnt_1_s0  (
+	.D(\u_dds_compiler_core/u_dds_pha_cfg/n15_1 ),
+	.CLK(clk_i),
+	.CE(\u_dds_compiler_core/u_dds_pha_cfg/stable_cnt_3_6 ),
+	.Q(\u_dds_compiler_core/u_dds_pha_cfg/stable_cnt [1])
+);
+defparam \u_dds_compiler_core/u_dds_pha_cfg/stable_cnt_1_s0 .INIT=1'b0;
+DFFE \u_dds_compiler_core/u_dds_pha_cfg/stable_cnt_0_s0  (
+	.D(\u_dds_compiler_core/u_dds_pha_cfg/n16_6 ),
+	.CLK(clk_i),
+	.CE(\u_dds_compiler_core/u_dds_pha_cfg/stable_cnt_3_6 ),
+	.Q(\u_dds_compiler_core/u_dds_pha_cfg/stable_cnt [0])
+);
+defparam \u_dds_compiler_core/u_dds_pha_cfg/stable_cnt_0_s0 .INIT=1'b0;
+DFFRE \u_dds_compiler_core/u_dds_pha_cfg/ch_config_cnt_3_s0  (
+	.D(\u_dds_compiler_core/u_dds_pha_cfg/n38_7 ),
+	.CLK(clk_i),
+	.CE(config_valid_i),
+	.RESET(\u_dds_compiler_core/n46_5 ),
+	.Q(\u_dds_compiler_core/u_dds_pha_cfg/ch_config_cnt [3])
+);
+defparam \u_dds_compiler_core/u_dds_pha_cfg/ch_config_cnt_3_s0 .INIT=1'b0;
+DFFRE \u_dds_compiler_core/u_dds_pha_cfg/ch_config_cnt_2_s0  (
+	.D(\u_dds_compiler_core/u_dds_pha_cfg/n39_7 ),
+	.CLK(clk_i),
+	.CE(config_valid_i),
+	.RESET(\u_dds_compiler_core/n46_5 ),
+	.Q(\u_dds_compiler_core/u_dds_pha_cfg/ch_config_cnt [2])
+);
+defparam \u_dds_compiler_core/u_dds_pha_cfg/ch_config_cnt_2_s0 .INIT=1'b0;
+DFFRE \u_dds_compiler_core/u_dds_pha_cfg/ch_config_cnt_1_s0  (
+	.D(\u_dds_compiler_core/u_dds_pha_cfg/n40_7 ),
+	.CLK(clk_i),
+	.CE(config_valid_i),
+	.RESET(\u_dds_compiler_core/n46_5 ),
+	.Q(\u_dds_compiler_core/u_dds_pha_cfg/ch_config_cnt [1])
+);
+defparam \u_dds_compiler_core/u_dds_pha_cfg/ch_config_cnt_1_s0 .INIT=1'b0;
+DFFRE \u_dds_compiler_core/u_dds_pha_cfg/ch_config_cnt_0_s0  (
+	.D(\u_dds_compiler_core/u_dds_pha_cfg/n41_7 ),
+	.CLK(clk_i),
+	.CE(config_valid_i),
+	.RESET(\u_dds_compiler_core/n46_5 ),
+	.Q(\u_dds_compiler_core/u_dds_pha_cfg/ch_config_cnt [0])
+);
+defparam \u_dds_compiler_core/u_dds_pha_cfg/ch_config_cnt_0_s0 .INIT=1'b0;
+DFFR \u_dds_compiler_core/u_dds_pha_cfg/ch_phase_cnt_3_s0  (
+	.D(\u_dds_compiler_core/u_dds_pha_cfg/ch_phase_cnt [3]),
+	.CLK(clk_i),
+	.RESET(\u_dds_compiler_core/n46_5 ),
+	.Q(\u_dds_compiler_core/u_dds_pha_cfg/ch_phase_cnt [3])
+);
+defparam \u_dds_compiler_core/u_dds_pha_cfg/ch_phase_cnt_3_s0 .INIT=1'b0;
+DFFR \u_dds_compiler_core/u_dds_pha_cfg/ch_phase_cnt_2_s0  (
+	.D(\u_dds_compiler_core/u_dds_pha_cfg/ch_phase_cnt [2]),
+	.CLK(clk_i),
+	.RESET(\u_dds_compiler_core/n46_5 ),
+	.Q(\u_dds_compiler_core/u_dds_pha_cfg/ch_phase_cnt [2])
+);
+defparam \u_dds_compiler_core/u_dds_pha_cfg/ch_phase_cnt_2_s0 .INIT=1'b0;
+DFFR \u_dds_compiler_core/u_dds_pha_cfg/ch_phase_cnt_1_s0  (
+	.D(\u_dds_compiler_core/u_dds_pha_cfg/ch_phase_cnt [1]),
+	.CLK(clk_i),
+	.RESET(\u_dds_compiler_core/n46_5 ),
+	.Q(\u_dds_compiler_core/u_dds_pha_cfg/ch_phase_cnt [1])
+);
+defparam \u_dds_compiler_core/u_dds_pha_cfg/ch_phase_cnt_1_s0 .INIT=1'b0;
+DFFR \u_dds_compiler_core/u_dds_pha_cfg/ch_phase_cnt_0_s0  (
+	.D(\u_dds_compiler_core/u_dds_pha_cfg/ch_phase_cnt [0]),
+	.CLK(clk_i),
+	.RESET(\u_dds_compiler_core/n46_5 ),
+	.Q(\u_dds_compiler_core/u_dds_pha_cfg/ch_phase_cnt [0])
+);
+defparam \u_dds_compiler_core/u_dds_pha_cfg/ch_phase_cnt_0_s0 .INIT=1'b0;
+DFF \u_dds_compiler_core/u_dds_pha_cfg/r_chX_poff_31_s0  (
+	.D(GND),
+	.CLK(clk_i),
+	.Q(\u_dds_compiler_core/w_chX_poff [31])
+);
+defparam \u_dds_compiler_core/u_dds_pha_cfg/r_chX_poff_31_s0 .INIT=1'b0;
+DFF \u_dds_compiler_core/u_dds_pha_cfg/r_chX_poff_30_s0  (
+	.D(GND),
+	.CLK(clk_i),
+	.Q(\u_dds_compiler_core/w_chX_poff [30])
+);
+defparam \u_dds_compiler_core/u_dds_pha_cfg/r_chX_poff_30_s0 .INIT=1'b0;
+DFF \u_dds_compiler_core/u_dds_pha_cfg/r_chX_poff_29_s0  (
+	.D(GND),
+	.CLK(clk_i),
+	.Q(\u_dds_compiler_core/w_chX_poff [29])
+);
+defparam \u_dds_compiler_core/u_dds_pha_cfg/r_chX_poff_29_s0 .INIT=1'b0;
+DFF \u_dds_compiler_core/u_dds_pha_cfg/r_chX_poff_28_s0  (
+	.D(GND),
+	.CLK(clk_i),
+	.Q(\u_dds_compiler_core/w_chX_poff [28])
+);
+defparam \u_dds_compiler_core/u_dds_pha_cfg/r_chX_poff_28_s0 .INIT=1'b0;
+DFF \u_dds_compiler_core/u_dds_pha_cfg/r_chX_poff_27_s0  (
+	.D(GND),
+	.CLK(clk_i),
+	.Q(\u_dds_compiler_core/w_chX_poff [27])
+);
+defparam \u_dds_compiler_core/u_dds_pha_cfg/r_chX_poff_27_s0 .INIT=1'b0;
+DFF \u_dds_compiler_core/u_dds_pha_cfg/r_chX_poff_26_s0  (
+	.D(GND),
+	.CLK(clk_i),
+	.Q(\u_dds_compiler_core/w_chX_poff [26])
+);
+defparam \u_dds_compiler_core/u_dds_pha_cfg/r_chX_poff_26_s0 .INIT=1'b0;
+DFF \u_dds_compiler_core/u_dds_pha_cfg/r_chX_poff_25_s0  (
+	.D(GND),
+	.CLK(clk_i),
+	.Q(\u_dds_compiler_core/w_chX_poff [25])
+);
+defparam \u_dds_compiler_core/u_dds_pha_cfg/r_chX_poff_25_s0 .INIT=1'b0;
+DFF \u_dds_compiler_core/u_dds_pha_cfg/r_chX_poff_24_s0  (
+	.D(GND),
+	.CLK(clk_i),
+	.Q(\u_dds_compiler_core/w_chX_poff [24])
+);
+defparam \u_dds_compiler_core/u_dds_pha_cfg/r_chX_poff_24_s0 .INIT=1'b0;
+DFF \u_dds_compiler_core/u_dds_pha_cfg/r_chX_poff_23_s0  (
+	.D(GND),
+	.CLK(clk_i),
+	.Q(\u_dds_compiler_core/w_chX_poff [23])
+);
+defparam \u_dds_compiler_core/u_dds_pha_cfg/r_chX_poff_23_s0 .INIT=1'b0;
+DFF \u_dds_compiler_core/u_dds_pha_cfg/r_chX_poff_22_s0  (
+	.D(GND),
+	.CLK(clk_i),
+	.Q(\u_dds_compiler_core/w_chX_poff [22])
+);
+defparam \u_dds_compiler_core/u_dds_pha_cfg/r_chX_poff_22_s0 .INIT=1'b0;
+DFF \u_dds_compiler_core/u_dds_pha_cfg/r_chX_poff_21_s0  (
+	.D(GND),
+	.CLK(clk_i),
+	.Q(\u_dds_compiler_core/w_chX_poff [21])
+);
+defparam \u_dds_compiler_core/u_dds_pha_cfg/r_chX_poff_21_s0 .INIT=1'b0;
+DFF \u_dds_compiler_core/u_dds_pha_cfg/r_chX_poff_20_s0  (
+	.D(GND),
+	.CLK(clk_i),
+	.Q(\u_dds_compiler_core/w_chX_poff [20])
+);
+defparam \u_dds_compiler_core/u_dds_pha_cfg/r_chX_poff_20_s0 .INIT=1'b0;
+DFF \u_dds_compiler_core/u_dds_pha_cfg/r_chX_poff_19_s0  (
+	.D(GND),
+	.CLK(clk_i),
+	.Q(\u_dds_compiler_core/w_chX_poff [19])
+);
+defparam \u_dds_compiler_core/u_dds_pha_cfg/r_chX_poff_19_s0 .INIT=1'b0;
+DFF \u_dds_compiler_core/u_dds_pha_cfg/r_chX_poff_18_s0  (
+	.D(GND),
+	.CLK(clk_i),
+	.Q(\u_dds_compiler_core/w_chX_poff [18])
+);
+defparam \u_dds_compiler_core/u_dds_pha_cfg/r_chX_poff_18_s0 .INIT=1'b0;
+DFF \u_dds_compiler_core/u_dds_pha_cfg/r_chX_poff_17_s0  (
+	.D(GND),
+	.CLK(clk_i),
+	.Q(\u_dds_compiler_core/w_chX_poff [17])
+);
+defparam \u_dds_compiler_core/u_dds_pha_cfg/r_chX_poff_17_s0 .INIT=1'b0;
+DFF \u_dds_compiler_core/u_dds_pha_cfg/r_chX_poff_16_s0  (
+	.D(GND),
+	.CLK(clk_i),
+	.Q(\u_dds_compiler_core/w_chX_poff [16])
+);
+defparam \u_dds_compiler_core/u_dds_pha_cfg/r_chX_poff_16_s0 .INIT=1'b0;
+DFF \u_dds_compiler_core/u_dds_pha_cfg/r_chX_poff_15_s0  (
+	.D(GND),
+	.CLK(clk_i),
+	.Q(\u_dds_compiler_core/w_chX_poff [15])
+);
+defparam \u_dds_compiler_core/u_dds_pha_cfg/r_chX_poff_15_s0 .INIT=1'b0;
+DFF \u_dds_compiler_core/u_dds_pha_cfg/r_chX_poff_14_s0  (
+	.D(GND),
+	.CLK(clk_i),
+	.Q(\u_dds_compiler_core/w_chX_poff [14])
+);
+defparam \u_dds_compiler_core/u_dds_pha_cfg/r_chX_poff_14_s0 .INIT=1'b0;
+DFF \u_dds_compiler_core/u_dds_pha_cfg/r_chX_poff_13_s0  (
+	.D(GND),
+	.CLK(clk_i),
+	.Q(\u_dds_compiler_core/w_chX_poff [13])
+);
+defparam \u_dds_compiler_core/u_dds_pha_cfg/r_chX_poff_13_s0 .INIT=1'b0;
+DFF \u_dds_compiler_core/u_dds_pha_cfg/r_chX_poff_12_s0  (
+	.D(GND),
+	.CLK(clk_i),
+	.Q(\u_dds_compiler_core/w_chX_poff [12])
+);
+defparam \u_dds_compiler_core/u_dds_pha_cfg/r_chX_poff_12_s0 .INIT=1'b0;
+DFF \u_dds_compiler_core/u_dds_pha_cfg/r_chX_poff_11_s0  (
+	.D(GND),
+	.CLK(clk_i),
+	.Q(\u_dds_compiler_core/w_chX_poff [11])
+);
+defparam \u_dds_compiler_core/u_dds_pha_cfg/r_chX_poff_11_s0 .INIT=1'b0;
+DFF \u_dds_compiler_core/u_dds_pha_cfg/r_chX_poff_10_s0  (
+	.D(GND),
+	.CLK(clk_i),
+	.Q(\u_dds_compiler_core/w_chX_poff [10])
+);
+defparam \u_dds_compiler_core/u_dds_pha_cfg/r_chX_poff_10_s0 .INIT=1'b0;
+DFF \u_dds_compiler_core/u_dds_pha_cfg/r_chX_poff_9_s0  (
+	.D(GND),
+	.CLK(clk_i),
+	.Q(\u_dds_compiler_core/w_chX_poff [9])
+);
+defparam \u_dds_compiler_core/u_dds_pha_cfg/r_chX_poff_9_s0 .INIT=1'b0;
+DFF \u_dds_compiler_core/u_dds_pha_cfg/r_chX_poff_8_s0  (
+	.D(GND),
+	.CLK(clk_i),
+	.Q(\u_dds_compiler_core/w_chX_poff [8])
+);
+defparam \u_dds_compiler_core/u_dds_pha_cfg/r_chX_poff_8_s0 .INIT=1'b0;
+DFF \u_dds_compiler_core/u_dds_pha_cfg/r_chX_poff_7_s0  (
+	.D(GND),
+	.CLK(clk_i),
+	.Q(\u_dds_compiler_core/w_chX_poff [7])
+);
+defparam \u_dds_compiler_core/u_dds_pha_cfg/r_chX_poff_7_s0 .INIT=1'b0;
+DFF \u_dds_compiler_core/u_dds_pha_cfg/r_chX_poff_6_s0  (
+	.D(GND),
+	.CLK(clk_i),
+	.Q(\u_dds_compiler_core/w_chX_poff [6])
+);
+defparam \u_dds_compiler_core/u_dds_pha_cfg/r_chX_poff_6_s0 .INIT=1'b0;
+DFF \u_dds_compiler_core/u_dds_pha_cfg/r_chX_poff_5_s0  (
+	.D(GND),
+	.CLK(clk_i),
+	.Q(\u_dds_compiler_core/w_chX_poff [5])
+);
+defparam \u_dds_compiler_core/u_dds_pha_cfg/r_chX_poff_5_s0 .INIT=1'b0;
+DFF \u_dds_compiler_core/u_dds_pha_cfg/r_chX_poff_4_s0  (
+	.D(GND),
+	.CLK(clk_i),
+	.Q(\u_dds_compiler_core/w_chX_poff [4])
+);
+defparam \u_dds_compiler_core/u_dds_pha_cfg/r_chX_poff_4_s0 .INIT=1'b0;
+DFF \u_dds_compiler_core/u_dds_pha_cfg/r_chX_poff_3_s0  (
+	.D(GND),
+	.CLK(clk_i),
+	.Q(\u_dds_compiler_core/w_chX_poff [3])
+);
+defparam \u_dds_compiler_core/u_dds_pha_cfg/r_chX_poff_3_s0 .INIT=1'b0;
+DFF \u_dds_compiler_core/u_dds_pha_cfg/r_chX_poff_2_s0  (
+	.D(GND),
+	.CLK(clk_i),
+	.Q(\u_dds_compiler_core/w_chX_poff [2])
+);
+defparam \u_dds_compiler_core/u_dds_pha_cfg/r_chX_poff_2_s0 .INIT=1'b0;
+DFF \u_dds_compiler_core/u_dds_pha_cfg/r_chX_poff_1_s0  (
+	.D(GND),
+	.CLK(clk_i),
+	.Q(\u_dds_compiler_core/w_chX_poff [1])
+);
+defparam \u_dds_compiler_core/u_dds_pha_cfg/r_chX_poff_1_s0 .INIT=1'b0;
+DFF \u_dds_compiler_core/u_dds_pha_cfg/r_chX_poff_0_s0  (
+	.D(GND),
+	.CLK(clk_i),
+	.Q(\u_dds_compiler_core/w_chX_poff [0])
+);
+defparam \u_dds_compiler_core/u_dds_pha_cfg/r_chX_poff_0_s0 .INIT=1'b0;
+DFFR \u_dds_compiler_core/u_dds_pha_cfg/r_chX_pinc_31_s0  (
+	.D(\u_dds_compiler_core/u_dds_pha_cfg/latch_chX_pinc[0] [31]),
+	.CLK(clk_i),
+	.RESET(\u_dds_compiler_core/n46_5 ),
+	.Q(\u_dds_compiler_core/w_chX_pinc [31])
+);
+defparam \u_dds_compiler_core/u_dds_pha_cfg/r_chX_pinc_31_s0 .INIT=1'b0;
+DFFR \u_dds_compiler_core/u_dds_pha_cfg/r_chX_pinc_30_s0  (
+	.D(\u_dds_compiler_core/u_dds_pha_cfg/latch_chX_pinc[0] [30]),
+	.CLK(clk_i),
+	.RESET(\u_dds_compiler_core/n46_5 ),
+	.Q(\u_dds_compiler_core/w_chX_pinc [30])
+);
+defparam \u_dds_compiler_core/u_dds_pha_cfg/r_chX_pinc_30_s0 .INIT=1'b0;
+DFFR \u_dds_compiler_core/u_dds_pha_cfg/r_chX_pinc_29_s0  (
+	.D(\u_dds_compiler_core/u_dds_pha_cfg/latch_chX_pinc[0] [29]),
+	.CLK(clk_i),
+	.RESET(\u_dds_compiler_core/n46_5 ),
+	.Q(\u_dds_compiler_core/w_chX_pinc [29])
+);
+defparam \u_dds_compiler_core/u_dds_pha_cfg/r_chX_pinc_29_s0 .INIT=1'b0;
+DFFR \u_dds_compiler_core/u_dds_pha_cfg/r_chX_pinc_28_s0  (
+	.D(\u_dds_compiler_core/u_dds_pha_cfg/latch_chX_pinc[0] [28]),
+	.CLK(clk_i),
+	.RESET(\u_dds_compiler_core/n46_5 ),
+	.Q(\u_dds_compiler_core/w_chX_pinc [28])
+);
+defparam \u_dds_compiler_core/u_dds_pha_cfg/r_chX_pinc_28_s0 .INIT=1'b0;
+DFFS \u_dds_compiler_core/u_dds_pha_cfg/r_chX_pinc_27_s0  (
+	.D(\u_dds_compiler_core/u_dds_pha_cfg/latch_chX_pinc[0] [27]),
+	.CLK(clk_i),
+	.SET(\u_dds_compiler_core/n46_5 ),
+	.Q(\u_dds_compiler_core/u_dds_pha_cfg/w_chX_pinc_0 [27])
+);
+defparam \u_dds_compiler_core/u_dds_pha_cfg/r_chX_pinc_27_s0 .INIT=1'b1;
+DFFR \u_dds_compiler_core/u_dds_pha_cfg/r_chX_pinc_26_s0  (
+	.D(\u_dds_compiler_core/u_dds_pha_cfg/latch_chX_pinc[0] [26]),
+	.CLK(clk_i),
+	.RESET(\u_dds_compiler_core/n46_5 ),
+	.Q(\u_dds_compiler_core/w_chX_pinc [26])
+);
+defparam \u_dds_compiler_core/u_dds_pha_cfg/r_chX_pinc_26_s0 .INIT=1'b0;
+DFFR \u_dds_compiler_core/u_dds_pha_cfg/r_chX_pinc_25_s0  (
+	.D(\u_dds_compiler_core/u_dds_pha_cfg/latch_chX_pinc[0] [25]),
+	.CLK(clk_i),
+	.RESET(\u_dds_compiler_core/n46_5 ),
+	.Q(\u_dds_compiler_core/w_chX_pinc [25])
+);
+defparam \u_dds_compiler_core/u_dds_pha_cfg/r_chX_pinc_25_s0 .INIT=1'b0;
+DFFR \u_dds_compiler_core/u_dds_pha_cfg/r_chX_pinc_24_s0  (
+	.D(\u_dds_compiler_core/u_dds_pha_cfg/latch_chX_pinc[0] [24]),
+	.CLK(clk_i),
+	.RESET(\u_dds_compiler_core/n46_5 ),
+	.Q(\u_dds_compiler_core/w_chX_pinc [24])
+);
+defparam \u_dds_compiler_core/u_dds_pha_cfg/r_chX_pinc_24_s0 .INIT=1'b0;
+DFFR \u_dds_compiler_core/u_dds_pha_cfg/r_chX_pinc_23_s0  (
+	.D(\u_dds_compiler_core/u_dds_pha_cfg/latch_chX_pinc[0] [23]),
+	.CLK(clk_i),
+	.RESET(\u_dds_compiler_core/n46_5 ),
+	.Q(\u_dds_compiler_core/w_chX_pinc [23])
+);
+defparam \u_dds_compiler_core/u_dds_pha_cfg/r_chX_pinc_23_s0 .INIT=1'b0;
+DFFR \u_dds_compiler_core/u_dds_pha_cfg/r_chX_pinc_22_s0  (
+	.D(\u_dds_compiler_core/u_dds_pha_cfg/latch_chX_pinc[0] [22]),
+	.CLK(clk_i),
+	.RESET(\u_dds_compiler_core/n46_5 ),
+	.Q(\u_dds_compiler_core/w_chX_pinc [22])
+);
+defparam \u_dds_compiler_core/u_dds_pha_cfg/r_chX_pinc_22_s0 .INIT=1'b0;
+DFFR \u_dds_compiler_core/u_dds_pha_cfg/r_chX_pinc_21_s0  (
+	.D(\u_dds_compiler_core/u_dds_pha_cfg/latch_chX_pinc[0] [21]),
+	.CLK(clk_i),
+	.RESET(\u_dds_compiler_core/n46_5 ),
+	.Q(\u_dds_compiler_core/w_chX_pinc [21])
+);
+defparam \u_dds_compiler_core/u_dds_pha_cfg/r_chX_pinc_21_s0 .INIT=1'b0;
+DFFR \u_dds_compiler_core/u_dds_pha_cfg/r_chX_pinc_20_s0  (
+	.D(\u_dds_compiler_core/u_dds_pha_cfg/latch_chX_pinc[0] [20]),
+	.CLK(clk_i),
+	.RESET(\u_dds_compiler_core/n46_5 ),
+	.Q(\u_dds_compiler_core/w_chX_pinc [20])
+);
+defparam \u_dds_compiler_core/u_dds_pha_cfg/r_chX_pinc_20_s0 .INIT=1'b0;
+DFFR \u_dds_compiler_core/u_dds_pha_cfg/r_chX_pinc_19_s0  (
+	.D(\u_dds_compiler_core/u_dds_pha_cfg/latch_chX_pinc[0] [19]),
+	.CLK(clk_i),
+	.RESET(\u_dds_compiler_core/n46_5 ),
+	.Q(\u_dds_compiler_core/w_chX_pinc [19])
+);
+defparam \u_dds_compiler_core/u_dds_pha_cfg/r_chX_pinc_19_s0 .INIT=1'b0;
+DFFR \u_dds_compiler_core/u_dds_pha_cfg/r_chX_pinc_18_s0  (
+	.D(\u_dds_compiler_core/u_dds_pha_cfg/latch_chX_pinc[0] [18]),
+	.CLK(clk_i),
+	.RESET(\u_dds_compiler_core/n46_5 ),
+	.Q(\u_dds_compiler_core/w_chX_pinc [18])
+);
+defparam \u_dds_compiler_core/u_dds_pha_cfg/r_chX_pinc_18_s0 .INIT=1'b0;
+DFFR \u_dds_compiler_core/u_dds_pha_cfg/r_chX_pinc_17_s0  (
+	.D(\u_dds_compiler_core/u_dds_pha_cfg/latch_chX_pinc[0] [17]),
+	.CLK(clk_i),
+	.RESET(\u_dds_compiler_core/n46_5 ),
+	.Q(\u_dds_compiler_core/w_chX_pinc [17])
+);
+defparam \u_dds_compiler_core/u_dds_pha_cfg/r_chX_pinc_17_s0 .INIT=1'b0;
+DFFR \u_dds_compiler_core/u_dds_pha_cfg/r_chX_pinc_16_s0  (
+	.D(\u_dds_compiler_core/u_dds_pha_cfg/latch_chX_pinc[0] [16]),
+	.CLK(clk_i),
+	.RESET(\u_dds_compiler_core/n46_5 ),
+	.Q(\u_dds_compiler_core/w_chX_pinc [16])
+);
+defparam \u_dds_compiler_core/u_dds_pha_cfg/r_chX_pinc_16_s0 .INIT=1'b0;
+DFFR \u_dds_compiler_core/u_dds_pha_cfg/r_chX_pinc_15_s0  (
+	.D(\u_dds_compiler_core/u_dds_pha_cfg/latch_chX_pinc[0] [15]),
+	.CLK(clk_i),
+	.RESET(\u_dds_compiler_core/n46_5 ),
+	.Q(\u_dds_compiler_core/w_chX_pinc [15])
+);
+defparam \u_dds_compiler_core/u_dds_pha_cfg/r_chX_pinc_15_s0 .INIT=1'b0;
+DFFR \u_dds_compiler_core/u_dds_pha_cfg/r_chX_pinc_14_s0  (
+	.D(\u_dds_compiler_core/u_dds_pha_cfg/latch_chX_pinc[0] [14]),
+	.CLK(clk_i),
+	.RESET(\u_dds_compiler_core/n46_5 ),
+	.Q(\u_dds_compiler_core/w_chX_pinc [14])
+);
+defparam \u_dds_compiler_core/u_dds_pha_cfg/r_chX_pinc_14_s0 .INIT=1'b0;
+DFFR \u_dds_compiler_core/u_dds_pha_cfg/r_chX_pinc_13_s0  (
+	.D(\u_dds_compiler_core/u_dds_pha_cfg/latch_chX_pinc[0] [13]),
+	.CLK(clk_i),
+	.RESET(\u_dds_compiler_core/n46_5 ),
+	.Q(\u_dds_compiler_core/w_chX_pinc [13])
+);
+defparam \u_dds_compiler_core/u_dds_pha_cfg/r_chX_pinc_13_s0 .INIT=1'b0;
+DFFR \u_dds_compiler_core/u_dds_pha_cfg/r_chX_pinc_12_s0  (
+	.D(\u_dds_compiler_core/u_dds_pha_cfg/latch_chX_pinc[0] [12]),
+	.CLK(clk_i),
+	.RESET(\u_dds_compiler_core/n46_5 ),
+	.Q(\u_dds_compiler_core/w_chX_pinc [12])
+);
+defparam \u_dds_compiler_core/u_dds_pha_cfg/r_chX_pinc_12_s0 .INIT=1'b0;
+DFFR \u_dds_compiler_core/u_dds_pha_cfg/r_chX_pinc_11_s0  (
+	.D(\u_dds_compiler_core/u_dds_pha_cfg/latch_chX_pinc[0] [11]),
+	.CLK(clk_i),
+	.RESET(\u_dds_compiler_core/n46_5 ),
+	.Q(\u_dds_compiler_core/w_chX_pinc [11])
+);
+defparam \u_dds_compiler_core/u_dds_pha_cfg/r_chX_pinc_11_s0 .INIT=1'b0;
+DFFR \u_dds_compiler_core/u_dds_pha_cfg/r_chX_pinc_10_s0  (
+	.D(\u_dds_compiler_core/u_dds_pha_cfg/latch_chX_pinc[0] [10]),
+	.CLK(clk_i),
+	.RESET(\u_dds_compiler_core/n46_5 ),
+	.Q(\u_dds_compiler_core/w_chX_pinc [10])
+);
+defparam \u_dds_compiler_core/u_dds_pha_cfg/r_chX_pinc_10_s0 .INIT=1'b0;
+DFFR \u_dds_compiler_core/u_dds_pha_cfg/r_chX_pinc_9_s0  (
+	.D(\u_dds_compiler_core/u_dds_pha_cfg/latch_chX_pinc[0] [9]),
+	.CLK(clk_i),
+	.RESET(\u_dds_compiler_core/n46_5 ),
+	.Q(\u_dds_compiler_core/w_chX_pinc [9])
+);
+defparam \u_dds_compiler_core/u_dds_pha_cfg/r_chX_pinc_9_s0 .INIT=1'b0;
+DFFR \u_dds_compiler_core/u_dds_pha_cfg/r_chX_pinc_8_s0  (
+	.D(\u_dds_compiler_core/u_dds_pha_cfg/latch_chX_pinc[0] [8]),
+	.CLK(clk_i),
+	.RESET(\u_dds_compiler_core/n46_5 ),
+	.Q(\u_dds_compiler_core/w_chX_pinc [8])
+);
+defparam \u_dds_compiler_core/u_dds_pha_cfg/r_chX_pinc_8_s0 .INIT=1'b0;
+DFFR \u_dds_compiler_core/u_dds_pha_cfg/r_chX_pinc_7_s0  (
+	.D(\u_dds_compiler_core/u_dds_pha_cfg/latch_chX_pinc[0] [7]),
+	.CLK(clk_i),
+	.RESET(\u_dds_compiler_core/n46_5 ),
+	.Q(\u_dds_compiler_core/w_chX_pinc [7])
+);
+defparam \u_dds_compiler_core/u_dds_pha_cfg/r_chX_pinc_7_s0 .INIT=1'b0;
+DFFR \u_dds_compiler_core/u_dds_pha_cfg/r_chX_pinc_6_s0  (
+	.D(\u_dds_compiler_core/u_dds_pha_cfg/latch_chX_pinc[0] [6]),
+	.CLK(clk_i),
+	.RESET(\u_dds_compiler_core/n46_5 ),
+	.Q(\u_dds_compiler_core/w_chX_pinc [6])
+);
+defparam \u_dds_compiler_core/u_dds_pha_cfg/r_chX_pinc_6_s0 .INIT=1'b0;
+DFFR \u_dds_compiler_core/u_dds_pha_cfg/r_chX_pinc_5_s0  (
+	.D(\u_dds_compiler_core/u_dds_pha_cfg/latch_chX_pinc[0] [5]),
+	.CLK(clk_i),
+	.RESET(\u_dds_compiler_core/n46_5 ),
+	.Q(\u_dds_compiler_core/w_chX_pinc [5])
+);
+defparam \u_dds_compiler_core/u_dds_pha_cfg/r_chX_pinc_5_s0 .INIT=1'b0;
+DFFR \u_dds_compiler_core/u_dds_pha_cfg/r_chX_pinc_4_s0  (
+	.D(\u_dds_compiler_core/u_dds_pha_cfg/latch_chX_pinc[0] [4]),
+	.CLK(clk_i),
+	.RESET(\u_dds_compiler_core/n46_5 ),
+	.Q(\u_dds_compiler_core/w_chX_pinc [4])
+);
+defparam \u_dds_compiler_core/u_dds_pha_cfg/r_chX_pinc_4_s0 .INIT=1'b0;
+DFFR \u_dds_compiler_core/u_dds_pha_cfg/r_chX_pinc_3_s0  (
+	.D(\u_dds_compiler_core/u_dds_pha_cfg/latch_chX_pinc[0] [3]),
+	.CLK(clk_i),
+	.RESET(\u_dds_compiler_core/n46_5 ),
+	.Q(\u_dds_compiler_core/w_chX_pinc [3])
+);
+defparam \u_dds_compiler_core/u_dds_pha_cfg/r_chX_pinc_3_s0 .INIT=1'b0;
+DFFR \u_dds_compiler_core/u_dds_pha_cfg/r_chX_pinc_2_s0  (
+	.D(\u_dds_compiler_core/u_dds_pha_cfg/latch_chX_pinc[0] [2]),
+	.CLK(clk_i),
+	.RESET(\u_dds_compiler_core/n46_5 ),
+	.Q(\u_dds_compiler_core/w_chX_pinc [2])
+);
+defparam \u_dds_compiler_core/u_dds_pha_cfg/r_chX_pinc_2_s0 .INIT=1'b0;
+DFFR \u_dds_compiler_core/u_dds_pha_cfg/r_chX_pinc_1_s0  (
+	.D(\u_dds_compiler_core/u_dds_pha_cfg/latch_chX_pinc[0] [1]),
+	.CLK(clk_i),
+	.RESET(\u_dds_compiler_core/n46_5 ),
+	.Q(\u_dds_compiler_core/w_chX_pinc [1])
+);
+defparam \u_dds_compiler_core/u_dds_pha_cfg/r_chX_pinc_1_s0 .INIT=1'b0;
+DFFR \u_dds_compiler_core/u_dds_pha_cfg/r_chX_pinc_0_s0  (
+	.D(\u_dds_compiler_core/u_dds_pha_cfg/latch_chX_pinc[0] [0]),
+	.CLK(clk_i),
+	.RESET(\u_dds_compiler_core/n46_5 ),
+	.Q(\u_dds_compiler_core/w_chX_pinc [0])
+);
+defparam \u_dds_compiler_core/u_dds_pha_cfg/r_chX_pinc_0_s0 .INIT=1'b0;
+DFFRE \u_dds_compiler_core/u_dds_pha_cfg/latch_chX_pinc[0]_31_s0  (
+	.D(config_inc_i[31]),
+	.CLK(clk_i),
+	.CE(\u_dds_compiler_core/u_dds_pha_cfg/n1289_4 ),
+	.RESET(\u_dds_compiler_core/n46_5 ),
+	.Q(\u_dds_compiler_core/u_dds_pha_cfg/latch_chX_pinc[0] [31])
+);
+defparam \u_dds_compiler_core/u_dds_pha_cfg/latch_chX_pinc[0]_31_s0 .INIT=1'b0;
+DFFRE \u_dds_compiler_core/u_dds_pha_cfg/latch_chX_pinc[0]_30_s0  (
+	.D(config_inc_i[30]),
+	.CLK(clk_i),
+	.CE(\u_dds_compiler_core/u_dds_pha_cfg/n1289_4 ),
+	.RESET(\u_dds_compiler_core/n46_5 ),
+	.Q(\u_dds_compiler_core/u_dds_pha_cfg/latch_chX_pinc[0] [30])
+);
+defparam \u_dds_compiler_core/u_dds_pha_cfg/latch_chX_pinc[0]_30_s0 .INIT=1'b0;
+DFFRE \u_dds_compiler_core/u_dds_pha_cfg/latch_chX_pinc[0]_29_s0  (
+	.D(config_inc_i[29]),
+	.CLK(clk_i),
+	.CE(\u_dds_compiler_core/u_dds_pha_cfg/n1289_4 ),
+	.RESET(\u_dds_compiler_core/n46_5 ),
+	.Q(\u_dds_compiler_core/u_dds_pha_cfg/latch_chX_pinc[0] [29])
+);
+defparam \u_dds_compiler_core/u_dds_pha_cfg/latch_chX_pinc[0]_29_s0 .INIT=1'b0;
+DFFRE \u_dds_compiler_core/u_dds_pha_cfg/latch_chX_pinc[0]_28_s0  (
+	.D(config_inc_i[28]),
+	.CLK(clk_i),
+	.CE(\u_dds_compiler_core/u_dds_pha_cfg/n1289_4 ),
+	.RESET(\u_dds_compiler_core/n46_5 ),
+	.Q(\u_dds_compiler_core/u_dds_pha_cfg/latch_chX_pinc[0] [28])
+);
+defparam \u_dds_compiler_core/u_dds_pha_cfg/latch_chX_pinc[0]_28_s0 .INIT=1'b0;
+DFFSE \u_dds_compiler_core/u_dds_pha_cfg/latch_chX_pinc[0]_27_s0  (
+	.D(config_inc_i[27]),
+	.CLK(clk_i),
+	.CE(\u_dds_compiler_core/u_dds_pha_cfg/n1289_4 ),
+	.SET(\u_dds_compiler_core/n46_5 ),
+	.Q(\u_dds_compiler_core/u_dds_pha_cfg/latch_chX_pinc[0] [27])
+);
+defparam \u_dds_compiler_core/u_dds_pha_cfg/latch_chX_pinc[0]_27_s0 .INIT=1'b1;
+DFFRE \u_dds_compiler_core/u_dds_pha_cfg/latch_chX_pinc[0]_26_s0  (
+	.D(config_inc_i[26]),
+	.CLK(clk_i),
+	.CE(\u_dds_compiler_core/u_dds_pha_cfg/n1289_4 ),
+	.RESET(\u_dds_compiler_core/n46_5 ),
+	.Q(\u_dds_compiler_core/u_dds_pha_cfg/latch_chX_pinc[0] [26])
+);
+defparam \u_dds_compiler_core/u_dds_pha_cfg/latch_chX_pinc[0]_26_s0 .INIT=1'b0;
+DFFRE \u_dds_compiler_core/u_dds_pha_cfg/latch_chX_pinc[0]_25_s0  (
+	.D(config_inc_i[25]),
+	.CLK(clk_i),
+	.CE(\u_dds_compiler_core/u_dds_pha_cfg/n1289_4 ),
+	.RESET(\u_dds_compiler_core/n46_5 ),
+	.Q(\u_dds_compiler_core/u_dds_pha_cfg/latch_chX_pinc[0] [25])
+);
+defparam \u_dds_compiler_core/u_dds_pha_cfg/latch_chX_pinc[0]_25_s0 .INIT=1'b0;
+DFFRE \u_dds_compiler_core/u_dds_pha_cfg/latch_chX_pinc[0]_24_s0  (
+	.D(config_inc_i[24]),
+	.CLK(clk_i),
+	.CE(\u_dds_compiler_core/u_dds_pha_cfg/n1289_4 ),
+	.RESET(\u_dds_compiler_core/n46_5 ),
+	.Q(\u_dds_compiler_core/u_dds_pha_cfg/latch_chX_pinc[0] [24])
+);
+defparam \u_dds_compiler_core/u_dds_pha_cfg/latch_chX_pinc[0]_24_s0 .INIT=1'b0;
+DFFRE \u_dds_compiler_core/u_dds_pha_cfg/latch_chX_pinc[0]_23_s0  (
+	.D(config_inc_i[23]),
+	.CLK(clk_i),
+	.CE(\u_dds_compiler_core/u_dds_pha_cfg/n1289_4 ),
+	.RESET(\u_dds_compiler_core/n46_5 ),
+	.Q(\u_dds_compiler_core/u_dds_pha_cfg/latch_chX_pinc[0] [23])
+);
+defparam \u_dds_compiler_core/u_dds_pha_cfg/latch_chX_pinc[0]_23_s0 .INIT=1'b0;
+DFFRE \u_dds_compiler_core/u_dds_pha_cfg/latch_chX_pinc[0]_22_s0  (
+	.D(config_inc_i[22]),
+	.CLK(clk_i),
+	.CE(\u_dds_compiler_core/u_dds_pha_cfg/n1289_4 ),
+	.RESET(\u_dds_compiler_core/n46_5 ),
+	.Q(\u_dds_compiler_core/u_dds_pha_cfg/latch_chX_pinc[0] [22])
+);
+defparam \u_dds_compiler_core/u_dds_pha_cfg/latch_chX_pinc[0]_22_s0 .INIT=1'b0;
+DFFRE \u_dds_compiler_core/u_dds_pha_cfg/latch_chX_pinc[0]_21_s0  (
+	.D(config_inc_i[21]),
+	.CLK(clk_i),
+	.CE(\u_dds_compiler_core/u_dds_pha_cfg/n1289_4 ),
+	.RESET(\u_dds_compiler_core/n46_5 ),
+	.Q(\u_dds_compiler_core/u_dds_pha_cfg/latch_chX_pinc[0] [21])
+);
+defparam \u_dds_compiler_core/u_dds_pha_cfg/latch_chX_pinc[0]_21_s0 .INIT=1'b0;
+DFFRE \u_dds_compiler_core/u_dds_pha_cfg/latch_chX_pinc[0]_20_s0  (
+	.D(config_inc_i[20]),
+	.CLK(clk_i),
+	.CE(\u_dds_compiler_core/u_dds_pha_cfg/n1289_4 ),
+	.RESET(\u_dds_compiler_core/n46_5 ),
+	.Q(\u_dds_compiler_core/u_dds_pha_cfg/latch_chX_pinc[0] [20])
+);
+defparam \u_dds_compiler_core/u_dds_pha_cfg/latch_chX_pinc[0]_20_s0 .INIT=1'b0;
+DFFRE \u_dds_compiler_core/u_dds_pha_cfg/latch_chX_pinc[0]_19_s0  (
+	.D(config_inc_i[19]),
+	.CLK(clk_i),
+	.CE(\u_dds_compiler_core/u_dds_pha_cfg/n1289_4 ),
+	.RESET(\u_dds_compiler_core/n46_5 ),
+	.Q(\u_dds_compiler_core/u_dds_pha_cfg/latch_chX_pinc[0] [19])
+);
+defparam \u_dds_compiler_core/u_dds_pha_cfg/latch_chX_pinc[0]_19_s0 .INIT=1'b0;
+DFFRE \u_dds_compiler_core/u_dds_pha_cfg/latch_chX_pinc[0]_18_s0  (
+	.D(config_inc_i[18]),
+	.CLK(clk_i),
+	.CE(\u_dds_compiler_core/u_dds_pha_cfg/n1289_4 ),
+	.RESET(\u_dds_compiler_core/n46_5 ),
+	.Q(\u_dds_compiler_core/u_dds_pha_cfg/latch_chX_pinc[0] [18])
+);
+defparam \u_dds_compiler_core/u_dds_pha_cfg/latch_chX_pinc[0]_18_s0 .INIT=1'b0;
+DFFRE \u_dds_compiler_core/u_dds_pha_cfg/latch_chX_pinc[0]_17_s0  (
+	.D(config_inc_i[17]),
+	.CLK(clk_i),
+	.CE(\u_dds_compiler_core/u_dds_pha_cfg/n1289_4 ),
+	.RESET(\u_dds_compiler_core/n46_5 ),
+	.Q(\u_dds_compiler_core/u_dds_pha_cfg/latch_chX_pinc[0] [17])
+);
+defparam \u_dds_compiler_core/u_dds_pha_cfg/latch_chX_pinc[0]_17_s0 .INIT=1'b0;
+DFFRE \u_dds_compiler_core/u_dds_pha_cfg/latch_chX_pinc[0]_16_s0  (
+	.D(config_inc_i[16]),
+	.CLK(clk_i),
+	.CE(\u_dds_compiler_core/u_dds_pha_cfg/n1289_4 ),
+	.RESET(\u_dds_compiler_core/n46_5 ),
+	.Q(\u_dds_compiler_core/u_dds_pha_cfg/latch_chX_pinc[0] [16])
+);
+defparam \u_dds_compiler_core/u_dds_pha_cfg/latch_chX_pinc[0]_16_s0 .INIT=1'b0;
+DFFRE \u_dds_compiler_core/u_dds_pha_cfg/latch_chX_pinc[0]_15_s0  (
+	.D(config_inc_i[15]),
+	.CLK(clk_i),
+	.CE(\u_dds_compiler_core/u_dds_pha_cfg/n1289_4 ),
+	.RESET(\u_dds_compiler_core/n46_5 ),
+	.Q(\u_dds_compiler_core/u_dds_pha_cfg/latch_chX_pinc[0] [15])
+);
+defparam \u_dds_compiler_core/u_dds_pha_cfg/latch_chX_pinc[0]_15_s0 .INIT=1'b0;
+DFFRE \u_dds_compiler_core/u_dds_pha_cfg/latch_chX_pinc[0]_14_s0  (
+	.D(config_inc_i[14]),
+	.CLK(clk_i),
+	.CE(\u_dds_compiler_core/u_dds_pha_cfg/n1289_4 ),
+	.RESET(\u_dds_compiler_core/n46_5 ),
+	.Q(\u_dds_compiler_core/u_dds_pha_cfg/latch_chX_pinc[0] [14])
+);
+defparam \u_dds_compiler_core/u_dds_pha_cfg/latch_chX_pinc[0]_14_s0 .INIT=1'b0;
+DFFRE \u_dds_compiler_core/u_dds_pha_cfg/latch_chX_pinc[0]_13_s0  (
+	.D(config_inc_i[13]),
+	.CLK(clk_i),
+	.CE(\u_dds_compiler_core/u_dds_pha_cfg/n1289_4 ),
+	.RESET(\u_dds_compiler_core/n46_5 ),
+	.Q(\u_dds_compiler_core/u_dds_pha_cfg/latch_chX_pinc[0] [13])
+);
+defparam \u_dds_compiler_core/u_dds_pha_cfg/latch_chX_pinc[0]_13_s0 .INIT=1'b0;
+DFFRE \u_dds_compiler_core/u_dds_pha_cfg/latch_chX_pinc[0]_12_s0  (
+	.D(config_inc_i[12]),
+	.CLK(clk_i),
+	.CE(\u_dds_compiler_core/u_dds_pha_cfg/n1289_4 ),
+	.RESET(\u_dds_compiler_core/n46_5 ),
+	.Q(\u_dds_compiler_core/u_dds_pha_cfg/latch_chX_pinc[0] [12])
+);
+defparam \u_dds_compiler_core/u_dds_pha_cfg/latch_chX_pinc[0]_12_s0 .INIT=1'b0;
+DFFRE \u_dds_compiler_core/u_dds_pha_cfg/latch_chX_pinc[0]_11_s0  (
+	.D(config_inc_i[11]),
+	.CLK(clk_i),
+	.CE(\u_dds_compiler_core/u_dds_pha_cfg/n1289_4 ),
+	.RESET(\u_dds_compiler_core/n46_5 ),
+	.Q(\u_dds_compiler_core/u_dds_pha_cfg/latch_chX_pinc[0] [11])
+);
+defparam \u_dds_compiler_core/u_dds_pha_cfg/latch_chX_pinc[0]_11_s0 .INIT=1'b0;
+DFFRE \u_dds_compiler_core/u_dds_pha_cfg/latch_chX_pinc[0]_10_s0  (
+	.D(config_inc_i[10]),
+	.CLK(clk_i),
+	.CE(\u_dds_compiler_core/u_dds_pha_cfg/n1289_4 ),
+	.RESET(\u_dds_compiler_core/n46_5 ),
+	.Q(\u_dds_compiler_core/u_dds_pha_cfg/latch_chX_pinc[0] [10])
+);
+defparam \u_dds_compiler_core/u_dds_pha_cfg/latch_chX_pinc[0]_10_s0 .INIT=1'b0;
+DFFRE \u_dds_compiler_core/u_dds_pha_cfg/latch_chX_pinc[0]_9_s0  (
+	.D(config_inc_i[9]),
+	.CLK(clk_i),
+	.CE(\u_dds_compiler_core/u_dds_pha_cfg/n1289_4 ),
+	.RESET(\u_dds_compiler_core/n46_5 ),
+	.Q(\u_dds_compiler_core/u_dds_pha_cfg/latch_chX_pinc[0] [9])
+);
+defparam \u_dds_compiler_core/u_dds_pha_cfg/latch_chX_pinc[0]_9_s0 .INIT=1'b0;
+DFFRE \u_dds_compiler_core/u_dds_pha_cfg/latch_chX_pinc[0]_8_s0  (
+	.D(config_inc_i[8]),
+	.CLK(clk_i),
+	.CE(\u_dds_compiler_core/u_dds_pha_cfg/n1289_4 ),
+	.RESET(\u_dds_compiler_core/n46_5 ),
+	.Q(\u_dds_compiler_core/u_dds_pha_cfg/latch_chX_pinc[0] [8])
+);
+defparam \u_dds_compiler_core/u_dds_pha_cfg/latch_chX_pinc[0]_8_s0 .INIT=1'b0;
+DFFRE \u_dds_compiler_core/u_dds_pha_cfg/latch_chX_pinc[0]_7_s0  (
+	.D(config_inc_i[7]),
+	.CLK(clk_i),
+	.CE(\u_dds_compiler_core/u_dds_pha_cfg/n1289_4 ),
+	.RESET(\u_dds_compiler_core/n46_5 ),
+	.Q(\u_dds_compiler_core/u_dds_pha_cfg/latch_chX_pinc[0] [7])
+);
+defparam \u_dds_compiler_core/u_dds_pha_cfg/latch_chX_pinc[0]_7_s0 .INIT=1'b0;
+DFFRE \u_dds_compiler_core/u_dds_pha_cfg/latch_chX_pinc[0]_6_s0  (
+	.D(config_inc_i[6]),
+	.CLK(clk_i),
+	.CE(\u_dds_compiler_core/u_dds_pha_cfg/n1289_4 ),
+	.RESET(\u_dds_compiler_core/n46_5 ),
+	.Q(\u_dds_compiler_core/u_dds_pha_cfg/latch_chX_pinc[0] [6])
+);
+defparam \u_dds_compiler_core/u_dds_pha_cfg/latch_chX_pinc[0]_6_s0 .INIT=1'b0;
+DFFRE \u_dds_compiler_core/u_dds_pha_cfg/latch_chX_pinc[0]_5_s0  (
+	.D(config_inc_i[5]),
+	.CLK(clk_i),
+	.CE(\u_dds_compiler_core/u_dds_pha_cfg/n1289_4 ),
+	.RESET(\u_dds_compiler_core/n46_5 ),
+	.Q(\u_dds_compiler_core/u_dds_pha_cfg/latch_chX_pinc[0] [5])
+);
+defparam \u_dds_compiler_core/u_dds_pha_cfg/latch_chX_pinc[0]_5_s0 .INIT=1'b0;
+DFFRE \u_dds_compiler_core/u_dds_pha_cfg/latch_chX_pinc[0]_4_s0  (
+	.D(config_inc_i[4]),
+	.CLK(clk_i),
+	.CE(\u_dds_compiler_core/u_dds_pha_cfg/n1289_4 ),
+	.RESET(\u_dds_compiler_core/n46_5 ),
+	.Q(\u_dds_compiler_core/u_dds_pha_cfg/latch_chX_pinc[0] [4])
+);
+defparam \u_dds_compiler_core/u_dds_pha_cfg/latch_chX_pinc[0]_4_s0 .INIT=1'b0;
+DFFRE \u_dds_compiler_core/u_dds_pha_cfg/latch_chX_pinc[0]_3_s0  (
+	.D(config_inc_i[3]),
+	.CLK(clk_i),
+	.CE(\u_dds_compiler_core/u_dds_pha_cfg/n1289_4 ),
+	.RESET(\u_dds_compiler_core/n46_5 ),
+	.Q(\u_dds_compiler_core/u_dds_pha_cfg/latch_chX_pinc[0] [3])
+);
+defparam \u_dds_compiler_core/u_dds_pha_cfg/latch_chX_pinc[0]_3_s0 .INIT=1'b0;
+DFFRE \u_dds_compiler_core/u_dds_pha_cfg/latch_chX_pinc[0]_2_s0  (
+	.D(config_inc_i[2]),
+	.CLK(clk_i),
+	.CE(\u_dds_compiler_core/u_dds_pha_cfg/n1289_4 ),
+	.RESET(\u_dds_compiler_core/n46_5 ),
+	.Q(\u_dds_compiler_core/u_dds_pha_cfg/latch_chX_pinc[0] [2])
+);
+defparam \u_dds_compiler_core/u_dds_pha_cfg/latch_chX_pinc[0]_2_s0 .INIT=1'b0;
+DFFRE \u_dds_compiler_core/u_dds_pha_cfg/latch_chX_pinc[0]_1_s0  (
+	.D(config_inc_i[1]),
+	.CLK(clk_i),
+	.CE(\u_dds_compiler_core/u_dds_pha_cfg/n1289_4 ),
+	.RESET(\u_dds_compiler_core/n46_5 ),
+	.Q(\u_dds_compiler_core/u_dds_pha_cfg/latch_chX_pinc[0] [1])
+);
+defparam \u_dds_compiler_core/u_dds_pha_cfg/latch_chX_pinc[0]_1_s0 .INIT=1'b0;
+DFFRE \u_dds_compiler_core/u_dds_pha_cfg/latch_chX_pinc[0]_0_s0  (
+	.D(config_inc_i[0]),
+	.CLK(clk_i),
+	.CE(\u_dds_compiler_core/u_dds_pha_cfg/n1289_4 ),
+	.RESET(\u_dds_compiler_core/n46_5 ),
+	.Q(\u_dds_compiler_core/u_dds_pha_cfg/latch_chX_pinc[0] [0])
+);
+defparam \u_dds_compiler_core/u_dds_pha_cfg/latch_chX_pinc[0]_0_s0 .INIT=1'b0;
+DFF \u_dds_compiler_core/u_dds_pha_cfg/o_data_valid_s0  (
+	.D(rst_n_i),
+	.CLK(clk_i),
+	.Q(\u_dds_compiler_core/w_phase_valid )
+);
+defparam \u_dds_compiler_core/u_dds_pha_cfg/o_data_valid_s0 .INIT=1'b0;
+DFFE \u_dds_compiler_core/u_dds_pha_cfg/stable_cnt_4_s0  (
+	.D(\u_dds_compiler_core/u_dds_pha_cfg/n12_1 ),
+	.CLK(clk_i),
+	.CE(\u_dds_compiler_core/u_dds_pha_cfg/stable_cnt_3_6 ),
+	.Q(\u_dds_compiler_core/u_dds_pha_cfg/stable_cnt [4])
+);
+defparam \u_dds_compiler_core/u_dds_pha_cfg/stable_cnt_4_s0 .INIT=1'b0;
+DFF \u_dds_compiler_core/u_dds_pha_cfg/r_chX_pinc_27_s1  (
+	.D(\u_dds_compiler_core/u_dds_pha_cfg/r_chX_pinc_27_6 ),
+	.CLK(clk_i),
+	.Q(\u_dds_compiler_core/w_chX_pinc [27])
+);
+defparam \u_dds_compiler_core/u_dds_pha_cfg/r_chX_pinc_27_s1 .INIT=1'b0;
+ALU \u_dds_compiler_core/u_dds_pha_cfg/n15_s  (
+	.I0(\u_dds_compiler_core/u_dds_pha_cfg/stable_cnt [1]),
+	.I1(\u_dds_compiler_core/u_dds_pha_cfg/stable_cnt [0]),
+	.I3(GND),
+	.CIN(GND),
+	.COUT(\u_dds_compiler_core/u_dds_pha_cfg/n15_2 ),
+	.SUM(\u_dds_compiler_core/u_dds_pha_cfg/n15_1 )
+);
+defparam \u_dds_compiler_core/u_dds_pha_cfg/n15_s .ALU_MODE=0;
+ALU \u_dds_compiler_core/u_dds_pha_cfg/n14_s  (
+	.I0(GND),
+	.I1(\u_dds_compiler_core/u_dds_pha_cfg/stable_cnt [2]),
+	.I3(GND),
+	.CIN(\u_dds_compiler_core/u_dds_pha_cfg/n15_2 ),
+	.COUT(\u_dds_compiler_core/u_dds_pha_cfg/n14_2 ),
+	.SUM(\u_dds_compiler_core/u_dds_pha_cfg/n14_1 )
+);
+defparam \u_dds_compiler_core/u_dds_pha_cfg/n14_s .ALU_MODE=0;
+ALU \u_dds_compiler_core/u_dds_pha_cfg/n13_s  (
+	.I0(GND),
+	.I1(\u_dds_compiler_core/u_dds_pha_cfg/stable_cnt [3]),
+	.I3(GND),
+	.CIN(\u_dds_compiler_core/u_dds_pha_cfg/n14_2 ),
+	.COUT(\u_dds_compiler_core/u_dds_pha_cfg/n13_2 ),
+	.SUM(\u_dds_compiler_core/u_dds_pha_cfg/n13_1 )
+);
+defparam \u_dds_compiler_core/u_dds_pha_cfg/n13_s .ALU_MODE=0;
+ALU \u_dds_compiler_core/u_dds_pha_cfg/n12_s  (
+	.I0(GND),
+	.I1(\u_dds_compiler_core/u_dds_pha_cfg/stable_cnt [4]),
+	.I3(GND),
+	.CIN(\u_dds_compiler_core/u_dds_pha_cfg/n13_2 ),
+	.COUT(\u_dds_compiler_core/u_dds_pha_cfg/n12_0_COUT ),
+	.SUM(\u_dds_compiler_core/u_dds_pha_cfg/n12_1 )
+);
+defparam \u_dds_compiler_core/u_dds_pha_cfg/n12_s .ALU_MODE=0;
+INV \u_dds_compiler_core/u_dds_pha_cfg/n46_s2  (
+	.I(rst_n_i),
+	.O(\u_dds_compiler_core/n46_5 )
+);
+LUT1 \u_dds_compiler_core/u_dds_pha_cfg/n16_s2  (
+	.I0(\u_dds_compiler_core/u_dds_pha_cfg/stable_cnt [0]),
+	.F(\u_dds_compiler_core/u_dds_pha_cfg/n16_6 )
+);
+defparam \u_dds_compiler_core/u_dds_pha_cfg/n16_s2 .INIT=2'h1;
+LUT2 \u_dds_compiler_core/u_dds_pha_gen/n37_s0  (
+	.I0(\u_dds_compiler_core/u_dds_pha_gen/local_cnt [0]),
+	.I1(\u_dds_compiler_core/u_dds_pha_gen/n37_4 ),
+	.F(\u_dds_compiler_core/u_dds_pha_gen/n37_3 )
+);
+defparam \u_dds_compiler_core/u_dds_pha_gen/n37_s0 .INIT=4'h4;
+LUT2 \u_dds_compiler_core/u_dds_pha_gen/n9_s0  (
+	.I0(\u_dds_compiler_core/u_dds_pha_gen/local_cnt [0]),
+	.I1(\u_dds_compiler_core/u_dds_pha_gen/local_cnt [1]),
+	.F(\u_dds_compiler_core/u_dds_pha_gen/n9_4 )
+);
+defparam \u_dds_compiler_core/u_dds_pha_gen/n9_s0 .INIT=4'h6;
+LUT3 \u_dds_compiler_core/u_dds_pha_gen/n8_s0  (
+	.I0(\u_dds_compiler_core/u_dds_pha_gen/local_cnt [0]),
+	.I1(\u_dds_compiler_core/u_dds_pha_gen/local_cnt [1]),
+	.I2(\u_dds_compiler_core/u_dds_pha_gen/local_cnt [2]),
+	.F(\u_dds_compiler_core/u_dds_pha_gen/n8_4 )
+);
+defparam \u_dds_compiler_core/u_dds_pha_gen/n8_s0 .INIT=8'h78;
+LUT4 \u_dds_compiler_core/u_dds_pha_gen/n7_s0  (
+	.I0(\u_dds_compiler_core/u_dds_pha_gen/local_cnt [0]),
+	.I1(\u_dds_compiler_core/u_dds_pha_gen/local_cnt [1]),
+	.I2(\u_dds_compiler_core/u_dds_pha_gen/local_cnt [2]),
+	.I3(\u_dds_compiler_core/u_dds_pha_gen/local_cnt [3]),
+	.F(\u_dds_compiler_core/u_dds_pha_gen/n7_4 )
+);
+defparam \u_dds_compiler_core/u_dds_pha_gen/n7_s0 .INIT=16'h7F80;
+LUT4 \u_dds_compiler_core/u_dds_pha_gen/n37_s1  (
+	.I0(\u_dds_compiler_core/u_dds_pha_gen/local_cnt [1]),
+	.I1(\u_dds_compiler_core/u_dds_pha_gen/local_cnt [2]),
+	.I2(\u_dds_compiler_core/u_dds_pha_gen/local_cnt [3]),
+	.I3(\u_dds_compiler_core/w_phase_valid ),
+	.F(\u_dds_compiler_core/u_dds_pha_gen/n37_4 )
+);
+defparam \u_dds_compiler_core/u_dds_pha_gen/n37_s1 .INIT=16'h0100;
+DFFRE \u_dds_compiler_core/u_dds_pha_gen/local_cnt_2_s0  (
+	.D(\u_dds_compiler_core/u_dds_pha_gen/n8_4 ),
+	.CLK(clk_i),
+	.CE(\u_dds_compiler_core/w_phase_valid ),
+	.RESET(\u_dds_compiler_core/u_dds_pha_gen/n37_3 ),
+	.Q(\u_dds_compiler_core/u_dds_pha_gen/local_cnt [2])
+);
+defparam \u_dds_compiler_core/u_dds_pha_gen/local_cnt_2_s0 .INIT=1'b0;
+DFFRE \u_dds_compiler_core/u_dds_pha_gen/local_cnt_1_s0  (
+	.D(\u_dds_compiler_core/u_dds_pha_gen/n9_4 ),
+	.CLK(clk_i),
+	.CE(\u_dds_compiler_core/w_phase_valid ),
+	.RESET(\u_dds_compiler_core/u_dds_pha_gen/n37_3 ),
+	.Q(\u_dds_compiler_core/u_dds_pha_gen/local_cnt [1])
+);
+defparam \u_dds_compiler_core/u_dds_pha_gen/local_cnt_1_s0 .INIT=1'b0;
+DFFRE \u_dds_compiler_core/u_dds_pha_gen/local_cnt_0_s0  (
+	.D(\u_dds_compiler_core/u_dds_pha_gen/n10_6 ),
+	.CLK(clk_i),
+	.CE(\u_dds_compiler_core/w_phase_valid ),
+	.RESET(\u_dds_compiler_core/u_dds_pha_gen/n37_3 ),
+	.Q(\u_dds_compiler_core/u_dds_pha_gen/local_cnt [0])
+);
+defparam \u_dds_compiler_core/u_dds_pha_gen/local_cnt_0_s0 .INIT=1'b0;
+DFF \u_dds_compiler_core/u_dds_pha_gen/r1_local_cnt_3_s0  (
+	.D(\u_dds_compiler_core/u_dds_pha_gen/local_cnt [3]),
+	.CLK(clk_i),
+	.Q(\u_dds_compiler_core/u_dds_pha_gen/r1_local_cnt [3])
+);
+defparam \u_dds_compiler_core/u_dds_pha_gen/r1_local_cnt_3_s0 .INIT=1'b0;
+DFF \u_dds_compiler_core/u_dds_pha_gen/r1_local_cnt_2_s0  (
+	.D(\u_dds_compiler_core/u_dds_pha_gen/local_cnt [2]),
+	.CLK(clk_i),
+	.Q(\u_dds_compiler_core/u_dds_pha_gen/r1_local_cnt [2])
+);
+defparam \u_dds_compiler_core/u_dds_pha_gen/r1_local_cnt_2_s0 .INIT=1'b0;
+DFF \u_dds_compiler_core/u_dds_pha_gen/r1_local_cnt_1_s0  (
+	.D(\u_dds_compiler_core/u_dds_pha_gen/local_cnt [1]),
+	.CLK(clk_i),
+	.Q(\u_dds_compiler_core/u_dds_pha_gen/r1_local_cnt [1])
+);
+defparam \u_dds_compiler_core/u_dds_pha_gen/r1_local_cnt_1_s0 .INIT=1'b0;
+DFF \u_dds_compiler_core/u_dds_pha_gen/r1_local_cnt_0_s0  (
+	.D(\u_dds_compiler_core/u_dds_pha_gen/local_cnt [0]),
+	.CLK(clk_i),
+	.Q(\u_dds_compiler_core/u_dds_pha_gen/r1_local_cnt [0])
+);
+defparam \u_dds_compiler_core/u_dds_pha_gen/r1_local_cnt_0_s0 .INIT=1'b0;
+DFF \u_dds_compiler_core/u_dds_pha_gen/r2_local_cnt_3_s0  (
+	.D(\u_dds_compiler_core/u_dds_pha_gen/r1_local_cnt [3]),
+	.CLK(clk_i),
+	.Q(\u_dds_compiler_core/u_dds_pha_gen/r2_local_cnt [3])
+);
+defparam \u_dds_compiler_core/u_dds_pha_gen/r2_local_cnt_3_s0 .INIT=1'b0;
+DFF \u_dds_compiler_core/u_dds_pha_gen/r2_local_cnt_2_s0  (
+	.D(\u_dds_compiler_core/u_dds_pha_gen/r1_local_cnt [2]),
+	.CLK(clk_i),
+	.Q(\u_dds_compiler_core/u_dds_pha_gen/r2_local_cnt [2])
+);
+defparam \u_dds_compiler_core/u_dds_pha_gen/r2_local_cnt_2_s0 .INIT=1'b0;
+DFF \u_dds_compiler_core/u_dds_pha_gen/r2_local_cnt_1_s0  (
+	.D(\u_dds_compiler_core/u_dds_pha_gen/r1_local_cnt [1]),
+	.CLK(clk_i),
+	.Q(\u_dds_compiler_core/u_dds_pha_gen/r2_local_cnt [1])
+);
+defparam \u_dds_compiler_core/u_dds_pha_gen/r2_local_cnt_1_s0 .INIT=1'b0;
+DFF \u_dds_compiler_core/u_dds_pha_gen/r2_local_cnt_0_s0  (
+	.D(\u_dds_compiler_core/u_dds_pha_gen/r1_local_cnt [0]),
+	.CLK(clk_i),
+	.Q(\u_dds_compiler_core/u_dds_pha_gen/r2_local_cnt [0])
+);
+defparam \u_dds_compiler_core/u_dds_pha_gen/r2_local_cnt_0_s0 .INIT=1'b0;
+DFFRE \u_dds_compiler_core/u_dds_pha_gen/accu_reg_31_s0  (
+	.D(\u_dds_compiler_core/u_dds_pha_gen/n39_1 ),
+	.CLK(clk_i),
+	.CE(\u_dds_compiler_core/u_dds_pha_gen/n37_3 ),
+	.RESET(\u_dds_compiler_core/n46_5 ),
+	.Q(\u_dds_compiler_core/u_dds_pha_gen/accu_reg [31])
+);
+defparam \u_dds_compiler_core/u_dds_pha_gen/accu_reg_31_s0 .INIT=1'b0;
+DFFRE \u_dds_compiler_core/u_dds_pha_gen/accu_reg_30_s0  (
+	.D(\u_dds_compiler_core/u_dds_pha_gen/n40_1 ),
+	.CLK(clk_i),
+	.CE(\u_dds_compiler_core/u_dds_pha_gen/n37_3 ),
+	.RESET(\u_dds_compiler_core/n46_5 ),
+	.Q(\u_dds_compiler_core/u_dds_pha_gen/accu_reg [30])
+);
+defparam \u_dds_compiler_core/u_dds_pha_gen/accu_reg_30_s0 .INIT=1'b0;
+DFFRE \u_dds_compiler_core/u_dds_pha_gen/accu_reg_29_s0  (
+	.D(\u_dds_compiler_core/u_dds_pha_gen/n41_1 ),
+	.CLK(clk_i),
+	.CE(\u_dds_compiler_core/u_dds_pha_gen/n37_3 ),
+	.RESET(\u_dds_compiler_core/n46_5 ),
+	.Q(\u_dds_compiler_core/u_dds_pha_gen/accu_reg [29])
+);
+defparam \u_dds_compiler_core/u_dds_pha_gen/accu_reg_29_s0 .INIT=1'b0;
+DFFRE \u_dds_compiler_core/u_dds_pha_gen/accu_reg_28_s0  (
+	.D(\u_dds_compiler_core/u_dds_pha_gen/n42_1 ),
+	.CLK(clk_i),
+	.CE(\u_dds_compiler_core/u_dds_pha_gen/n37_3 ),
+	.RESET(\u_dds_compiler_core/n46_5 ),
+	.Q(\u_dds_compiler_core/u_dds_pha_gen/accu_reg [28])
+);
+defparam \u_dds_compiler_core/u_dds_pha_gen/accu_reg_28_s0 .INIT=1'b0;
+DFFRE \u_dds_compiler_core/u_dds_pha_gen/accu_reg_27_s0  (
+	.D(\u_dds_compiler_core/u_dds_pha_gen/n43_1 ),
+	.CLK(clk_i),
+	.CE(\u_dds_compiler_core/u_dds_pha_gen/n37_3 ),
+	.RESET(\u_dds_compiler_core/n46_5 ),
+	.Q(\u_dds_compiler_core/u_dds_pha_gen/accu_reg [27])
+);
+defparam \u_dds_compiler_core/u_dds_pha_gen/accu_reg_27_s0 .INIT=1'b0;
+DFFRE \u_dds_compiler_core/u_dds_pha_gen/accu_reg_26_s0  (
+	.D(\u_dds_compiler_core/u_dds_pha_gen/n44_1 ),
+	.CLK(clk_i),
+	.CE(\u_dds_compiler_core/u_dds_pha_gen/n37_3 ),
+	.RESET(\u_dds_compiler_core/n46_5 ),
+	.Q(\u_dds_compiler_core/u_dds_pha_gen/accu_reg [26])
+);
+defparam \u_dds_compiler_core/u_dds_pha_gen/accu_reg_26_s0 .INIT=1'b0;
+DFFRE \u_dds_compiler_core/u_dds_pha_gen/accu_reg_25_s0  (
+	.D(\u_dds_compiler_core/u_dds_pha_gen/n45_1 ),
+	.CLK(clk_i),
+	.CE(\u_dds_compiler_core/u_dds_pha_gen/n37_3 ),
+	.RESET(\u_dds_compiler_core/n46_5 ),
+	.Q(\u_dds_compiler_core/u_dds_pha_gen/accu_reg [25])
+);
+defparam \u_dds_compiler_core/u_dds_pha_gen/accu_reg_25_s0 .INIT=1'b0;
+DFFRE \u_dds_compiler_core/u_dds_pha_gen/accu_reg_24_s0  (
+	.D(\u_dds_compiler_core/u_dds_pha_gen/n46_1 ),
+	.CLK(clk_i),
+	.CE(\u_dds_compiler_core/u_dds_pha_gen/n37_3 ),
+	.RESET(\u_dds_compiler_core/n46_5 ),
+	.Q(\u_dds_compiler_core/u_dds_pha_gen/accu_reg [24])
+);
+defparam \u_dds_compiler_core/u_dds_pha_gen/accu_reg_24_s0 .INIT=1'b0;
+DFFRE \u_dds_compiler_core/u_dds_pha_gen/accu_reg_23_s0  (
+	.D(\u_dds_compiler_core/u_dds_pha_gen/n47_1 ),
+	.CLK(clk_i),
+	.CE(\u_dds_compiler_core/u_dds_pha_gen/n37_3 ),
+	.RESET(\u_dds_compiler_core/n46_5 ),
+	.Q(\u_dds_compiler_core/u_dds_pha_gen/accu_reg [23])
+);
+defparam \u_dds_compiler_core/u_dds_pha_gen/accu_reg_23_s0 .INIT=1'b0;
+DFFRE \u_dds_compiler_core/u_dds_pha_gen/accu_reg_22_s0  (
+	.D(\u_dds_compiler_core/u_dds_pha_gen/n48_1 ),
+	.CLK(clk_i),
+	.CE(\u_dds_compiler_core/u_dds_pha_gen/n37_3 ),
+	.RESET(\u_dds_compiler_core/n46_5 ),
+	.Q(\u_dds_compiler_core/u_dds_pha_gen/accu_reg [22])
+);
+defparam \u_dds_compiler_core/u_dds_pha_gen/accu_reg_22_s0 .INIT=1'b0;
+DFFRE \u_dds_compiler_core/u_dds_pha_gen/accu_reg_21_s0  (
+	.D(\u_dds_compiler_core/u_dds_pha_gen/n49_1 ),
+	.CLK(clk_i),
+	.CE(\u_dds_compiler_core/u_dds_pha_gen/n37_3 ),
+	.RESET(\u_dds_compiler_core/n46_5 ),
+	.Q(\u_dds_compiler_core/u_dds_pha_gen/accu_reg [21])
+);
+defparam \u_dds_compiler_core/u_dds_pha_gen/accu_reg_21_s0 .INIT=1'b0;
+DFFRE \u_dds_compiler_core/u_dds_pha_gen/accu_reg_20_s0  (
+	.D(\u_dds_compiler_core/u_dds_pha_gen/n50_1 ),
+	.CLK(clk_i),
+	.CE(\u_dds_compiler_core/u_dds_pha_gen/n37_3 ),
+	.RESET(\u_dds_compiler_core/n46_5 ),
+	.Q(\u_dds_compiler_core/u_dds_pha_gen/accu_reg [20])
+);
+defparam \u_dds_compiler_core/u_dds_pha_gen/accu_reg_20_s0 .INIT=1'b0;
+DFFRE \u_dds_compiler_core/u_dds_pha_gen/accu_reg_19_s0  (
+	.D(\u_dds_compiler_core/u_dds_pha_gen/n51_1 ),
+	.CLK(clk_i),
+	.CE(\u_dds_compiler_core/u_dds_pha_gen/n37_3 ),
+	.RESET(\u_dds_compiler_core/n46_5 ),
+	.Q(\u_dds_compiler_core/u_dds_pha_gen/accu_reg [19])
+);
+defparam \u_dds_compiler_core/u_dds_pha_gen/accu_reg_19_s0 .INIT=1'b0;
+DFFRE \u_dds_compiler_core/u_dds_pha_gen/accu_reg_18_s0  (
+	.D(\u_dds_compiler_core/u_dds_pha_gen/n52_1 ),
+	.CLK(clk_i),
+	.CE(\u_dds_compiler_core/u_dds_pha_gen/n37_3 ),
+	.RESET(\u_dds_compiler_core/n46_5 ),
+	.Q(\u_dds_compiler_core/u_dds_pha_gen/accu_reg [18])
+);
+defparam \u_dds_compiler_core/u_dds_pha_gen/accu_reg_18_s0 .INIT=1'b0;
+DFFRE \u_dds_compiler_core/u_dds_pha_gen/accu_reg_17_s0  (
+	.D(\u_dds_compiler_core/u_dds_pha_gen/n53_1 ),
+	.CLK(clk_i),
+	.CE(\u_dds_compiler_core/u_dds_pha_gen/n37_3 ),
+	.RESET(\u_dds_compiler_core/n46_5 ),
+	.Q(\u_dds_compiler_core/u_dds_pha_gen/accu_reg [17])
+);
+defparam \u_dds_compiler_core/u_dds_pha_gen/accu_reg_17_s0 .INIT=1'b0;
+DFFRE \u_dds_compiler_core/u_dds_pha_gen/accu_reg_16_s0  (
+	.D(\u_dds_compiler_core/u_dds_pha_gen/n54_1 ),
+	.CLK(clk_i),
+	.CE(\u_dds_compiler_core/u_dds_pha_gen/n37_3 ),
+	.RESET(\u_dds_compiler_core/n46_5 ),
+	.Q(\u_dds_compiler_core/u_dds_pha_gen/accu_reg [16])
+);
+defparam \u_dds_compiler_core/u_dds_pha_gen/accu_reg_16_s0 .INIT=1'b0;
+DFFRE \u_dds_compiler_core/u_dds_pha_gen/accu_reg_15_s0  (
+	.D(\u_dds_compiler_core/u_dds_pha_gen/n55_1 ),
+	.CLK(clk_i),
+	.CE(\u_dds_compiler_core/u_dds_pha_gen/n37_3 ),
+	.RESET(\u_dds_compiler_core/n46_5 ),
+	.Q(\u_dds_compiler_core/u_dds_pha_gen/accu_reg [15])
+);
+defparam \u_dds_compiler_core/u_dds_pha_gen/accu_reg_15_s0 .INIT=1'b0;
+DFFRE \u_dds_compiler_core/u_dds_pha_gen/accu_reg_14_s0  (
+	.D(\u_dds_compiler_core/u_dds_pha_gen/n56_1 ),
+	.CLK(clk_i),
+	.CE(\u_dds_compiler_core/u_dds_pha_gen/n37_3 ),
+	.RESET(\u_dds_compiler_core/n46_5 ),
+	.Q(\u_dds_compiler_core/u_dds_pha_gen/accu_reg [14])
+);
+defparam \u_dds_compiler_core/u_dds_pha_gen/accu_reg_14_s0 .INIT=1'b0;
+DFFRE \u_dds_compiler_core/u_dds_pha_gen/accu_reg_13_s0  (
+	.D(\u_dds_compiler_core/u_dds_pha_gen/n57_1 ),
+	.CLK(clk_i),
+	.CE(\u_dds_compiler_core/u_dds_pha_gen/n37_3 ),
+	.RESET(\u_dds_compiler_core/n46_5 ),
+	.Q(\u_dds_compiler_core/u_dds_pha_gen/accu_reg [13])
+);
+defparam \u_dds_compiler_core/u_dds_pha_gen/accu_reg_13_s0 .INIT=1'b0;
+DFFRE \u_dds_compiler_core/u_dds_pha_gen/accu_reg_12_s0  (
+	.D(\u_dds_compiler_core/u_dds_pha_gen/n58_1 ),
+	.CLK(clk_i),
+	.CE(\u_dds_compiler_core/u_dds_pha_gen/n37_3 ),
+	.RESET(\u_dds_compiler_core/n46_5 ),
+	.Q(\u_dds_compiler_core/u_dds_pha_gen/accu_reg [12])
+);
+defparam \u_dds_compiler_core/u_dds_pha_gen/accu_reg_12_s0 .INIT=1'b0;
+DFFRE \u_dds_compiler_core/u_dds_pha_gen/accu_reg_11_s0  (
+	.D(\u_dds_compiler_core/u_dds_pha_gen/n59_1 ),
+	.CLK(clk_i),
+	.CE(\u_dds_compiler_core/u_dds_pha_gen/n37_3 ),
+	.RESET(\u_dds_compiler_core/n46_5 ),
+	.Q(\u_dds_compiler_core/u_dds_pha_gen/accu_reg [11])
+);
+defparam \u_dds_compiler_core/u_dds_pha_gen/accu_reg_11_s0 .INIT=1'b0;
+DFFRE \u_dds_compiler_core/u_dds_pha_gen/accu_reg_10_s0  (
+	.D(\u_dds_compiler_core/u_dds_pha_gen/n60_1 ),
+	.CLK(clk_i),
+	.CE(\u_dds_compiler_core/u_dds_pha_gen/n37_3 ),
+	.RESET(\u_dds_compiler_core/n46_5 ),
+	.Q(\u_dds_compiler_core/u_dds_pha_gen/accu_reg [10])
+);
+defparam \u_dds_compiler_core/u_dds_pha_gen/accu_reg_10_s0 .INIT=1'b0;
+DFFRE \u_dds_compiler_core/u_dds_pha_gen/accu_reg_9_s0  (
+	.D(\u_dds_compiler_core/u_dds_pha_gen/n61_1 ),
+	.CLK(clk_i),
+	.CE(\u_dds_compiler_core/u_dds_pha_gen/n37_3 ),
+	.RESET(\u_dds_compiler_core/n46_5 ),
+	.Q(\u_dds_compiler_core/u_dds_pha_gen/accu_reg [9])
+);
+defparam \u_dds_compiler_core/u_dds_pha_gen/accu_reg_9_s0 .INIT=1'b0;
+DFFRE \u_dds_compiler_core/u_dds_pha_gen/accu_reg_8_s0  (
+	.D(\u_dds_compiler_core/u_dds_pha_gen/n62_1 ),
+	.CLK(clk_i),
+	.CE(\u_dds_compiler_core/u_dds_pha_gen/n37_3 ),
+	.RESET(\u_dds_compiler_core/n46_5 ),
+	.Q(\u_dds_compiler_core/u_dds_pha_gen/accu_reg [8])
+);
+defparam \u_dds_compiler_core/u_dds_pha_gen/accu_reg_8_s0 .INIT=1'b0;
+DFFRE \u_dds_compiler_core/u_dds_pha_gen/accu_reg_7_s0  (
+	.D(\u_dds_compiler_core/u_dds_pha_gen/n63_1 ),
+	.CLK(clk_i),
+	.CE(\u_dds_compiler_core/u_dds_pha_gen/n37_3 ),
+	.RESET(\u_dds_compiler_core/n46_5 ),
+	.Q(\u_dds_compiler_core/u_dds_pha_gen/accu_reg [7])
+);
+defparam \u_dds_compiler_core/u_dds_pha_gen/accu_reg_7_s0 .INIT=1'b0;
+DFFRE \u_dds_compiler_core/u_dds_pha_gen/accu_reg_6_s0  (
+	.D(\u_dds_compiler_core/u_dds_pha_gen/n64_1 ),
+	.CLK(clk_i),
+	.CE(\u_dds_compiler_core/u_dds_pha_gen/n37_3 ),
+	.RESET(\u_dds_compiler_core/n46_5 ),
+	.Q(\u_dds_compiler_core/u_dds_pha_gen/accu_reg [6])
+);
+defparam \u_dds_compiler_core/u_dds_pha_gen/accu_reg_6_s0 .INIT=1'b0;
+DFFRE \u_dds_compiler_core/u_dds_pha_gen/accu_reg_5_s0  (
+	.D(\u_dds_compiler_core/u_dds_pha_gen/n65_1 ),
+	.CLK(clk_i),
+	.CE(\u_dds_compiler_core/u_dds_pha_gen/n37_3 ),
+	.RESET(\u_dds_compiler_core/n46_5 ),
+	.Q(\u_dds_compiler_core/u_dds_pha_gen/accu_reg [5])
+);
+defparam \u_dds_compiler_core/u_dds_pha_gen/accu_reg_5_s0 .INIT=1'b0;
+DFFRE \u_dds_compiler_core/u_dds_pha_gen/accu_reg_4_s0  (
+	.D(\u_dds_compiler_core/u_dds_pha_gen/n66_1 ),
+	.CLK(clk_i),
+	.CE(\u_dds_compiler_core/u_dds_pha_gen/n37_3 ),
+	.RESET(\u_dds_compiler_core/n46_5 ),
+	.Q(\u_dds_compiler_core/u_dds_pha_gen/accu_reg [4])
+);
+defparam \u_dds_compiler_core/u_dds_pha_gen/accu_reg_4_s0 .INIT=1'b0;
+DFFRE \u_dds_compiler_core/u_dds_pha_gen/accu_reg_3_s0  (
+	.D(\u_dds_compiler_core/u_dds_pha_gen/n67_1 ),
+	.CLK(clk_i),
+	.CE(\u_dds_compiler_core/u_dds_pha_gen/n37_3 ),
+	.RESET(\u_dds_compiler_core/n46_5 ),
+	.Q(\u_dds_compiler_core/u_dds_pha_gen/accu_reg [3])
+);
+defparam \u_dds_compiler_core/u_dds_pha_gen/accu_reg_3_s0 .INIT=1'b0;
+DFFRE \u_dds_compiler_core/u_dds_pha_gen/accu_reg_2_s0  (
+	.D(\u_dds_compiler_core/u_dds_pha_gen/n68_1 ),
+	.CLK(clk_i),
+	.CE(\u_dds_compiler_core/u_dds_pha_gen/n37_3 ),
+	.RESET(\u_dds_compiler_core/n46_5 ),
+	.Q(\u_dds_compiler_core/u_dds_pha_gen/accu_reg [2])
+);
+defparam \u_dds_compiler_core/u_dds_pha_gen/accu_reg_2_s0 .INIT=1'b0;
+DFFRE \u_dds_compiler_core/u_dds_pha_gen/accu_reg_1_s0  (
+	.D(\u_dds_compiler_core/u_dds_pha_gen/n69_1 ),
+	.CLK(clk_i),
+	.CE(\u_dds_compiler_core/u_dds_pha_gen/n37_3 ),
+	.RESET(\u_dds_compiler_core/n46_5 ),
+	.Q(\u_dds_compiler_core/u_dds_pha_gen/accu_reg [1])
+);
+defparam \u_dds_compiler_core/u_dds_pha_gen/accu_reg_1_s0 .INIT=1'b0;
+DFFRE \u_dds_compiler_core/u_dds_pha_gen/accu_reg_0_s0  (
+	.D(\u_dds_compiler_core/u_dds_pha_gen/n70_1 ),
+	.CLK(clk_i),
+	.CE(\u_dds_compiler_core/u_dds_pha_gen/n37_3 ),
+	.RESET(\u_dds_compiler_core/n46_5 ),
+	.Q(\u_dds_compiler_core/u_dds_pha_gen/accu_reg [0])
+);
+defparam \u_dds_compiler_core/u_dds_pha_gen/accu_reg_0_s0 .INIT=1'b0;
+DFF \u_dds_compiler_core/u_dds_pha_gen/accu_off_31_s0  (
+	.D(\u_dds_compiler_core/w_chX_poff [31]),
+	.CLK(clk_i),
+	.Q(\u_dds_compiler_core/u_dds_pha_gen/accu_off [31])
+);
+defparam \u_dds_compiler_core/u_dds_pha_gen/accu_off_31_s0 .INIT=1'b0;
+DFF \u_dds_compiler_core/u_dds_pha_gen/accu_off_30_s0  (
+	.D(\u_dds_compiler_core/w_chX_poff [30]),
+	.CLK(clk_i),
+	.Q(\u_dds_compiler_core/u_dds_pha_gen/accu_off [30])
+);
+defparam \u_dds_compiler_core/u_dds_pha_gen/accu_off_30_s0 .INIT=1'b0;
+DFF \u_dds_compiler_core/u_dds_pha_gen/accu_off_29_s0  (
+	.D(\u_dds_compiler_core/w_chX_poff [29]),
+	.CLK(clk_i),
+	.Q(\u_dds_compiler_core/u_dds_pha_gen/accu_off [29])
+);
+defparam \u_dds_compiler_core/u_dds_pha_gen/accu_off_29_s0 .INIT=1'b0;
+DFF \u_dds_compiler_core/u_dds_pha_gen/accu_off_28_s0  (
+	.D(\u_dds_compiler_core/w_chX_poff [28]),
+	.CLK(clk_i),
+	.Q(\u_dds_compiler_core/u_dds_pha_gen/accu_off [28])
+);
+defparam \u_dds_compiler_core/u_dds_pha_gen/accu_off_28_s0 .INIT=1'b0;
+DFF \u_dds_compiler_core/u_dds_pha_gen/accu_off_27_s0  (
+	.D(\u_dds_compiler_core/w_chX_poff [27]),
+	.CLK(clk_i),
+	.Q(\u_dds_compiler_core/u_dds_pha_gen/accu_off [27])
+);
+defparam \u_dds_compiler_core/u_dds_pha_gen/accu_off_27_s0 .INIT=1'b0;
+DFF \u_dds_compiler_core/u_dds_pha_gen/accu_off_26_s0  (
+	.D(\u_dds_compiler_core/w_chX_poff [26]),
+	.CLK(clk_i),
+	.Q(\u_dds_compiler_core/u_dds_pha_gen/accu_off [26])
+);
+defparam \u_dds_compiler_core/u_dds_pha_gen/accu_off_26_s0 .INIT=1'b0;
+DFF \u_dds_compiler_core/u_dds_pha_gen/accu_off_25_s0  (
+	.D(\u_dds_compiler_core/w_chX_poff [25]),
+	.CLK(clk_i),
+	.Q(\u_dds_compiler_core/u_dds_pha_gen/accu_off [25])
+);
+defparam \u_dds_compiler_core/u_dds_pha_gen/accu_off_25_s0 .INIT=1'b0;
+DFF \u_dds_compiler_core/u_dds_pha_gen/accu_off_24_s0  (
+	.D(\u_dds_compiler_core/w_chX_poff [24]),
+	.CLK(clk_i),
+	.Q(\u_dds_compiler_core/u_dds_pha_gen/accu_off [24])
+);
+defparam \u_dds_compiler_core/u_dds_pha_gen/accu_off_24_s0 .INIT=1'b0;
+DFF \u_dds_compiler_core/u_dds_pha_gen/accu_off_23_s0  (
+	.D(\u_dds_compiler_core/w_chX_poff [23]),
+	.CLK(clk_i),
+	.Q(\u_dds_compiler_core/u_dds_pha_gen/accu_off [23])
+);
+defparam \u_dds_compiler_core/u_dds_pha_gen/accu_off_23_s0 .INIT=1'b0;
+DFF \u_dds_compiler_core/u_dds_pha_gen/accu_off_22_s0  (
+	.D(\u_dds_compiler_core/w_chX_poff [22]),
+	.CLK(clk_i),
+	.Q(\u_dds_compiler_core/u_dds_pha_gen/accu_off [22])
+);
+defparam \u_dds_compiler_core/u_dds_pha_gen/accu_off_22_s0 .INIT=1'b0;
+DFF \u_dds_compiler_core/u_dds_pha_gen/accu_off_21_s0  (
+	.D(\u_dds_compiler_core/w_chX_poff [21]),
+	.CLK(clk_i),
+	.Q(\u_dds_compiler_core/u_dds_pha_gen/accu_off [21])
+);
+defparam \u_dds_compiler_core/u_dds_pha_gen/accu_off_21_s0 .INIT=1'b0;
+DFF \u_dds_compiler_core/u_dds_pha_gen/accu_off_20_s0  (
+	.D(\u_dds_compiler_core/w_chX_poff [20]),
+	.CLK(clk_i),
+	.Q(\u_dds_compiler_core/u_dds_pha_gen/accu_off [20])
+);
+defparam \u_dds_compiler_core/u_dds_pha_gen/accu_off_20_s0 .INIT=1'b0;
+DFF \u_dds_compiler_core/u_dds_pha_gen/accu_off_19_s0  (
+	.D(\u_dds_compiler_core/w_chX_poff [19]),
+	.CLK(clk_i),
+	.Q(\u_dds_compiler_core/u_dds_pha_gen/accu_off [19])
+);
+defparam \u_dds_compiler_core/u_dds_pha_gen/accu_off_19_s0 .INIT=1'b0;
+DFF \u_dds_compiler_core/u_dds_pha_gen/accu_off_18_s0  (
+	.D(\u_dds_compiler_core/w_chX_poff [18]),
+	.CLK(clk_i),
+	.Q(\u_dds_compiler_core/u_dds_pha_gen/accu_off [18])
+);
+defparam \u_dds_compiler_core/u_dds_pha_gen/accu_off_18_s0 .INIT=1'b0;
+DFF \u_dds_compiler_core/u_dds_pha_gen/accu_off_17_s0  (
+	.D(\u_dds_compiler_core/w_chX_poff [17]),
+	.CLK(clk_i),
+	.Q(\u_dds_compiler_core/u_dds_pha_gen/accu_off [17])
+);
+defparam \u_dds_compiler_core/u_dds_pha_gen/accu_off_17_s0 .INIT=1'b0;
+DFF \u_dds_compiler_core/u_dds_pha_gen/accu_off_16_s0  (
+	.D(\u_dds_compiler_core/w_chX_poff [16]),
+	.CLK(clk_i),
+	.Q(\u_dds_compiler_core/u_dds_pha_gen/accu_off [16])
+);
+defparam \u_dds_compiler_core/u_dds_pha_gen/accu_off_16_s0 .INIT=1'b0;
+DFF \u_dds_compiler_core/u_dds_pha_gen/accu_off_15_s0  (
+	.D(\u_dds_compiler_core/w_chX_poff [15]),
+	.CLK(clk_i),
+	.Q(\u_dds_compiler_core/u_dds_pha_gen/accu_off [15])
+);
+defparam \u_dds_compiler_core/u_dds_pha_gen/accu_off_15_s0 .INIT=1'b0;
+DFF \u_dds_compiler_core/u_dds_pha_gen/accu_off_14_s0  (
+	.D(\u_dds_compiler_core/w_chX_poff [14]),
+	.CLK(clk_i),
+	.Q(\u_dds_compiler_core/u_dds_pha_gen/accu_off [14])
+);
+defparam \u_dds_compiler_core/u_dds_pha_gen/accu_off_14_s0 .INIT=1'b0;
+DFF \u_dds_compiler_core/u_dds_pha_gen/accu_off_13_s0  (
+	.D(\u_dds_compiler_core/w_chX_poff [13]),
+	.CLK(clk_i),
+	.Q(\u_dds_compiler_core/u_dds_pha_gen/accu_off [13])
+);
+defparam \u_dds_compiler_core/u_dds_pha_gen/accu_off_13_s0 .INIT=1'b0;
+DFF \u_dds_compiler_core/u_dds_pha_gen/accu_off_12_s0  (
+	.D(\u_dds_compiler_core/w_chX_poff [12]),
+	.CLK(clk_i),
+	.Q(\u_dds_compiler_core/u_dds_pha_gen/accu_off [12])
+);
+defparam \u_dds_compiler_core/u_dds_pha_gen/accu_off_12_s0 .INIT=1'b0;
+DFF \u_dds_compiler_core/u_dds_pha_gen/accu_off_11_s0  (
+	.D(\u_dds_compiler_core/w_chX_poff [11]),
+	.CLK(clk_i),
+	.Q(\u_dds_compiler_core/u_dds_pha_gen/accu_off [11])
+);
+defparam \u_dds_compiler_core/u_dds_pha_gen/accu_off_11_s0 .INIT=1'b0;
+DFF \u_dds_compiler_core/u_dds_pha_gen/accu_off_10_s0  (
+	.D(\u_dds_compiler_core/w_chX_poff [10]),
+	.CLK(clk_i),
+	.Q(\u_dds_compiler_core/u_dds_pha_gen/accu_off [10])
+);
+defparam \u_dds_compiler_core/u_dds_pha_gen/accu_off_10_s0 .INIT=1'b0;
+DFF \u_dds_compiler_core/u_dds_pha_gen/accu_off_9_s0  (
+	.D(\u_dds_compiler_core/w_chX_poff [9]),
+	.CLK(clk_i),
+	.Q(\u_dds_compiler_core/u_dds_pha_gen/accu_off [9])
+);
+defparam \u_dds_compiler_core/u_dds_pha_gen/accu_off_9_s0 .INIT=1'b0;
+DFF \u_dds_compiler_core/u_dds_pha_gen/accu_off_8_s0  (
+	.D(\u_dds_compiler_core/w_chX_poff [8]),
+	.CLK(clk_i),
+	.Q(\u_dds_compiler_core/u_dds_pha_gen/accu_off [8])
+);
+defparam \u_dds_compiler_core/u_dds_pha_gen/accu_off_8_s0 .INIT=1'b0;
+DFF \u_dds_compiler_core/u_dds_pha_gen/accu_off_7_s0  (
+	.D(\u_dds_compiler_core/w_chX_poff [7]),
+	.CLK(clk_i),
+	.Q(\u_dds_compiler_core/u_dds_pha_gen/accu_off [7])
+);
+defparam \u_dds_compiler_core/u_dds_pha_gen/accu_off_7_s0 .INIT=1'b0;
+DFF \u_dds_compiler_core/u_dds_pha_gen/accu_off_6_s0  (
+	.D(\u_dds_compiler_core/w_chX_poff [6]),
+	.CLK(clk_i),
+	.Q(\u_dds_compiler_core/u_dds_pha_gen/accu_off [6])
+);
+defparam \u_dds_compiler_core/u_dds_pha_gen/accu_off_6_s0 .INIT=1'b0;
+DFF \u_dds_compiler_core/u_dds_pha_gen/accu_off_5_s0  (
+	.D(\u_dds_compiler_core/w_chX_poff [5]),
+	.CLK(clk_i),
+	.Q(\u_dds_compiler_core/u_dds_pha_gen/accu_off [5])
+);
+defparam \u_dds_compiler_core/u_dds_pha_gen/accu_off_5_s0 .INIT=1'b0;
+DFF \u_dds_compiler_core/u_dds_pha_gen/accu_off_4_s0  (
+	.D(\u_dds_compiler_core/w_chX_poff [4]),
+	.CLK(clk_i),
+	.Q(\u_dds_compiler_core/u_dds_pha_gen/accu_off [4])
+);
+defparam \u_dds_compiler_core/u_dds_pha_gen/accu_off_4_s0 .INIT=1'b0;
+DFF \u_dds_compiler_core/u_dds_pha_gen/accu_off_3_s0  (
+	.D(\u_dds_compiler_core/w_chX_poff [3]),
+	.CLK(clk_i),
+	.Q(\u_dds_compiler_core/u_dds_pha_gen/accu_off [3])
+);
+defparam \u_dds_compiler_core/u_dds_pha_gen/accu_off_3_s0 .INIT=1'b0;
+DFF \u_dds_compiler_core/u_dds_pha_gen/accu_off_2_s0  (
+	.D(\u_dds_compiler_core/w_chX_poff [2]),
+	.CLK(clk_i),
+	.Q(\u_dds_compiler_core/u_dds_pha_gen/accu_off [2])
+);
+defparam \u_dds_compiler_core/u_dds_pha_gen/accu_off_2_s0 .INIT=1'b0;
+DFF \u_dds_compiler_core/u_dds_pha_gen/accu_off_1_s0  (
+	.D(\u_dds_compiler_core/w_chX_poff [1]),
+	.CLK(clk_i),
+	.Q(\u_dds_compiler_core/u_dds_pha_gen/accu_off [1])
+);
+defparam \u_dds_compiler_core/u_dds_pha_gen/accu_off_1_s0 .INIT=1'b0;
+DFF \u_dds_compiler_core/u_dds_pha_gen/accu_off_0_s0  (
+	.D(\u_dds_compiler_core/w_chX_poff [0]),
+	.CLK(clk_i),
+	.Q(\u_dds_compiler_core/u_dds_pha_gen/accu_off [0])
+);
+defparam \u_dds_compiler_core/u_dds_pha_gen/accu_off_0_s0 .INIT=1'b0;
+DFF \u_dds_compiler_core/u_dds_pha_gen/true_accu_reg[0]_31_s0  (
+	.D(\u_dds_compiler_core/u_dds_pha_gen/n201_1 ),
+	.CLK(clk_i),
+	.Q(\u_dds_compiler_core/u_dds_pha_gen/true_accu_reg[0] [31])
+);
+defparam \u_dds_compiler_core/u_dds_pha_gen/true_accu_reg[0]_31_s0 .INIT=1'b0;
+DFF \u_dds_compiler_core/u_dds_pha_gen/true_accu_reg[0]_30_s0  (
+	.D(\u_dds_compiler_core/u_dds_pha_gen/n202_1 ),
+	.CLK(clk_i),
+	.Q(\u_dds_compiler_core/u_dds_pha_gen/true_accu_reg[0] [30])
+);
+defparam \u_dds_compiler_core/u_dds_pha_gen/true_accu_reg[0]_30_s0 .INIT=1'b0;
+DFF \u_dds_compiler_core/u_dds_pha_gen/true_accu_reg[0]_29_s0  (
+	.D(\u_dds_compiler_core/u_dds_pha_gen/n203_1 ),
+	.CLK(clk_i),
+	.Q(\u_dds_compiler_core/u_dds_pha_gen/true_accu_reg[0] [29])
+);
+defparam \u_dds_compiler_core/u_dds_pha_gen/true_accu_reg[0]_29_s0 .INIT=1'b0;
+DFF \u_dds_compiler_core/u_dds_pha_gen/true_accu_reg[0]_28_s0  (
+	.D(\u_dds_compiler_core/u_dds_pha_gen/n204_1 ),
+	.CLK(clk_i),
+	.Q(\u_dds_compiler_core/u_dds_pha_gen/true_accu_reg[0] [28])
+);
+defparam \u_dds_compiler_core/u_dds_pha_gen/true_accu_reg[0]_28_s0 .INIT=1'b0;
+DFF \u_dds_compiler_core/u_dds_pha_gen/true_accu_reg[0]_27_s0  (
+	.D(\u_dds_compiler_core/u_dds_pha_gen/n205_1 ),
+	.CLK(clk_i),
+	.Q(\u_dds_compiler_core/u_dds_pha_gen/true_accu_reg[0] [27])
+);
+defparam \u_dds_compiler_core/u_dds_pha_gen/true_accu_reg[0]_27_s0 .INIT=1'b0;
+DFF \u_dds_compiler_core/u_dds_pha_gen/true_accu_reg[0]_26_s0  (
+	.D(\u_dds_compiler_core/u_dds_pha_gen/n206_1 ),
+	.CLK(clk_i),
+	.Q(\u_dds_compiler_core/u_dds_pha_gen/true_accu_reg[0] [26])
+);
+defparam \u_dds_compiler_core/u_dds_pha_gen/true_accu_reg[0]_26_s0 .INIT=1'b0;
+DFF \u_dds_compiler_core/u_dds_pha_gen/true_accu_reg[0]_25_s0  (
+	.D(\u_dds_compiler_core/u_dds_pha_gen/n207_1 ),
+	.CLK(clk_i),
+	.Q(\u_dds_compiler_core/u_dds_pha_gen/true_accu_reg[0] [25])
+);
+defparam \u_dds_compiler_core/u_dds_pha_gen/true_accu_reg[0]_25_s0 .INIT=1'b0;
+DFF \u_dds_compiler_core/u_dds_pha_gen/true_accu_reg[0]_24_s0  (
+	.D(\u_dds_compiler_core/u_dds_pha_gen/n208_1 ),
+	.CLK(clk_i),
+	.Q(\u_dds_compiler_core/u_dds_pha_gen/true_accu_reg[0] [24])
+);
+defparam \u_dds_compiler_core/u_dds_pha_gen/true_accu_reg[0]_24_s0 .INIT=1'b0;
+DFF \u_dds_compiler_core/u_dds_pha_gen/true_accu_reg[0]_23_s0  (
+	.D(\u_dds_compiler_core/u_dds_pha_gen/n209_1 ),
+	.CLK(clk_i),
+	.Q(\u_dds_compiler_core/u_dds_pha_gen/true_accu_reg[0] [23])
+);
+defparam \u_dds_compiler_core/u_dds_pha_gen/true_accu_reg[0]_23_s0 .INIT=1'b0;
+DFF \u_dds_compiler_core/u_dds_pha_gen/true_accu_reg[0]_22_s0  (
+	.D(\u_dds_compiler_core/u_dds_pha_gen/n210_1 ),
+	.CLK(clk_i),
+	.Q(\u_dds_compiler_core/u_dds_pha_gen/true_accu_reg[0] [22])
+);
+defparam \u_dds_compiler_core/u_dds_pha_gen/true_accu_reg[0]_22_s0 .INIT=1'b0;
+DFF \u_dds_compiler_core/u_dds_pha_gen/true_accu_reg[0]_21_s0  (
+	.D(\u_dds_compiler_core/u_dds_pha_gen/n211_1 ),
+	.CLK(clk_i),
+	.Q(\u_dds_compiler_core/u_dds_pha_gen/true_accu_reg[0] [21])
+);
+defparam \u_dds_compiler_core/u_dds_pha_gen/true_accu_reg[0]_21_s0 .INIT=1'b0;
+DFF \u_dds_compiler_core/u_dds_pha_gen/true_accu_reg[0]_20_s0  (
+	.D(\u_dds_compiler_core/u_dds_pha_gen/n212_1 ),
+	.CLK(clk_i),
+	.Q(\u_dds_compiler_core/u_dds_pha_gen/true_accu_reg[0] [20])
+);
+defparam \u_dds_compiler_core/u_dds_pha_gen/true_accu_reg[0]_20_s0 .INIT=1'b0;
+DFF \u_dds_compiler_core/u_dds_pha_gen/true_accu_reg[0]_19_s0  (
+	.D(\u_dds_compiler_core/u_dds_pha_gen/n213_1 ),
+	.CLK(clk_i),
+	.Q(\u_dds_compiler_core/u_dds_pha_gen/true_accu_reg[0] [19])
+);
+defparam \u_dds_compiler_core/u_dds_pha_gen/true_accu_reg[0]_19_s0 .INIT=1'b0;
+DFF \u_dds_compiler_core/u_dds_pha_gen/true_accu_reg[0]_18_s0  (
+	.D(\u_dds_compiler_core/u_dds_pha_gen/n214_1 ),
+	.CLK(clk_i),
+	.Q(\u_dds_compiler_core/u_dds_pha_gen/true_accu_reg[0] [18])
+);
+defparam \u_dds_compiler_core/u_dds_pha_gen/true_accu_reg[0]_18_s0 .INIT=1'b0;
+DFF \u_dds_compiler_core/u_dds_pha_gen/true_accu_reg[0]_17_s0  (
+	.D(\u_dds_compiler_core/u_dds_pha_gen/n215_1 ),
+	.CLK(clk_i),
+	.Q(\u_dds_compiler_core/u_dds_pha_gen/true_accu_reg[0] [17])
+);
+defparam \u_dds_compiler_core/u_dds_pha_gen/true_accu_reg[0]_17_s0 .INIT=1'b0;
+DFF \u_dds_compiler_core/u_dds_pha_gen/true_accu_reg[0]_16_s0  (
+	.D(\u_dds_compiler_core/u_dds_pha_gen/n216_1 ),
+	.CLK(clk_i),
+	.Q(\u_dds_compiler_core/u_dds_pha_gen/true_accu_reg[0] [16])
+);
+defparam \u_dds_compiler_core/u_dds_pha_gen/true_accu_reg[0]_16_s0 .INIT=1'b0;
+DFF \u_dds_compiler_core/u_dds_pha_gen/true_accu_reg[0]_15_s0  (
+	.D(\u_dds_compiler_core/u_dds_pha_gen/n217_1 ),
+	.CLK(clk_i),
+	.Q(\u_dds_compiler_core/u_dds_pha_gen/true_accu_reg[0] [15])
+);
+defparam \u_dds_compiler_core/u_dds_pha_gen/true_accu_reg[0]_15_s0 .INIT=1'b0;
+DFF \u_dds_compiler_core/u_dds_pha_gen/true_accu_reg[0]_14_s0  (
+	.D(\u_dds_compiler_core/u_dds_pha_gen/n218_1 ),
+	.CLK(clk_i),
+	.Q(\u_dds_compiler_core/u_dds_pha_gen/true_accu_reg[0] [14])
+);
+defparam \u_dds_compiler_core/u_dds_pha_gen/true_accu_reg[0]_14_s0 .INIT=1'b0;
+DFF \u_dds_compiler_core/u_dds_pha_gen/true_accu_reg[0]_13_s0  (
+	.D(\u_dds_compiler_core/u_dds_pha_gen/n219_1 ),
+	.CLK(clk_i),
+	.Q(\u_dds_compiler_core/u_dds_pha_gen/true_accu_reg[0] [13])
+);
+defparam \u_dds_compiler_core/u_dds_pha_gen/true_accu_reg[0]_13_s0 .INIT=1'b0;
+DFF \u_dds_compiler_core/u_dds_pha_gen/true_accu_reg[0]_12_s0  (
+	.D(\u_dds_compiler_core/u_dds_pha_gen/n220_1 ),
+	.CLK(clk_i),
+	.Q(\u_dds_compiler_core/u_dds_pha_gen/true_accu_reg[0] [12])
+);
+defparam \u_dds_compiler_core/u_dds_pha_gen/true_accu_reg[0]_12_s0 .INIT=1'b0;
+DFF \u_dds_compiler_core/u_dds_pha_gen/true_accu_reg[0]_11_s0  (
+	.D(\u_dds_compiler_core/u_dds_pha_gen/n221_1 ),
+	.CLK(clk_i),
+	.Q(\u_dds_compiler_core/u_dds_pha_gen/true_accu_reg[0] [11])
+);
+defparam \u_dds_compiler_core/u_dds_pha_gen/true_accu_reg[0]_11_s0 .INIT=1'b0;
+DFF \u_dds_compiler_core/u_dds_pha_gen/true_accu_reg[0]_10_s0  (
+	.D(\u_dds_compiler_core/u_dds_pha_gen/n222_1 ),
+	.CLK(clk_i),
+	.Q(\u_dds_compiler_core/u_dds_pha_gen/true_accu_reg[0] [10])
+);
+defparam \u_dds_compiler_core/u_dds_pha_gen/true_accu_reg[0]_10_s0 .INIT=1'b0;
+DFF \u_dds_compiler_core/u_dds_pha_gen/true_accu_reg[0]_9_s0  (
+	.D(\u_dds_compiler_core/u_dds_pha_gen/n223_1 ),
+	.CLK(clk_i),
+	.Q(\u_dds_compiler_core/u_dds_pha_gen/true_accu_reg[0] [9])
+);
+defparam \u_dds_compiler_core/u_dds_pha_gen/true_accu_reg[0]_9_s0 .INIT=1'b0;
+DFF \u_dds_compiler_core/u_dds_pha_gen/true_accu_reg[0]_8_s0  (
+	.D(\u_dds_compiler_core/u_dds_pha_gen/n224_1 ),
+	.CLK(clk_i),
+	.Q(\u_dds_compiler_core/u_dds_pha_gen/true_accu_reg[0] [8])
+);
+defparam \u_dds_compiler_core/u_dds_pha_gen/true_accu_reg[0]_8_s0 .INIT=1'b0;
+DFF \u_dds_compiler_core/u_dds_pha_gen/true_accu_reg[0]_7_s0  (
+	.D(\u_dds_compiler_core/u_dds_pha_gen/n225_1 ),
+	.CLK(clk_i),
+	.Q(\u_dds_compiler_core/u_dds_pha_gen/true_accu_reg[0] [7])
+);
+defparam \u_dds_compiler_core/u_dds_pha_gen/true_accu_reg[0]_7_s0 .INIT=1'b0;
+DFF \u_dds_compiler_core/u_dds_pha_gen/true_accu_reg[0]_6_s0  (
+	.D(\u_dds_compiler_core/u_dds_pha_gen/n226_1 ),
+	.CLK(clk_i),
+	.Q(\u_dds_compiler_core/u_dds_pha_gen/true_accu_reg[0] [6])
+);
+defparam \u_dds_compiler_core/u_dds_pha_gen/true_accu_reg[0]_6_s0 .INIT=1'b0;
+DFF \u_dds_compiler_core/u_dds_pha_gen/true_accu_reg[0]_5_s0  (
+	.D(\u_dds_compiler_core/u_dds_pha_gen/n227_1 ),
+	.CLK(clk_i),
+	.Q(\u_dds_compiler_core/u_dds_pha_gen/true_accu_reg[0] [5])
+);
+defparam \u_dds_compiler_core/u_dds_pha_gen/true_accu_reg[0]_5_s0 .INIT=1'b0;
+DFF \u_dds_compiler_core/u_dds_pha_gen/true_accu_reg[0]_4_s0  (
+	.D(\u_dds_compiler_core/u_dds_pha_gen/n228_1 ),
+	.CLK(clk_i),
+	.Q(\u_dds_compiler_core/u_dds_pha_gen/true_accu_reg[0] [4])
+);
+defparam \u_dds_compiler_core/u_dds_pha_gen/true_accu_reg[0]_4_s0 .INIT=1'b0;
+DFF \u_dds_compiler_core/u_dds_pha_gen/true_accu_reg[0]_3_s0  (
+	.D(\u_dds_compiler_core/u_dds_pha_gen/n229_1 ),
+	.CLK(clk_i),
+	.Q(\u_dds_compiler_core/u_dds_pha_gen/true_accu_reg[0] [3])
+);
+defparam \u_dds_compiler_core/u_dds_pha_gen/true_accu_reg[0]_3_s0 .INIT=1'b0;
+DFF \u_dds_compiler_core/u_dds_pha_gen/true_accu_reg[0]_2_s0  (
+	.D(\u_dds_compiler_core/u_dds_pha_gen/n230_1 ),
+	.CLK(clk_i),
+	.Q(\u_dds_compiler_core/u_dds_pha_gen/true_accu_reg[0] [2])
+);
+defparam \u_dds_compiler_core/u_dds_pha_gen/true_accu_reg[0]_2_s0 .INIT=1'b0;
+DFF \u_dds_compiler_core/u_dds_pha_gen/true_accu_reg[0]_1_s0  (
+	.D(\u_dds_compiler_core/u_dds_pha_gen/n231_1 ),
+	.CLK(clk_i),
+	.Q(\u_dds_compiler_core/u_dds_pha_gen/true_accu_reg[0] [1])
+);
+defparam \u_dds_compiler_core/u_dds_pha_gen/true_accu_reg[0]_1_s0 .INIT=1'b0;
+DFF \u_dds_compiler_core/u_dds_pha_gen/true_accu_reg[0]_0_s0  (
+	.D(\u_dds_compiler_core/u_dds_pha_gen/n232_1 ),
+	.CLK(clk_i),
+	.Q(\u_dds_compiler_core/u_dds_pha_gen/true_accu_reg[0] [0])
+);
+defparam \u_dds_compiler_core/u_dds_pha_gen/true_accu_reg[0]_0_s0 .INIT=1'b0;
+DFF \u_dds_compiler_core/u_dds_pha_gen/o_phase_out_31_s0  (
+	.D(\u_dds_compiler_core/u_dds_pha_gen/true_accu_reg[0] [31]),
+	.CLK(clk_i),
+	.Q(phase_out_o[31])
+);
+defparam \u_dds_compiler_core/u_dds_pha_gen/o_phase_out_31_s0 .INIT=1'b0;
+DFF \u_dds_compiler_core/u_dds_pha_gen/o_phase_out_30_s0  (
+	.D(\u_dds_compiler_core/u_dds_pha_gen/true_accu_reg[0] [30]),
+	.CLK(clk_i),
+	.Q(phase_out_o[30])
+);
+defparam \u_dds_compiler_core/u_dds_pha_gen/o_phase_out_30_s0 .INIT=1'b0;
+DFF \u_dds_compiler_core/u_dds_pha_gen/o_phase_out_29_s0  (
+	.D(\u_dds_compiler_core/u_dds_pha_gen/true_accu_reg[0] [29]),
+	.CLK(clk_i),
+	.Q(phase_out_o[29])
+);
+defparam \u_dds_compiler_core/u_dds_pha_gen/o_phase_out_29_s0 .INIT=1'b0;
+DFF \u_dds_compiler_core/u_dds_pha_gen/o_phase_out_28_s0  (
+	.D(\u_dds_compiler_core/u_dds_pha_gen/true_accu_reg[0] [28]),
+	.CLK(clk_i),
+	.Q(phase_out_o[28])
+);
+defparam \u_dds_compiler_core/u_dds_pha_gen/o_phase_out_28_s0 .INIT=1'b0;
+DFF \u_dds_compiler_core/u_dds_pha_gen/o_phase_out_27_s0  (
+	.D(\u_dds_compiler_core/u_dds_pha_gen/true_accu_reg[0] [27]),
+	.CLK(clk_i),
+	.Q(phase_out_o[27])
+);
+defparam \u_dds_compiler_core/u_dds_pha_gen/o_phase_out_27_s0 .INIT=1'b0;
+DFF \u_dds_compiler_core/u_dds_pha_gen/o_phase_out_26_s0  (
+	.D(\u_dds_compiler_core/u_dds_pha_gen/true_accu_reg[0] [26]),
+	.CLK(clk_i),
+	.Q(phase_out_o[26])
+);
+defparam \u_dds_compiler_core/u_dds_pha_gen/o_phase_out_26_s0 .INIT=1'b0;
+DFF \u_dds_compiler_core/u_dds_pha_gen/o_phase_out_25_s0  (
+	.D(\u_dds_compiler_core/u_dds_pha_gen/true_accu_reg[0] [25]),
+	.CLK(clk_i),
+	.Q(phase_out_o[25])
+);
+defparam \u_dds_compiler_core/u_dds_pha_gen/o_phase_out_25_s0 .INIT=1'b0;
+DFF \u_dds_compiler_core/u_dds_pha_gen/o_phase_out_24_s0  (
+	.D(\u_dds_compiler_core/u_dds_pha_gen/true_accu_reg[0] [24]),
+	.CLK(clk_i),
+	.Q(phase_out_o[24])
+);
+defparam \u_dds_compiler_core/u_dds_pha_gen/o_phase_out_24_s0 .INIT=1'b0;
+DFF \u_dds_compiler_core/u_dds_pha_gen/o_phase_out_23_s0  (
+	.D(\u_dds_compiler_core/u_dds_pha_gen/true_accu_reg[0] [23]),
+	.CLK(clk_i),
+	.Q(phase_out_o[23])
+);
+defparam \u_dds_compiler_core/u_dds_pha_gen/o_phase_out_23_s0 .INIT=1'b0;
+DFF \u_dds_compiler_core/u_dds_pha_gen/o_phase_out_22_s0  (
+	.D(\u_dds_compiler_core/u_dds_pha_gen/true_accu_reg[0] [22]),
+	.CLK(clk_i),
+	.Q(phase_out_o[22])
+);
+defparam \u_dds_compiler_core/u_dds_pha_gen/o_phase_out_22_s0 .INIT=1'b0;
+DFF \u_dds_compiler_core/u_dds_pha_gen/o_phase_out_21_s0  (
+	.D(\u_dds_compiler_core/u_dds_pha_gen/true_accu_reg[0] [21]),
+	.CLK(clk_i),
+	.Q(phase_out_o[21])
+);
+defparam \u_dds_compiler_core/u_dds_pha_gen/o_phase_out_21_s0 .INIT=1'b0;
+DFF \u_dds_compiler_core/u_dds_pha_gen/o_phase_out_20_s0  (
+	.D(\u_dds_compiler_core/u_dds_pha_gen/true_accu_reg[0] [20]),
+	.CLK(clk_i),
+	.Q(phase_out_o[20])
+);
+defparam \u_dds_compiler_core/u_dds_pha_gen/o_phase_out_20_s0 .INIT=1'b0;
+DFF \u_dds_compiler_core/u_dds_pha_gen/o_phase_out_19_s0  (
+	.D(\u_dds_compiler_core/u_dds_pha_gen/true_accu_reg[0] [19]),
+	.CLK(clk_i),
+	.Q(phase_out_o[19])
+);
+defparam \u_dds_compiler_core/u_dds_pha_gen/o_phase_out_19_s0 .INIT=1'b0;
+DFF \u_dds_compiler_core/u_dds_pha_gen/o_phase_out_18_s0  (
+	.D(\u_dds_compiler_core/u_dds_pha_gen/true_accu_reg[0] [18]),
+	.CLK(clk_i),
+	.Q(phase_out_o[18])
+);
+defparam \u_dds_compiler_core/u_dds_pha_gen/o_phase_out_18_s0 .INIT=1'b0;
+DFF \u_dds_compiler_core/u_dds_pha_gen/o_phase_out_17_s0  (
+	.D(\u_dds_compiler_core/u_dds_pha_gen/true_accu_reg[0] [17]),
+	.CLK(clk_i),
+	.Q(phase_out_o[17])
+);
+defparam \u_dds_compiler_core/u_dds_pha_gen/o_phase_out_17_s0 .INIT=1'b0;
+DFF \u_dds_compiler_core/u_dds_pha_gen/o_phase_out_16_s0  (
+	.D(\u_dds_compiler_core/u_dds_pha_gen/true_accu_reg[0] [16]),
+	.CLK(clk_i),
+	.Q(phase_out_o[16])
+);
+defparam \u_dds_compiler_core/u_dds_pha_gen/o_phase_out_16_s0 .INIT=1'b0;
+DFF \u_dds_compiler_core/u_dds_pha_gen/o_phase_out_15_s0  (
+	.D(\u_dds_compiler_core/u_dds_pha_gen/true_accu_reg[0] [15]),
+	.CLK(clk_i),
+	.Q(phase_out_o[15])
+);
+defparam \u_dds_compiler_core/u_dds_pha_gen/o_phase_out_15_s0 .INIT=1'b0;
+DFF \u_dds_compiler_core/u_dds_pha_gen/o_phase_out_14_s0  (
+	.D(\u_dds_compiler_core/u_dds_pha_gen/true_accu_reg[0] [14]),
+	.CLK(clk_i),
+	.Q(phase_out_o[14])
+);
+defparam \u_dds_compiler_core/u_dds_pha_gen/o_phase_out_14_s0 .INIT=1'b0;
+DFF \u_dds_compiler_core/u_dds_pha_gen/o_phase_out_13_s0  (
+	.D(\u_dds_compiler_core/u_dds_pha_gen/true_accu_reg[0] [13]),
+	.CLK(clk_i),
+	.Q(phase_out_o[13])
+);
+defparam \u_dds_compiler_core/u_dds_pha_gen/o_phase_out_13_s0 .INIT=1'b0;
+DFF \u_dds_compiler_core/u_dds_pha_gen/o_phase_out_12_s0  (
+	.D(\u_dds_compiler_core/u_dds_pha_gen/true_accu_reg[0] [12]),
+	.CLK(clk_i),
+	.Q(phase_out_o[12])
+);
+defparam \u_dds_compiler_core/u_dds_pha_gen/o_phase_out_12_s0 .INIT=1'b0;
+DFF \u_dds_compiler_core/u_dds_pha_gen/o_phase_out_11_s0  (
+	.D(\u_dds_compiler_core/u_dds_pha_gen/true_accu_reg[0] [11]),
+	.CLK(clk_i),
+	.Q(phase_out_o[11])
+);
+defparam \u_dds_compiler_core/u_dds_pha_gen/o_phase_out_11_s0 .INIT=1'b0;
+DFF \u_dds_compiler_core/u_dds_pha_gen/o_phase_out_10_s0  (
+	.D(\u_dds_compiler_core/u_dds_pha_gen/true_accu_reg[0] [10]),
+	.CLK(clk_i),
+	.Q(phase_out_o[10])
+);
+defparam \u_dds_compiler_core/u_dds_pha_gen/o_phase_out_10_s0 .INIT=1'b0;
+DFF \u_dds_compiler_core/u_dds_pha_gen/o_phase_out_9_s0  (
+	.D(\u_dds_compiler_core/u_dds_pha_gen/true_accu_reg[0] [9]),
+	.CLK(clk_i),
+	.Q(phase_out_o[9])
+);
+defparam \u_dds_compiler_core/u_dds_pha_gen/o_phase_out_9_s0 .INIT=1'b0;
+DFF \u_dds_compiler_core/u_dds_pha_gen/o_phase_out_8_s0  (
+	.D(\u_dds_compiler_core/u_dds_pha_gen/true_accu_reg[0] [8]),
+	.CLK(clk_i),
+	.Q(phase_out_o[8])
+);
+defparam \u_dds_compiler_core/u_dds_pha_gen/o_phase_out_8_s0 .INIT=1'b0;
+DFF \u_dds_compiler_core/u_dds_pha_gen/o_phase_out_7_s0  (
+	.D(\u_dds_compiler_core/u_dds_pha_gen/true_accu_reg[0] [7]),
+	.CLK(clk_i),
+	.Q(phase_out_o[7])
+);
+defparam \u_dds_compiler_core/u_dds_pha_gen/o_phase_out_7_s0 .INIT=1'b0;
+DFF \u_dds_compiler_core/u_dds_pha_gen/o_phase_out_6_s0  (
+	.D(\u_dds_compiler_core/u_dds_pha_gen/true_accu_reg[0] [6]),
+	.CLK(clk_i),
+	.Q(phase_out_o[6])
+);
+defparam \u_dds_compiler_core/u_dds_pha_gen/o_phase_out_6_s0 .INIT=1'b0;
+DFF \u_dds_compiler_core/u_dds_pha_gen/o_phase_out_5_s0  (
+	.D(\u_dds_compiler_core/u_dds_pha_gen/true_accu_reg[0] [5]),
+	.CLK(clk_i),
+	.Q(phase_out_o[5])
+);
+defparam \u_dds_compiler_core/u_dds_pha_gen/o_phase_out_5_s0 .INIT=1'b0;
+DFF \u_dds_compiler_core/u_dds_pha_gen/o_phase_out_4_s0  (
+	.D(\u_dds_compiler_core/u_dds_pha_gen/true_accu_reg[0] [4]),
+	.CLK(clk_i),
+	.Q(phase_out_o[4])
+);
+defparam \u_dds_compiler_core/u_dds_pha_gen/o_phase_out_4_s0 .INIT=1'b0;
+DFF \u_dds_compiler_core/u_dds_pha_gen/o_phase_out_3_s0  (
+	.D(\u_dds_compiler_core/u_dds_pha_gen/true_accu_reg[0] [3]),
+	.CLK(clk_i),
+	.Q(phase_out_o[3])
+);
+defparam \u_dds_compiler_core/u_dds_pha_gen/o_phase_out_3_s0 .INIT=1'b0;
+DFF \u_dds_compiler_core/u_dds_pha_gen/o_phase_out_2_s0  (
+	.D(\u_dds_compiler_core/u_dds_pha_gen/true_accu_reg[0] [2]),
+	.CLK(clk_i),
+	.Q(phase_out_o[2])
+);
+defparam \u_dds_compiler_core/u_dds_pha_gen/o_phase_out_2_s0 .INIT=1'b0;
+DFF \u_dds_compiler_core/u_dds_pha_gen/o_phase_out_1_s0  (
+	.D(\u_dds_compiler_core/u_dds_pha_gen/true_accu_reg[0] [1]),
+	.CLK(clk_i),
+	.Q(phase_out_o[1])
+);
+defparam \u_dds_compiler_core/u_dds_pha_gen/o_phase_out_1_s0 .INIT=1'b0;
+DFF \u_dds_compiler_core/u_dds_pha_gen/o_phase_out_0_s0  (
+	.D(\u_dds_compiler_core/u_dds_pha_gen/true_accu_reg[0] [0]),
+	.CLK(clk_i),
+	.Q(phase_out_o[0])
+);
+defparam \u_dds_compiler_core/u_dds_pha_gen/o_phase_out_0_s0 .INIT=1'b0;
+DFF \u_dds_compiler_core/u_dds_pha_gen/r1_phase_valid_s0  (
+	.D(\u_dds_compiler_core/w_phase_valid ),
+	.CLK(clk_i),
+	.Q(\u_dds_compiler_core/u_dds_pha_gen/r1_phase_valid )
+);
+defparam \u_dds_compiler_core/u_dds_pha_gen/r1_phase_valid_s0 .INIT=1'b0;
+DFF \u_dds_compiler_core/u_dds_pha_gen/r2_phase_valid_s0  (
+	.D(\u_dds_compiler_core/u_dds_pha_gen/r1_phase_valid ),
+	.CLK(clk_i),
+	.Q(\u_dds_compiler_core/u_dds_pha_gen/r2_phase_valid )
+);
+defparam \u_dds_compiler_core/u_dds_pha_gen/r2_phase_valid_s0 .INIT=1'b0;
+DFF \u_dds_compiler_core/u_dds_pha_gen/o_phase_valid_s0  (
+	.D(\u_dds_compiler_core/u_dds_pha_gen/r2_phase_valid ),
+	.CLK(clk_i),
+	.Q(data_valid_o)
+);
+defparam \u_dds_compiler_core/u_dds_pha_gen/o_phase_valid_s0 .INIT=1'b0;
+DFFRE \u_dds_compiler_core/u_dds_pha_gen/local_cnt_3_s0  (
+	.D(\u_dds_compiler_core/u_dds_pha_gen/n7_4 ),
+	.CLK(clk_i),
+	.CE(\u_dds_compiler_core/w_phase_valid ),
+	.RESET(\u_dds_compiler_core/u_dds_pha_gen/n37_3 ),
+	.Q(\u_dds_compiler_core/u_dds_pha_gen/local_cnt [3])
+);
+defparam \u_dds_compiler_core/u_dds_pha_gen/local_cnt_3_s0 .INIT=1'b0;
+ALU \u_dds_compiler_core/u_dds_pha_gen/n70_s  (
+	.I0(\u_dds_compiler_core/u_dds_pha_gen/accu_reg [0]),
+	.I1(\u_dds_compiler_core/w_chX_pinc [0]),
+	.I3(GND),
+	.CIN(GND),
+	.COUT(\u_dds_compiler_core/u_dds_pha_gen/n70_2 ),
+	.SUM(\u_dds_compiler_core/u_dds_pha_gen/n70_1 )
+);
+defparam \u_dds_compiler_core/u_dds_pha_gen/n70_s .ALU_MODE=0;
+ALU \u_dds_compiler_core/u_dds_pha_gen/n69_s  (
+	.I0(\u_dds_compiler_core/u_dds_pha_gen/accu_reg [1]),
+	.I1(\u_dds_compiler_core/w_chX_pinc [1]),
+	.I3(GND),
+	.CIN(\u_dds_compiler_core/u_dds_pha_gen/n70_2 ),
+	.COUT(\u_dds_compiler_core/u_dds_pha_gen/n69_2 ),
+	.SUM(\u_dds_compiler_core/u_dds_pha_gen/n69_1 )
+);
+defparam \u_dds_compiler_core/u_dds_pha_gen/n69_s .ALU_MODE=0;
+ALU \u_dds_compiler_core/u_dds_pha_gen/n68_s  (
+	.I0(\u_dds_compiler_core/u_dds_pha_gen/accu_reg [2]),
+	.I1(\u_dds_compiler_core/w_chX_pinc [2]),
+	.I3(GND),
+	.CIN(\u_dds_compiler_core/u_dds_pha_gen/n69_2 ),
+	.COUT(\u_dds_compiler_core/u_dds_pha_gen/n68_2 ),
+	.SUM(\u_dds_compiler_core/u_dds_pha_gen/n68_1 )
+);
+defparam \u_dds_compiler_core/u_dds_pha_gen/n68_s .ALU_MODE=0;
+ALU \u_dds_compiler_core/u_dds_pha_gen/n67_s  (
+	.I0(\u_dds_compiler_core/u_dds_pha_gen/accu_reg [3]),
+	.I1(\u_dds_compiler_core/w_chX_pinc [3]),
+	.I3(GND),
+	.CIN(\u_dds_compiler_core/u_dds_pha_gen/n68_2 ),
+	.COUT(\u_dds_compiler_core/u_dds_pha_gen/n67_2 ),
+	.SUM(\u_dds_compiler_core/u_dds_pha_gen/n67_1 )
+);
+defparam \u_dds_compiler_core/u_dds_pha_gen/n67_s .ALU_MODE=0;
+ALU \u_dds_compiler_core/u_dds_pha_gen/n66_s  (
+	.I0(\u_dds_compiler_core/u_dds_pha_gen/accu_reg [4]),
+	.I1(\u_dds_compiler_core/w_chX_pinc [4]),
+	.I3(GND),
+	.CIN(\u_dds_compiler_core/u_dds_pha_gen/n67_2 ),
+	.COUT(\u_dds_compiler_core/u_dds_pha_gen/n66_2 ),
+	.SUM(\u_dds_compiler_core/u_dds_pha_gen/n66_1 )
+);
+defparam \u_dds_compiler_core/u_dds_pha_gen/n66_s .ALU_MODE=0;
+ALU \u_dds_compiler_core/u_dds_pha_gen/n65_s  (
+	.I0(\u_dds_compiler_core/u_dds_pha_gen/accu_reg [5]),
+	.I1(\u_dds_compiler_core/w_chX_pinc [5]),
+	.I3(GND),
+	.CIN(\u_dds_compiler_core/u_dds_pha_gen/n66_2 ),
+	.COUT(\u_dds_compiler_core/u_dds_pha_gen/n65_2 ),
+	.SUM(\u_dds_compiler_core/u_dds_pha_gen/n65_1 )
+);
+defparam \u_dds_compiler_core/u_dds_pha_gen/n65_s .ALU_MODE=0;
+ALU \u_dds_compiler_core/u_dds_pha_gen/n64_s  (
+	.I0(\u_dds_compiler_core/u_dds_pha_gen/accu_reg [6]),
+	.I1(\u_dds_compiler_core/w_chX_pinc [6]),
+	.I3(GND),
+	.CIN(\u_dds_compiler_core/u_dds_pha_gen/n65_2 ),
+	.COUT(\u_dds_compiler_core/u_dds_pha_gen/n64_2 ),
+	.SUM(\u_dds_compiler_core/u_dds_pha_gen/n64_1 )
+);
+defparam \u_dds_compiler_core/u_dds_pha_gen/n64_s .ALU_MODE=0;
+ALU \u_dds_compiler_core/u_dds_pha_gen/n63_s  (
+	.I0(\u_dds_compiler_core/u_dds_pha_gen/accu_reg [7]),
+	.I1(\u_dds_compiler_core/w_chX_pinc [7]),
+	.I3(GND),
+	.CIN(\u_dds_compiler_core/u_dds_pha_gen/n64_2 ),
+	.COUT(\u_dds_compiler_core/u_dds_pha_gen/n63_2 ),
+	.SUM(\u_dds_compiler_core/u_dds_pha_gen/n63_1 )
+);
+defparam \u_dds_compiler_core/u_dds_pha_gen/n63_s .ALU_MODE=0;
+ALU \u_dds_compiler_core/u_dds_pha_gen/n62_s  (
+	.I0(\u_dds_compiler_core/u_dds_pha_gen/accu_reg [8]),
+	.I1(\u_dds_compiler_core/w_chX_pinc [8]),
+	.I3(GND),
+	.CIN(\u_dds_compiler_core/u_dds_pha_gen/n63_2 ),
+	.COUT(\u_dds_compiler_core/u_dds_pha_gen/n62_2 ),
+	.SUM(\u_dds_compiler_core/u_dds_pha_gen/n62_1 )
+);
+defparam \u_dds_compiler_core/u_dds_pha_gen/n62_s .ALU_MODE=0;
+ALU \u_dds_compiler_core/u_dds_pha_gen/n61_s  (
+	.I0(\u_dds_compiler_core/u_dds_pha_gen/accu_reg [9]),
+	.I1(\u_dds_compiler_core/w_chX_pinc [9]),
+	.I3(GND),
+	.CIN(\u_dds_compiler_core/u_dds_pha_gen/n62_2 ),
+	.COUT(\u_dds_compiler_core/u_dds_pha_gen/n61_2 ),
+	.SUM(\u_dds_compiler_core/u_dds_pha_gen/n61_1 )
+);
+defparam \u_dds_compiler_core/u_dds_pha_gen/n61_s .ALU_MODE=0;
+ALU \u_dds_compiler_core/u_dds_pha_gen/n60_s  (
+	.I0(\u_dds_compiler_core/u_dds_pha_gen/accu_reg [10]),
+	.I1(\u_dds_compiler_core/w_chX_pinc [10]),
+	.I3(GND),
+	.CIN(\u_dds_compiler_core/u_dds_pha_gen/n61_2 ),
+	.COUT(\u_dds_compiler_core/u_dds_pha_gen/n60_2 ),
+	.SUM(\u_dds_compiler_core/u_dds_pha_gen/n60_1 )
+);
+defparam \u_dds_compiler_core/u_dds_pha_gen/n60_s .ALU_MODE=0;
+ALU \u_dds_compiler_core/u_dds_pha_gen/n59_s  (
+	.I0(\u_dds_compiler_core/u_dds_pha_gen/accu_reg [11]),
+	.I1(\u_dds_compiler_core/w_chX_pinc [11]),
+	.I3(GND),
+	.CIN(\u_dds_compiler_core/u_dds_pha_gen/n60_2 ),
+	.COUT(\u_dds_compiler_core/u_dds_pha_gen/n59_2 ),
+	.SUM(\u_dds_compiler_core/u_dds_pha_gen/n59_1 )
+);
+defparam \u_dds_compiler_core/u_dds_pha_gen/n59_s .ALU_MODE=0;
+ALU \u_dds_compiler_core/u_dds_pha_gen/n58_s  (
+	.I0(\u_dds_compiler_core/u_dds_pha_gen/accu_reg [12]),
+	.I1(\u_dds_compiler_core/w_chX_pinc [12]),
+	.I3(GND),
+	.CIN(\u_dds_compiler_core/u_dds_pha_gen/n59_2 ),
+	.COUT(\u_dds_compiler_core/u_dds_pha_gen/n58_2 ),
+	.SUM(\u_dds_compiler_core/u_dds_pha_gen/n58_1 )
+);
+defparam \u_dds_compiler_core/u_dds_pha_gen/n58_s .ALU_MODE=0;
+ALU \u_dds_compiler_core/u_dds_pha_gen/n57_s  (
+	.I0(\u_dds_compiler_core/u_dds_pha_gen/accu_reg [13]),
+	.I1(\u_dds_compiler_core/w_chX_pinc [13]),
+	.I3(GND),
+	.CIN(\u_dds_compiler_core/u_dds_pha_gen/n58_2 ),
+	.COUT(\u_dds_compiler_core/u_dds_pha_gen/n57_2 ),
+	.SUM(\u_dds_compiler_core/u_dds_pha_gen/n57_1 )
+);
+defparam \u_dds_compiler_core/u_dds_pha_gen/n57_s .ALU_MODE=0;
+ALU \u_dds_compiler_core/u_dds_pha_gen/n56_s  (
+	.I0(\u_dds_compiler_core/u_dds_pha_gen/accu_reg [14]),
+	.I1(\u_dds_compiler_core/w_chX_pinc [14]),
+	.I3(GND),
+	.CIN(\u_dds_compiler_core/u_dds_pha_gen/n57_2 ),
+	.COUT(\u_dds_compiler_core/u_dds_pha_gen/n56_2 ),
+	.SUM(\u_dds_compiler_core/u_dds_pha_gen/n56_1 )
+);
+defparam \u_dds_compiler_core/u_dds_pha_gen/n56_s .ALU_MODE=0;
+ALU \u_dds_compiler_core/u_dds_pha_gen/n55_s  (
+	.I0(\u_dds_compiler_core/u_dds_pha_gen/accu_reg [15]),
+	.I1(\u_dds_compiler_core/w_chX_pinc [15]),
+	.I3(GND),
+	.CIN(\u_dds_compiler_core/u_dds_pha_gen/n56_2 ),
+	.COUT(\u_dds_compiler_core/u_dds_pha_gen/n55_2 ),
+	.SUM(\u_dds_compiler_core/u_dds_pha_gen/n55_1 )
+);
+defparam \u_dds_compiler_core/u_dds_pha_gen/n55_s .ALU_MODE=0;
+ALU \u_dds_compiler_core/u_dds_pha_gen/n54_s  (
+	.I0(\u_dds_compiler_core/u_dds_pha_gen/accu_reg [16]),
+	.I1(\u_dds_compiler_core/w_chX_pinc [16]),
+	.I3(GND),
+	.CIN(\u_dds_compiler_core/u_dds_pha_gen/n55_2 ),
+	.COUT(\u_dds_compiler_core/u_dds_pha_gen/n54_2 ),
+	.SUM(\u_dds_compiler_core/u_dds_pha_gen/n54_1 )
+);
+defparam \u_dds_compiler_core/u_dds_pha_gen/n54_s .ALU_MODE=0;
+ALU \u_dds_compiler_core/u_dds_pha_gen/n53_s  (
+	.I0(\u_dds_compiler_core/u_dds_pha_gen/accu_reg [17]),
+	.I1(\u_dds_compiler_core/w_chX_pinc [17]),
+	.I3(GND),
+	.CIN(\u_dds_compiler_core/u_dds_pha_gen/n54_2 ),
+	.COUT(\u_dds_compiler_core/u_dds_pha_gen/n53_2 ),
+	.SUM(\u_dds_compiler_core/u_dds_pha_gen/n53_1 )
+);
+defparam \u_dds_compiler_core/u_dds_pha_gen/n53_s .ALU_MODE=0;
+ALU \u_dds_compiler_core/u_dds_pha_gen/n52_s  (
+	.I0(\u_dds_compiler_core/u_dds_pha_gen/accu_reg [18]),
+	.I1(\u_dds_compiler_core/w_chX_pinc [18]),
+	.I3(GND),
+	.CIN(\u_dds_compiler_core/u_dds_pha_gen/n53_2 ),
+	.COUT(\u_dds_compiler_core/u_dds_pha_gen/n52_2 ),
+	.SUM(\u_dds_compiler_core/u_dds_pha_gen/n52_1 )
+);
+defparam \u_dds_compiler_core/u_dds_pha_gen/n52_s .ALU_MODE=0;
+ALU \u_dds_compiler_core/u_dds_pha_gen/n51_s  (
+	.I0(\u_dds_compiler_core/u_dds_pha_gen/accu_reg [19]),
+	.I1(\u_dds_compiler_core/w_chX_pinc [19]),
+	.I3(GND),
+	.CIN(\u_dds_compiler_core/u_dds_pha_gen/n52_2 ),
+	.COUT(\u_dds_compiler_core/u_dds_pha_gen/n51_2 ),
+	.SUM(\u_dds_compiler_core/u_dds_pha_gen/n51_1 )
+);
+defparam \u_dds_compiler_core/u_dds_pha_gen/n51_s .ALU_MODE=0;
+ALU \u_dds_compiler_core/u_dds_pha_gen/n50_s  (
+	.I0(\u_dds_compiler_core/u_dds_pha_gen/accu_reg [20]),
+	.I1(\u_dds_compiler_core/w_chX_pinc [20]),
+	.I3(GND),
+	.CIN(\u_dds_compiler_core/u_dds_pha_gen/n51_2 ),
+	.COUT(\u_dds_compiler_core/u_dds_pha_gen/n50_2 ),
+	.SUM(\u_dds_compiler_core/u_dds_pha_gen/n50_1 )
+);
+defparam \u_dds_compiler_core/u_dds_pha_gen/n50_s .ALU_MODE=0;
+ALU \u_dds_compiler_core/u_dds_pha_gen/n49_s  (
+	.I0(\u_dds_compiler_core/u_dds_pha_gen/accu_reg [21]),
+	.I1(\u_dds_compiler_core/w_chX_pinc [21]),
+	.I3(GND),
+	.CIN(\u_dds_compiler_core/u_dds_pha_gen/n50_2 ),
+	.COUT(\u_dds_compiler_core/u_dds_pha_gen/n49_2 ),
+	.SUM(\u_dds_compiler_core/u_dds_pha_gen/n49_1 )
+);
+defparam \u_dds_compiler_core/u_dds_pha_gen/n49_s .ALU_MODE=0;
+ALU \u_dds_compiler_core/u_dds_pha_gen/n48_s  (
+	.I0(\u_dds_compiler_core/u_dds_pha_gen/accu_reg [22]),
+	.I1(\u_dds_compiler_core/w_chX_pinc [22]),
+	.I3(GND),
+	.CIN(\u_dds_compiler_core/u_dds_pha_gen/n49_2 ),
+	.COUT(\u_dds_compiler_core/u_dds_pha_gen/n48_2 ),
+	.SUM(\u_dds_compiler_core/u_dds_pha_gen/n48_1 )
+);
+defparam \u_dds_compiler_core/u_dds_pha_gen/n48_s .ALU_MODE=0;
+ALU \u_dds_compiler_core/u_dds_pha_gen/n47_s  (
+	.I0(\u_dds_compiler_core/u_dds_pha_gen/accu_reg [23]),
+	.I1(\u_dds_compiler_core/w_chX_pinc [23]),
+	.I3(GND),
+	.CIN(\u_dds_compiler_core/u_dds_pha_gen/n48_2 ),
+	.COUT(\u_dds_compiler_core/u_dds_pha_gen/n47_2 ),
+	.SUM(\u_dds_compiler_core/u_dds_pha_gen/n47_1 )
+);
+defparam \u_dds_compiler_core/u_dds_pha_gen/n47_s .ALU_MODE=0;
+ALU \u_dds_compiler_core/u_dds_pha_gen/n46_s  (
+	.I0(\u_dds_compiler_core/u_dds_pha_gen/accu_reg [24]),
+	.I1(\u_dds_compiler_core/w_chX_pinc [24]),
+	.I3(GND),
+	.CIN(\u_dds_compiler_core/u_dds_pha_gen/n47_2 ),
+	.COUT(\u_dds_compiler_core/u_dds_pha_gen/n46_2 ),
+	.SUM(\u_dds_compiler_core/u_dds_pha_gen/n46_1 )
+);
+defparam \u_dds_compiler_core/u_dds_pha_gen/n46_s .ALU_MODE=0;
+ALU \u_dds_compiler_core/u_dds_pha_gen/n45_s  (
+	.I0(\u_dds_compiler_core/u_dds_pha_gen/accu_reg [25]),
+	.I1(\u_dds_compiler_core/w_chX_pinc [25]),
+	.I3(GND),
+	.CIN(\u_dds_compiler_core/u_dds_pha_gen/n46_2 ),
+	.COUT(\u_dds_compiler_core/u_dds_pha_gen/n45_2 ),
+	.SUM(\u_dds_compiler_core/u_dds_pha_gen/n45_1 )
+);
+defparam \u_dds_compiler_core/u_dds_pha_gen/n45_s .ALU_MODE=0;
+ALU \u_dds_compiler_core/u_dds_pha_gen/n44_s  (
+	.I0(\u_dds_compiler_core/u_dds_pha_gen/accu_reg [26]),
+	.I1(\u_dds_compiler_core/w_chX_pinc [26]),
+	.I3(GND),
+	.CIN(\u_dds_compiler_core/u_dds_pha_gen/n45_2 ),
+	.COUT(\u_dds_compiler_core/u_dds_pha_gen/n44_2 ),
+	.SUM(\u_dds_compiler_core/u_dds_pha_gen/n44_1 )
+);
+defparam \u_dds_compiler_core/u_dds_pha_gen/n44_s .ALU_MODE=0;
+ALU \u_dds_compiler_core/u_dds_pha_gen/n43_s  (
+	.I0(\u_dds_compiler_core/u_dds_pha_gen/accu_reg [27]),
+	.I1(\u_dds_compiler_core/w_chX_pinc [27]),
+	.I3(GND),
+	.CIN(\u_dds_compiler_core/u_dds_pha_gen/n44_2 ),
+	.COUT(\u_dds_compiler_core/u_dds_pha_gen/n43_2 ),
+	.SUM(\u_dds_compiler_core/u_dds_pha_gen/n43_1 )
+);
+defparam \u_dds_compiler_core/u_dds_pha_gen/n43_s .ALU_MODE=0;
+ALU \u_dds_compiler_core/u_dds_pha_gen/n42_s  (
+	.I0(\u_dds_compiler_core/u_dds_pha_gen/accu_reg [28]),
+	.I1(\u_dds_compiler_core/w_chX_pinc [28]),
+	.I3(GND),
+	.CIN(\u_dds_compiler_core/u_dds_pha_gen/n43_2 ),
+	.COUT(\u_dds_compiler_core/u_dds_pha_gen/n42_2 ),
+	.SUM(\u_dds_compiler_core/u_dds_pha_gen/n42_1 )
+);
+defparam \u_dds_compiler_core/u_dds_pha_gen/n42_s .ALU_MODE=0;
+ALU \u_dds_compiler_core/u_dds_pha_gen/n41_s  (
+	.I0(\u_dds_compiler_core/u_dds_pha_gen/accu_reg [29]),
+	.I1(\u_dds_compiler_core/w_chX_pinc [29]),
+	.I3(GND),
+	.CIN(\u_dds_compiler_core/u_dds_pha_gen/n42_2 ),
+	.COUT(\u_dds_compiler_core/u_dds_pha_gen/n41_2 ),
+	.SUM(\u_dds_compiler_core/u_dds_pha_gen/n41_1 )
+);
+defparam \u_dds_compiler_core/u_dds_pha_gen/n41_s .ALU_MODE=0;
+ALU \u_dds_compiler_core/u_dds_pha_gen/n40_s  (
+	.I0(\u_dds_compiler_core/u_dds_pha_gen/accu_reg [30]),
+	.I1(\u_dds_compiler_core/w_chX_pinc [30]),
+	.I3(GND),
+	.CIN(\u_dds_compiler_core/u_dds_pha_gen/n41_2 ),
+	.COUT(\u_dds_compiler_core/u_dds_pha_gen/n40_2 ),
+	.SUM(\u_dds_compiler_core/u_dds_pha_gen/n40_1 )
+);
+defparam \u_dds_compiler_core/u_dds_pha_gen/n40_s .ALU_MODE=0;
+ALU \u_dds_compiler_core/u_dds_pha_gen/n39_s  (
+	.I0(\u_dds_compiler_core/u_dds_pha_gen/accu_reg [31]),
+	.I1(\u_dds_compiler_core/w_chX_pinc [31]),
+	.I3(GND),
+	.CIN(\u_dds_compiler_core/u_dds_pha_gen/n40_2 ),
+	.COUT(\u_dds_compiler_core/u_dds_pha_gen/n39_0_COUT ),
+	.SUM(\u_dds_compiler_core/u_dds_pha_gen/n39_1 )
+);
+defparam \u_dds_compiler_core/u_dds_pha_gen/n39_s .ALU_MODE=0;
+ALU \u_dds_compiler_core/u_dds_pha_gen/n232_s  (
+	.I0(\u_dds_compiler_core/u_dds_pha_gen/accu_reg [0]),
+	.I1(\u_dds_compiler_core/u_dds_pha_gen/accu_off [0]),
+	.I3(GND),
+	.CIN(GND),
+	.COUT(\u_dds_compiler_core/u_dds_pha_gen/n232_2 ),
+	.SUM(\u_dds_compiler_core/u_dds_pha_gen/n232_1 )
+);
+defparam \u_dds_compiler_core/u_dds_pha_gen/n232_s .ALU_MODE=0;
+ALU \u_dds_compiler_core/u_dds_pha_gen/n231_s  (
+	.I0(\u_dds_compiler_core/u_dds_pha_gen/accu_reg [1]),
+	.I1(\u_dds_compiler_core/u_dds_pha_gen/accu_off [1]),
+	.I3(GND),
+	.CIN(\u_dds_compiler_core/u_dds_pha_gen/n232_2 ),
+	.COUT(\u_dds_compiler_core/u_dds_pha_gen/n231_2 ),
+	.SUM(\u_dds_compiler_core/u_dds_pha_gen/n231_1 )
+);
+defparam \u_dds_compiler_core/u_dds_pha_gen/n231_s .ALU_MODE=0;
+ALU \u_dds_compiler_core/u_dds_pha_gen/n230_s  (
+	.I0(\u_dds_compiler_core/u_dds_pha_gen/accu_reg [2]),
+	.I1(\u_dds_compiler_core/u_dds_pha_gen/accu_off [2]),
+	.I3(GND),
+	.CIN(\u_dds_compiler_core/u_dds_pha_gen/n231_2 ),
+	.COUT(\u_dds_compiler_core/u_dds_pha_gen/n230_2 ),
+	.SUM(\u_dds_compiler_core/u_dds_pha_gen/n230_1 )
+);
+defparam \u_dds_compiler_core/u_dds_pha_gen/n230_s .ALU_MODE=0;
+ALU \u_dds_compiler_core/u_dds_pha_gen/n229_s  (
+	.I0(\u_dds_compiler_core/u_dds_pha_gen/accu_reg [3]),
+	.I1(\u_dds_compiler_core/u_dds_pha_gen/accu_off [3]),
+	.I3(GND),
+	.CIN(\u_dds_compiler_core/u_dds_pha_gen/n230_2 ),
+	.COUT(\u_dds_compiler_core/u_dds_pha_gen/n229_2 ),
+	.SUM(\u_dds_compiler_core/u_dds_pha_gen/n229_1 )
+);
+defparam \u_dds_compiler_core/u_dds_pha_gen/n229_s .ALU_MODE=0;
+ALU \u_dds_compiler_core/u_dds_pha_gen/n228_s  (
+	.I0(\u_dds_compiler_core/u_dds_pha_gen/accu_reg [4]),
+	.I1(\u_dds_compiler_core/u_dds_pha_gen/accu_off [4]),
+	.I3(GND),
+	.CIN(\u_dds_compiler_core/u_dds_pha_gen/n229_2 ),
+	.COUT(\u_dds_compiler_core/u_dds_pha_gen/n228_2 ),
+	.SUM(\u_dds_compiler_core/u_dds_pha_gen/n228_1 )
+);
+defparam \u_dds_compiler_core/u_dds_pha_gen/n228_s .ALU_MODE=0;
+ALU \u_dds_compiler_core/u_dds_pha_gen/n227_s  (
+	.I0(\u_dds_compiler_core/u_dds_pha_gen/accu_reg [5]),
+	.I1(\u_dds_compiler_core/u_dds_pha_gen/accu_off [5]),
+	.I3(GND),
+	.CIN(\u_dds_compiler_core/u_dds_pha_gen/n228_2 ),
+	.COUT(\u_dds_compiler_core/u_dds_pha_gen/n227_2 ),
+	.SUM(\u_dds_compiler_core/u_dds_pha_gen/n227_1 )
+);
+defparam \u_dds_compiler_core/u_dds_pha_gen/n227_s .ALU_MODE=0;
+ALU \u_dds_compiler_core/u_dds_pha_gen/n226_s  (
+	.I0(\u_dds_compiler_core/u_dds_pha_gen/accu_reg [6]),
+	.I1(\u_dds_compiler_core/u_dds_pha_gen/accu_off [6]),
+	.I3(GND),
+	.CIN(\u_dds_compiler_core/u_dds_pha_gen/n227_2 ),
+	.COUT(\u_dds_compiler_core/u_dds_pha_gen/n226_2 ),
+	.SUM(\u_dds_compiler_core/u_dds_pha_gen/n226_1 )
+);
+defparam \u_dds_compiler_core/u_dds_pha_gen/n226_s .ALU_MODE=0;
+ALU \u_dds_compiler_core/u_dds_pha_gen/n225_s  (
+	.I0(\u_dds_compiler_core/u_dds_pha_gen/accu_reg [7]),
+	.I1(\u_dds_compiler_core/u_dds_pha_gen/accu_off [7]),
+	.I3(GND),
+	.CIN(\u_dds_compiler_core/u_dds_pha_gen/n226_2 ),
+	.COUT(\u_dds_compiler_core/u_dds_pha_gen/n225_2 ),
+	.SUM(\u_dds_compiler_core/u_dds_pha_gen/n225_1 )
+);
+defparam \u_dds_compiler_core/u_dds_pha_gen/n225_s .ALU_MODE=0;
+ALU \u_dds_compiler_core/u_dds_pha_gen/n224_s  (
+	.I0(\u_dds_compiler_core/u_dds_pha_gen/accu_reg [8]),
+	.I1(\u_dds_compiler_core/u_dds_pha_gen/accu_off [8]),
+	.I3(GND),
+	.CIN(\u_dds_compiler_core/u_dds_pha_gen/n225_2 ),
+	.COUT(\u_dds_compiler_core/u_dds_pha_gen/n224_2 ),
+	.SUM(\u_dds_compiler_core/u_dds_pha_gen/n224_1 )
+);
+defparam \u_dds_compiler_core/u_dds_pha_gen/n224_s .ALU_MODE=0;
+ALU \u_dds_compiler_core/u_dds_pha_gen/n223_s  (
+	.I0(\u_dds_compiler_core/u_dds_pha_gen/accu_reg [9]),
+	.I1(\u_dds_compiler_core/u_dds_pha_gen/accu_off [9]),
+	.I3(GND),
+	.CIN(\u_dds_compiler_core/u_dds_pha_gen/n224_2 ),
+	.COUT(\u_dds_compiler_core/u_dds_pha_gen/n223_2 ),
+	.SUM(\u_dds_compiler_core/u_dds_pha_gen/n223_1 )
+);
+defparam \u_dds_compiler_core/u_dds_pha_gen/n223_s .ALU_MODE=0;
+ALU \u_dds_compiler_core/u_dds_pha_gen/n222_s  (
+	.I0(\u_dds_compiler_core/u_dds_pha_gen/accu_reg [10]),
+	.I1(\u_dds_compiler_core/u_dds_pha_gen/accu_off [10]),
+	.I3(GND),
+	.CIN(\u_dds_compiler_core/u_dds_pha_gen/n223_2 ),
+	.COUT(\u_dds_compiler_core/u_dds_pha_gen/n222_2 ),
+	.SUM(\u_dds_compiler_core/u_dds_pha_gen/n222_1 )
+);
+defparam \u_dds_compiler_core/u_dds_pha_gen/n222_s .ALU_MODE=0;
+ALU \u_dds_compiler_core/u_dds_pha_gen/n221_s  (
+	.I0(\u_dds_compiler_core/u_dds_pha_gen/accu_reg [11]),
+	.I1(\u_dds_compiler_core/u_dds_pha_gen/accu_off [11]),
+	.I3(GND),
+	.CIN(\u_dds_compiler_core/u_dds_pha_gen/n222_2 ),
+	.COUT(\u_dds_compiler_core/u_dds_pha_gen/n221_2 ),
+	.SUM(\u_dds_compiler_core/u_dds_pha_gen/n221_1 )
+);
+defparam \u_dds_compiler_core/u_dds_pha_gen/n221_s .ALU_MODE=0;
+ALU \u_dds_compiler_core/u_dds_pha_gen/n220_s  (
+	.I0(\u_dds_compiler_core/u_dds_pha_gen/accu_reg [12]),
+	.I1(\u_dds_compiler_core/u_dds_pha_gen/accu_off [12]),
+	.I3(GND),
+	.CIN(\u_dds_compiler_core/u_dds_pha_gen/n221_2 ),
+	.COUT(\u_dds_compiler_core/u_dds_pha_gen/n220_2 ),
+	.SUM(\u_dds_compiler_core/u_dds_pha_gen/n220_1 )
+);
+defparam \u_dds_compiler_core/u_dds_pha_gen/n220_s .ALU_MODE=0;
+ALU \u_dds_compiler_core/u_dds_pha_gen/n219_s  (
+	.I0(\u_dds_compiler_core/u_dds_pha_gen/accu_reg [13]),
+	.I1(\u_dds_compiler_core/u_dds_pha_gen/accu_off [13]),
+	.I3(GND),
+	.CIN(\u_dds_compiler_core/u_dds_pha_gen/n220_2 ),
+	.COUT(\u_dds_compiler_core/u_dds_pha_gen/n219_2 ),
+	.SUM(\u_dds_compiler_core/u_dds_pha_gen/n219_1 )
+);
+defparam \u_dds_compiler_core/u_dds_pha_gen/n219_s .ALU_MODE=0;
+ALU \u_dds_compiler_core/u_dds_pha_gen/n218_s  (
+	.I0(\u_dds_compiler_core/u_dds_pha_gen/accu_reg [14]),
+	.I1(\u_dds_compiler_core/u_dds_pha_gen/accu_off [14]),
+	.I3(GND),
+	.CIN(\u_dds_compiler_core/u_dds_pha_gen/n219_2 ),
+	.COUT(\u_dds_compiler_core/u_dds_pha_gen/n218_2 ),
+	.SUM(\u_dds_compiler_core/u_dds_pha_gen/n218_1 )
+);
+defparam \u_dds_compiler_core/u_dds_pha_gen/n218_s .ALU_MODE=0;
+ALU \u_dds_compiler_core/u_dds_pha_gen/n217_s  (
+	.I0(\u_dds_compiler_core/u_dds_pha_gen/accu_reg [15]),
+	.I1(\u_dds_compiler_core/u_dds_pha_gen/accu_off [15]),
+	.I3(GND),
+	.CIN(\u_dds_compiler_core/u_dds_pha_gen/n218_2 ),
+	.COUT(\u_dds_compiler_core/u_dds_pha_gen/n217_2 ),
+	.SUM(\u_dds_compiler_core/u_dds_pha_gen/n217_1 )
+);
+defparam \u_dds_compiler_core/u_dds_pha_gen/n217_s .ALU_MODE=0;
+ALU \u_dds_compiler_core/u_dds_pha_gen/n216_s  (
+	.I0(\u_dds_compiler_core/u_dds_pha_gen/accu_reg [16]),
+	.I1(\u_dds_compiler_core/u_dds_pha_gen/accu_off [16]),
+	.I3(GND),
+	.CIN(\u_dds_compiler_core/u_dds_pha_gen/n217_2 ),
+	.COUT(\u_dds_compiler_core/u_dds_pha_gen/n216_2 ),
+	.SUM(\u_dds_compiler_core/u_dds_pha_gen/n216_1 )
+);
+defparam \u_dds_compiler_core/u_dds_pha_gen/n216_s .ALU_MODE=0;
+ALU \u_dds_compiler_core/u_dds_pha_gen/n215_s  (
+	.I0(\u_dds_compiler_core/u_dds_pha_gen/accu_reg [17]),
+	.I1(\u_dds_compiler_core/u_dds_pha_gen/accu_off [17]),
+	.I3(GND),
+	.CIN(\u_dds_compiler_core/u_dds_pha_gen/n216_2 ),
+	.COUT(\u_dds_compiler_core/u_dds_pha_gen/n215_2 ),
+	.SUM(\u_dds_compiler_core/u_dds_pha_gen/n215_1 )
+);
+defparam \u_dds_compiler_core/u_dds_pha_gen/n215_s .ALU_MODE=0;
+ALU \u_dds_compiler_core/u_dds_pha_gen/n214_s  (
+	.I0(\u_dds_compiler_core/u_dds_pha_gen/accu_reg [18]),
+	.I1(\u_dds_compiler_core/u_dds_pha_gen/accu_off [18]),
+	.I3(GND),
+	.CIN(\u_dds_compiler_core/u_dds_pha_gen/n215_2 ),
+	.COUT(\u_dds_compiler_core/u_dds_pha_gen/n214_2 ),
+	.SUM(\u_dds_compiler_core/u_dds_pha_gen/n214_1 )
+);
+defparam \u_dds_compiler_core/u_dds_pha_gen/n214_s .ALU_MODE=0;
+ALU \u_dds_compiler_core/u_dds_pha_gen/n213_s  (
+	.I0(\u_dds_compiler_core/u_dds_pha_gen/accu_reg [19]),
+	.I1(\u_dds_compiler_core/u_dds_pha_gen/accu_off [19]),
+	.I3(GND),
+	.CIN(\u_dds_compiler_core/u_dds_pha_gen/n214_2 ),
+	.COUT(\u_dds_compiler_core/u_dds_pha_gen/n213_2 ),
+	.SUM(\u_dds_compiler_core/u_dds_pha_gen/n213_1 )
+);
+defparam \u_dds_compiler_core/u_dds_pha_gen/n213_s .ALU_MODE=0;
+ALU \u_dds_compiler_core/u_dds_pha_gen/n212_s  (
+	.I0(\u_dds_compiler_core/u_dds_pha_gen/accu_reg [20]),
+	.I1(\u_dds_compiler_core/u_dds_pha_gen/accu_off [20]),
+	.I3(GND),
+	.CIN(\u_dds_compiler_core/u_dds_pha_gen/n213_2 ),
+	.COUT(\u_dds_compiler_core/u_dds_pha_gen/n212_2 ),
+	.SUM(\u_dds_compiler_core/u_dds_pha_gen/n212_1 )
+);
+defparam \u_dds_compiler_core/u_dds_pha_gen/n212_s .ALU_MODE=0;
+ALU \u_dds_compiler_core/u_dds_pha_gen/n211_s  (
+	.I0(\u_dds_compiler_core/u_dds_pha_gen/accu_reg [21]),
+	.I1(\u_dds_compiler_core/u_dds_pha_gen/accu_off [21]),
+	.I3(GND),
+	.CIN(\u_dds_compiler_core/u_dds_pha_gen/n212_2 ),
+	.COUT(\u_dds_compiler_core/u_dds_pha_gen/n211_2 ),
+	.SUM(\u_dds_compiler_core/u_dds_pha_gen/n211_1 )
+);
+defparam \u_dds_compiler_core/u_dds_pha_gen/n211_s .ALU_MODE=0;
+ALU \u_dds_compiler_core/u_dds_pha_gen/n210_s  (
+	.I0(\u_dds_compiler_core/u_dds_pha_gen/accu_reg [22]),
+	.I1(\u_dds_compiler_core/u_dds_pha_gen/accu_off [22]),
+	.I3(GND),
+	.CIN(\u_dds_compiler_core/u_dds_pha_gen/n211_2 ),
+	.COUT(\u_dds_compiler_core/u_dds_pha_gen/n210_2 ),
+	.SUM(\u_dds_compiler_core/u_dds_pha_gen/n210_1 )
+);
+defparam \u_dds_compiler_core/u_dds_pha_gen/n210_s .ALU_MODE=0;
+ALU \u_dds_compiler_core/u_dds_pha_gen/n209_s  (
+	.I0(\u_dds_compiler_core/u_dds_pha_gen/accu_reg [23]),
+	.I1(\u_dds_compiler_core/u_dds_pha_gen/accu_off [23]),
+	.I3(GND),
+	.CIN(\u_dds_compiler_core/u_dds_pha_gen/n210_2 ),
+	.COUT(\u_dds_compiler_core/u_dds_pha_gen/n209_2 ),
+	.SUM(\u_dds_compiler_core/u_dds_pha_gen/n209_1 )
+);
+defparam \u_dds_compiler_core/u_dds_pha_gen/n209_s .ALU_MODE=0;
+ALU \u_dds_compiler_core/u_dds_pha_gen/n208_s  (
+	.I0(\u_dds_compiler_core/u_dds_pha_gen/accu_reg [24]),
+	.I1(\u_dds_compiler_core/u_dds_pha_gen/accu_off [24]),
+	.I3(GND),
+	.CIN(\u_dds_compiler_core/u_dds_pha_gen/n209_2 ),
+	.COUT(\u_dds_compiler_core/u_dds_pha_gen/n208_2 ),
+	.SUM(\u_dds_compiler_core/u_dds_pha_gen/n208_1 )
+);
+defparam \u_dds_compiler_core/u_dds_pha_gen/n208_s .ALU_MODE=0;
+ALU \u_dds_compiler_core/u_dds_pha_gen/n207_s  (
+	.I0(\u_dds_compiler_core/u_dds_pha_gen/accu_reg [25]),
+	.I1(\u_dds_compiler_core/u_dds_pha_gen/accu_off [25]),
+	.I3(GND),
+	.CIN(\u_dds_compiler_core/u_dds_pha_gen/n208_2 ),
+	.COUT(\u_dds_compiler_core/u_dds_pha_gen/n207_2 ),
+	.SUM(\u_dds_compiler_core/u_dds_pha_gen/n207_1 )
+);
+defparam \u_dds_compiler_core/u_dds_pha_gen/n207_s .ALU_MODE=0;
+ALU \u_dds_compiler_core/u_dds_pha_gen/n206_s  (
+	.I0(\u_dds_compiler_core/u_dds_pha_gen/accu_reg [26]),
+	.I1(\u_dds_compiler_core/u_dds_pha_gen/accu_off [26]),
+	.I3(GND),
+	.CIN(\u_dds_compiler_core/u_dds_pha_gen/n207_2 ),
+	.COUT(\u_dds_compiler_core/u_dds_pha_gen/n206_2 ),
+	.SUM(\u_dds_compiler_core/u_dds_pha_gen/n206_1 )
+);
+defparam \u_dds_compiler_core/u_dds_pha_gen/n206_s .ALU_MODE=0;
+ALU \u_dds_compiler_core/u_dds_pha_gen/n205_s  (
+	.I0(\u_dds_compiler_core/u_dds_pha_gen/accu_reg [27]),
+	.I1(\u_dds_compiler_core/u_dds_pha_gen/accu_off [27]),
+	.I3(GND),
+	.CIN(\u_dds_compiler_core/u_dds_pha_gen/n206_2 ),
+	.COUT(\u_dds_compiler_core/u_dds_pha_gen/n205_2 ),
+	.SUM(\u_dds_compiler_core/u_dds_pha_gen/n205_1 )
+);
+defparam \u_dds_compiler_core/u_dds_pha_gen/n205_s .ALU_MODE=0;
+ALU \u_dds_compiler_core/u_dds_pha_gen/n204_s  (
+	.I0(\u_dds_compiler_core/u_dds_pha_gen/accu_reg [28]),
+	.I1(\u_dds_compiler_core/u_dds_pha_gen/accu_off [28]),
+	.I3(GND),
+	.CIN(\u_dds_compiler_core/u_dds_pha_gen/n205_2 ),
+	.COUT(\u_dds_compiler_core/u_dds_pha_gen/n204_2 ),
+	.SUM(\u_dds_compiler_core/u_dds_pha_gen/n204_1 )
+);
+defparam \u_dds_compiler_core/u_dds_pha_gen/n204_s .ALU_MODE=0;
+ALU \u_dds_compiler_core/u_dds_pha_gen/n203_s  (
+	.I0(\u_dds_compiler_core/u_dds_pha_gen/accu_reg [29]),
+	.I1(\u_dds_compiler_core/u_dds_pha_gen/accu_off [29]),
+	.I3(GND),
+	.CIN(\u_dds_compiler_core/u_dds_pha_gen/n204_2 ),
+	.COUT(\u_dds_compiler_core/u_dds_pha_gen/n203_2 ),
+	.SUM(\u_dds_compiler_core/u_dds_pha_gen/n203_1 )
+);
+defparam \u_dds_compiler_core/u_dds_pha_gen/n203_s .ALU_MODE=0;
+ALU \u_dds_compiler_core/u_dds_pha_gen/n202_s  (
+	.I0(\u_dds_compiler_core/u_dds_pha_gen/accu_reg [30]),
+	.I1(\u_dds_compiler_core/u_dds_pha_gen/accu_off [30]),
+	.I3(GND),
+	.CIN(\u_dds_compiler_core/u_dds_pha_gen/n203_2 ),
+	.COUT(\u_dds_compiler_core/u_dds_pha_gen/n202_2 ),
+	.SUM(\u_dds_compiler_core/u_dds_pha_gen/n202_1 )
+);
+defparam \u_dds_compiler_core/u_dds_pha_gen/n202_s .ALU_MODE=0;
+ALU \u_dds_compiler_core/u_dds_pha_gen/n201_s  (
+	.I0(\u_dds_compiler_core/u_dds_pha_gen/accu_reg [31]),
+	.I1(\u_dds_compiler_core/u_dds_pha_gen/accu_off [31]),
+	.I3(GND),
+	.CIN(\u_dds_compiler_core/u_dds_pha_gen/n202_2 ),
+	.COUT(\u_dds_compiler_core/u_dds_pha_gen/n201_0_COUT ),
+	.SUM(\u_dds_compiler_core/u_dds_pha_gen/n201_1 )
+);
+defparam \u_dds_compiler_core/u_dds_pha_gen/n201_s .ALU_MODE=0;
+LUT1 \u_dds_compiler_core/u_dds_pha_gen/n10_s2  (
+	.I0(\u_dds_compiler_core/u_dds_pha_gen/local_cnt [0]),
+	.F(\u_dds_compiler_core/u_dds_pha_gen/n10_6 )
+);
+defparam \u_dds_compiler_core/u_dds_pha_gen/n10_s2 .INIT=2'h1;
+endmodule

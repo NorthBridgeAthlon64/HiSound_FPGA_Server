@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE gowin-synthesis-project>
+<Project>
+    <Version>beta</Version>
+    <Device id="GW1NSR-4C" package="QFN48P" speed="7" partNumber="GW1NSR-LV4CQN48PC7/I6"/>
+    <FileList>
+        <File path="E:/Gowin/Gowin_V1.9.12.02_SP1_x64/IDE/ipcore/DDS_II/data/dds_ii_top.v" type="verilog"/>
+        <File path="E:/Gowin/Gowin_V1.9.12.02_SP1_x64/IDE/ipcore/DDS_II/data/dds_ii_core_encryption.v" type="verilog"/>
+    </FileList>
+    <OptionList>
+        <Option type="disable_insert_pad" value="1"/>
+        <Option type="include_path" value="E:/Gowin/Gowin_V1.9.12.02_SP1_x64/IDE/ipcore/DDS_II/data"/>
+        <Option type="include_path" value="D:/GowinProject/TangNano4k/Project/HiSound_Server/src/i2s_dds_ii/temp/dds_ii"/>
+        <Option type="ip_version" value="1.1"/>
+        <Option type="output_file" value="i2s_dds_ii.vg"/>
+        <Option type="output_template" value="i2s_dds_ii_tmp.v"/>
+        <Option type="ram_balance" value="1"/>
+        <Option type="ram_rw_check" value="1"/>
+        <Option type="vcc" value="1.2"/>
+        <Option type="vccx" value="3.3"/>
+        <Option type="verilog_language" value="sysv-2017"/>
+    </OptionList>
+</Project>
