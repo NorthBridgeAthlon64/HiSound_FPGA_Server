@@ -1,15 +1,12 @@
 // ========================================
-// PDM→PCM
-// BYPASS_FIR=1：bclk 域 4级CIC+DC+LPF（对照）
-// BYPASS_FIR=0：bclk 域 4级CIC+DC → FAST_CLK 域 97-tap 对称 FIR
+// PDM→PCM 多级抽取架构（参照 pdmmic-example）
+//   第1级：4级CIC ×16抽取 → 192kHz
+//   第2级：1阶IIR抗混叠 + ×4下采样 → 48kHz
+//   第3级：2级HPF(DC阻断) → 4级LPF → softclip → expander
+// BYPASS_FIR=1：旁路模式（FIR 暂不用）
+// BYPASS_FIR=0：bclk 域 CIC+DC → FAST_CLK 域 97-tap 对称 FIR
 //
-// 时钟：PDM_CLK=bclk=pll/32；FAST_CLK=pll_4x；每 PCM 样点 = 64*bclk = 2048*fast
-// FIR 流水线：ADDR→LAT→CAPT(锁存x/h)→MAC(CE)→HOLD→ACC(锁存dout到acc)
-//   C 只接 acc；HOLD 错开 OUT_REG 同沿，避免 acc 采到脏数据
-// CDC：samp 握手 + 1 深 skid；fir_y 先锁存再翻 done，bclk 域再二次锁存
-// 后处理：softclip(8:1渐近尾) → 后置LPF → 连续比率扩展器 → I2S pack
-// ★DC阻断器/前置LPF 移位死区保底：否则大声后残余直流(≤255)永久卡死，
-//  经 FIR×166 放大成输出恒定直流(~61%FS) → "大声后持续沙沙/破音"的真根因
+// 时钟：PDM_CLK=bclk=pll/32；FAST_CLK=pll_4x
 // RESET 低有效
 // ========================================
 module PDM_TO_PCM (
@@ -27,9 +24,11 @@ module PDM_TO_PCM (
 
     localparam integer BYPASS_FIR   = 1;   // 通声旁路：CIC+DC+LPF（FIR 暂不用）
     localparam integer TEST_SINE    = 0;
-    localparam integer OSR         = 64;
+    localparam integer OSR_CIC     = 16;  // 第1级CIC抽取（3.072M→192k）
+    localparam integer OSR_POST    = 4;   // 第2级下采样（192k→48k）
+    localparam integer OSR         = OSR_CIC * OSR_POST; // 总抽取=64
     localparam integer CIC_W       = 32;
-    localparam integer CIC_SHIFT   = 12;  // 4级CIC：gain=64^4=2^24，>>12归一化到2^12
+    localparam integer CIC_SHIFT   = 4;   // 4级CIC: gain=16^4=2^16, >>4归一化到2^12
     localparam integer FIR_IN_SHR  = 1;
     localparam integer FIR_GAIN    = 7;
     // 旁路：GAIN+1 提人声；softclip 防爆；轻扩展器压安静沙沙（无硬静噪、无关麦时钟）
@@ -235,7 +234,11 @@ module PDM_TO_PCM (
     wire signed [CIC_W-1:0] comb4_r = comb3_r - comb_z4_r;
 
     reg signed [23:0] cic_cap_l, cic_cap_r;
-    reg               cic_ready;
+    reg               cic_ready;      // 192kHz CIC输出脉冲
+    reg               proc_ready;     // 48kHz 抗混叠后有效脉冲
+    // 多级抽取：CIC@192kHz → 抗混叠IIR → 4x下采样 → HPF/LPF@48kHz
+    reg [1:0] post_cnt;              // 第2级下采样计数器(0..3)
+    reg signed [23:0] aa_l, aa_r;    // 抗混叠IIR(192kHz域)
     // 2 级级联 DC 阻断/高通，滚降 40dB/dec，有效压制 50Hz 工频及低频噪声
     // >>6: fc≈120Hz, 50Hz 衰减约 -7dB/级(共 -14dB)
     reg signed [23:0] dc_x1_l, dc_y1_l, dc_x2_l, dc_y2_l;
@@ -386,7 +389,8 @@ module PDM_TO_PCM (
             int1_r <= 0; int2_r <= 0; int3_r <= 0; int4_r <= 0;
             comb_z1_l <= 0; comb_z2_l <= 0; comb_z3_l <= 0; comb_z4_l <= 0;
             comb_z1_r <= 0; comb_z2_r <= 0; comb_z3_r <= 0; comb_z4_r <= 0;
-            cic_cap_l <= 0; cic_cap_r <= 0; cic_ready <= 0;
+            cic_cap_l <= 0; cic_cap_r <= 0; cic_ready <= 0; proc_ready <= 0;
+            post_cnt <= 0; aa_l <= 0; aa_r <= 0;
             dc_x1_l <= 0; dc_y1_l <= 0; dc_x2_l <= 0; dc_y2_l <= 0;
             dc_x1_r <= 0; dc_y1_r <= 0; dc_x2_r <= 0; dc_y2_r <= 0;
             lpf1_l <= 0; lpf1_r <= 0; lpf2_l <= 0; lpf2_r <= 0;
@@ -414,15 +418,34 @@ module PDM_TO_PCM (
             int3_r <= int3_r + int2_r;
             int4_r <= int4_r + int3_r;
 
-            if (cnt == OSR - 1) begin
+            if (cnt == OSR_CIC - 1) begin
                 cnt <= 6'd0;
                 comb_z1_l <= int4_l; comb_z2_l <= comb1_l; comb_z3_l <= comb2_l; comb_z4_l <= comb3_l;
                 comb_z1_r <= int4_r; comb_z2_r <= comb1_r; comb_z3_r <= comb2_r; comb_z4_r <= comb3_r;
                 cic_cap_l <= sat24(comb4_l >>> CIC_SHIFT);
                 cic_cap_r <= sat24(comb4_r >>> CIC_SHIFT);
-                cic_ready <= 1'b1;
+                cic_ready <= 1'b1;   // 192kHz 单周期脉冲
             end else
                 cnt <= cnt + 6'd1;
+
+            // === 第2级：抗混叠IIR + 4x下采样 (192kHz → 48kHz) ===
+            // 参照 pdmmic-example 多级抽取架构，CIC×16→HB→HB→FIR
+            // GW1NSR无DSP：用1阶IIR(fc≈30kHz@192k)近似半带抗混叠
+            // proc_ready 在每4个CIC输出时脉冲一次，驱动后续48kHz处理链
+            if (cic_ready) begin
+                aa_l <= aa_l + ((cic_cap_l - aa_l) >>> 2);
+                aa_r <= aa_r + ((cic_cap_r - aa_r) >>> 2);
+                cic_ready <= 1'b0;
+                if (post_cnt == OSR_POST - 1) begin
+                    post_cnt   <= 2'd0;
+                    proc_ready <= 1'b1;  // 48kHz：aa_l/r 已稳定有效
+                end else begin
+                    post_cnt   <= post_cnt + 2'd1;
+                    proc_ready <= 1'b0;
+                end
+            end else begin
+                proc_ready <= 1'b0;
+            end
 
             done_meta <= fir_done_f;
             done_sync <= done_meta;
@@ -545,8 +568,8 @@ module PDM_TO_PCM (
                         busy_nxt = 1'b0;
                 end
 
-                // 2) 再处理新 CIC 样点（用 busy_nxt，避免同拍竞态）
-                if (cic_ready) begin
+                // 2) 再处理抗混叠后样点（用 busy_nxt，避免同拍竞态）
+                if (proc_ready) begin
                     // === 2级级联高通滤波器（DC阻断 + 低频噪声压制）===
                     // H(z) = [(1-z⁻¹)/(1-63/64·z⁻¹)]²  fc≈120Hz/级
                     // 50Hz 衰减 -14dB，100Hz -3dB，有效压制工频及<550Hz底噪
@@ -555,10 +578,10 @@ module PDM_TO_PCM (
                     if (dc_y1_l > 24'sd0 && leak_l == 24'sd0) leak_l = 24'sd1;
                     leak_r = dc_y1_r >>> 6;
                     if (dc_y1_r > 24'sd0 && leak_r == 24'sd0) leak_r = 24'sd1;
-                    dc_l = (cic_cap_l - dc_x1_l) + (dc_y1_l - leak_l);
-                    dc_r = (cic_cap_r - dc_x1_r) + (dc_y1_r - leak_r);
-                    dc_x1_l <= cic_cap_l; dc_y1_l <= dc_l;
-                    dc_x1_r <= cic_cap_r; dc_y1_r <= dc_r;
+                    dc_l = (aa_l - dc_x1_l) + (dc_y1_l - leak_l);
+                    dc_r = (aa_r - dc_x1_r) + (dc_y1_r - leak_r);
+                    dc_x1_l <= aa_l; dc_y1_l <= dc_l;
+                    dc_x1_r <= aa_r; dc_y1_r <= dc_r;
                     // 第2级：级联加倍滚降至 40dB/dec
                     leak_l = dc_y2_l >>> 6;
                     if (dc_y2_l > 24'sd0 && leak_l == 24'sd0) leak_l = 24'sd1;
@@ -659,7 +682,7 @@ module PDM_TO_PCM (
             end
 
             // ---- 自测试音：连续 1kHz 正弦（配合顶层四相引脚隔离作时间标记）----
-            if (TEST_SINE != 0 && cic_ready) begin
+            if (TEST_SINE != 0 && proc_ready) begin
                 test_idx  <= (test_idx == 6'd47) ? 6'd0 : test_idx + 6'd1;
                 PCM_L     <= {sine_lut(test_idx), 8'b0};
                 PCM_R     <= {sine_lut(test_idx), 8'b0};

@@ -8,14 +8,11 @@ fs = 48000.0
 R = 64.0
 Ncic = 3.0
 ntaps = 97
-# PASS_GAIN=1.3 → +2.3dB 灵敏度；比 FIR_GAIN 6→7(×2=+6dB) 温和，
-# 不会把正常语音峰值推进 softclip 压缩区
-PASS_GAIN = 1.3
-# 抑沙沙：人声主能量 ~0.3–4 kHz；PDM 量化噪声在 5k+ 快速上升
-# f_stop 6500→5200：5.2k 以上切零，直接砍掉沙沙最重的频段；f_cap 保留 4k 人声不闷
-f_cap = 3600.0
-f_stop = 5200.0
-HCOMP_CAP = 1.25
+# 人声已够：略降通带增益；收紧阻带 + 限制 CIC 补偿尖峰，压持续沙沙/啸感
+PASS_GAIN = 1.15
+f_cap = 3000.0
+f_stop = 4200.0
+HCOMP_CAP = 1.05
 
 nfft = 2048
 f = np.linspace(0, fs / 2, nfft, endpoint=False)
@@ -44,7 +41,7 @@ for i, fi in enumerate(f):
 freqs = np.linspace(0, 1.0, 256)
 desired = np.interp(freqs * (fs / 2), f, boost)
 desired[0] = PASS_GAIN
-b = firwin2(ntaps, freqs, desired, window=("kaiser", 8.0))
+b = firwin2(ntaps, freqs, desired, window=("kaiser", 10.0))
 b = b * (PASS_GAIN / np.sum(b))
 q15 = np.clip(np.round(b * 32768).astype(int), -32768, 32767)
 target = int(round(PASS_GAIN * 32768))

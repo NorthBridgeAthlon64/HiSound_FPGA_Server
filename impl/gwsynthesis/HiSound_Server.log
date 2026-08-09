@@ -10,13 +10,18 @@ Analyzing Verilog file 'D:\GowinProject\TangNano4k\Project\HiSound_Server\src\i2
 Analyzing Verilog file 'D:\GowinProject\TangNano4k\Project\HiSound_Server\src\i2s_clk_mux2.v'
 Analyzing Verilog file 'D:\GowinProject\TangNano4k\Project\HiSound_Server\src\i2s_clk_top.v'
 Analyzing Verilog file 'D:\GowinProject\TangNano4k\Project\HiSound_Server\src\i2s_data_mux4.v'
+Analyzing Verilog file 'D:\GowinProject\TangNano4k\Project\HiSound_Server\src\i2s_dds_ii\i2s_dds_ii.v'
 Analyzing Verilog file 'D:\GowinProject\TangNano4k\Project\HiSound_Server\src\i2s_dual_pll_sync.v'
 Analyzing Verilog file 'D:\GowinProject\TangNano4k\Project\HiSound_Server\src\i2s_pll_wrapper.v'
 Analyzing Verilog file 'D:\GowinProject\TangNano4k\Project\HiSound_Server\src\i2s_transmitter.v'
 Analyzing Verilog file 'D:\GowinProject\TangNano4k\Project\HiSound_Server\src\pdm_to_pcm.v'
 Analyzing Verilog file 'D:\GowinProject\TangNano4k\Project\HiSound_Server\src\pll_i2s_44_1k\pll_i2s_44_1k.v'
 Analyzing Verilog file 'D:\GowinProject\TangNano4k\Project\HiSound_Server\src\pll_i2s_48k\pll_i2s_48k.v'
+Analyzing Verilog file 'D:\GowinProject\TangNano4k\Project\HiSound_Server\src\spi_dds_slave.v'
 Compiling module 'i2s_clk_top'("D:\GowinProject\TangNano4k\Project\HiSound_Server\src\i2s_clk_top.v":1)
+Compiling module 'spi_slave'("D:\GowinProject\TangNano4k\Project\HiSound_Server\src\spi_dds_slave.v":8)
+WARN  (EX3791) : Expression size 7 truncated to fit in target size 6("D:\GowinProject\TangNano4k\Project\HiSound_Server\src\spi_dds_slave.v":55)
+WARN  (EX3791) : Expression size 7 truncated to fit in target size 6("D:\GowinProject\TangNano4k\Project\HiSound_Server\src\spi_dds_slave.v":106)
 Compiling module 'i2s_pll_wrapper'("D:\GowinProject\TangNano4k\Project\HiSound_Server\src\i2s_pll_wrapper.v":1)
 Compiling module 'pll_i2s_48k'("D:\GowinProject\TangNano4k\Project\HiSound_Server\src\pll_i2s_48k\pll_i2s_48k.v":10)
 Compiling module 'pll_i2s_44_1k'("D:\GowinProject\TangNano4k\Project\HiSound_Server\src\pll_i2s_44_1k\pll_i2s_44_1k.v":10)
@@ -25,14 +30,17 @@ Compiling module 'i2s_clk_dcs'("D:\GowinProject\TangNano4k\Project\HiSound_Serve
 Compiling module 'i2s_dual_pll_sync'("D:\GowinProject\TangNano4k\Project\HiSound_Server\src\i2s_dual_pll_sync.v":1)
 Compiling module 'i2s_clk_gen'("D:\GowinProject\TangNano4k\Project\HiSound_Server\src\i2s_clk_gen.v":1)
 Compiling module 'i2s_clk_div4'("D:\GowinProject\TangNano4k\Project\HiSound_Server\src\i2s_clk_div4\i2s_clk_div4.v":10)
-Compiling module 'PDM_TO_PCM'("D:\GowinProject\TangNano4k\Project\HiSound_Server\src\pdm_to_pcm.v":15)
+Compiling module 'PDM_TO_PCM'("D:\GowinProject\TangNano4k\Project\HiSound_Server\src\pdm_to_pcm.v":12)
 Compiling module 'fir_ram'("D:\GowinProject\TangNano4k\Project\HiSound_Server\src\fir_ram\fir_ram.v":10)
 Compiling module 'fir_coeff_rom'("D:\GowinProject\TangNano4k\Project\HiSound_Server\src\fir_coeff_rom\fir_coeff_rom.v":10)
 Compiling module 'fir_mac_multalu'("D:\GowinProject\TangNano4k\Project\HiSound_Server\src\fir_mac_multalu\fir_mac_multalu.v":10)
-Compiling module 'I2S_TRANSMITTER'("D:\GowinProject\TangNano4k\Project\HiSound_Server\src\i2s_transmitter.v":11)
+Compiling module 'I2S_TRANSMITTER'("D:\GowinProject\TangNano4k\Project\HiSound_Server\src\i2s_transmitter.v":16)
 Compiling module 'i2s_data_mux4'("D:\GowinProject\TangNano4k\Project\HiSound_Server\src\i2s_data_mux4.v":1)
 NOTE  (EX0101) : Current top module is "i2s_clk_top"
 [5%] Running netlist conversion ...
+WARN  (CV0016) : Input SPI_SCK is unused("D:\GowinProject\TangNano4k\Project\HiSound_Server\src\i2s_clk_top.v":23)
+WARN  (CV0016) : Input SPI_DI is unused("D:\GowinProject\TangNano4k\Project\HiSound_Server\src\i2s_clk_top.v":24)
+WARN  (CV0016) : Input SPI_CSn is unused("D:\GowinProject\TangNano4k\Project\HiSound_Server\src\i2s_clk_top.v":25)
 Running device independent optimization ...
 [10%] Optimizing Phase 0 completed
 [15%] Optimizing Phase 1 completed
@@ -48,13 +56,14 @@ Running technical mapping ...
 [75%] Tech-Mapping Phase 2 completed
 [80%] Tech-Mapping Phase 3 completed
 [90%] Tech-Mapping Phase 4 completed
-WARN  (NL0002) : The module "fir_coeff_rom" instantiated to "u_h" is swept in optimizing("D:\GowinProject\TangNano4k\Project\HiSound_Server\src\pdm_to_pcm.v":309)
-WARN  (NL0002) : The module "fir_mac_multalu" instantiated to "u_mac_l" is swept in optimizing("D:\GowinProject\TangNano4k\Project\HiSound_Server\src\pdm_to_pcm.v":314)
-WARN  (NL0002) : The module "fir_mac_multalu" instantiated to "u_mac_r" is swept in optimizing("D:\GowinProject\TangNano4k\Project\HiSound_Server\src\pdm_to_pcm.v":318)
-WARN  (NL0002) : The module "fir_ram" instantiated to "u_z_l0" is swept in optimizing("D:\GowinProject\TangNano4k\Project\HiSound_Server\src\pdm_to_pcm.v":293)
-WARN  (NL0002) : The module "fir_ram" instantiated to "u_z_l1" is swept in optimizing("D:\GowinProject\TangNano4k\Project\HiSound_Server\src\pdm_to_pcm.v":297)
-WARN  (NL0002) : The module "fir_ram" instantiated to "u_z_r0" is swept in optimizing("D:\GowinProject\TangNano4k\Project\HiSound_Server\src\pdm_to_pcm.v":301)
-WARN  (NL0002) : The module "fir_ram" instantiated to "u_z_r1" is swept in optimizing("D:\GowinProject\TangNano4k\Project\HiSound_Server\src\pdm_to_pcm.v":305)
+WARN  (NL0002) : The module "fir_coeff_rom" instantiated to "u_h" is swept in optimizing("D:\GowinProject\TangNano4k\Project\HiSound_Server\src\pdm_to_pcm.v":316)
+WARN  (NL0002) : The module "fir_mac_multalu" instantiated to "u_mac_l" is swept in optimizing("D:\GowinProject\TangNano4k\Project\HiSound_Server\src\pdm_to_pcm.v":321)
+WARN  (NL0002) : The module "fir_mac_multalu" instantiated to "u_mac_r" is swept in optimizing("D:\GowinProject\TangNano4k\Project\HiSound_Server\src\pdm_to_pcm.v":325)
+WARN  (NL0002) : The module "fir_ram" instantiated to "u_z_l0" is swept in optimizing("D:\GowinProject\TangNano4k\Project\HiSound_Server\src\pdm_to_pcm.v":300)
+WARN  (NL0002) : The module "fir_ram" instantiated to "u_z_l1" is swept in optimizing("D:\GowinProject\TangNano4k\Project\HiSound_Server\src\pdm_to_pcm.v":304)
+WARN  (NL0002) : The module "fir_ram" instantiated to "u_z_r0" is swept in optimizing("D:\GowinProject\TangNano4k\Project\HiSound_Server\src\pdm_to_pcm.v":308)
+WARN  (NL0002) : The module "fir_ram" instantiated to "u_z_r1" is swept in optimizing("D:\GowinProject\TangNano4k\Project\HiSound_Server\src\pdm_to_pcm.v":312)
+WARN  (NL0002) : The module "spi_slave" instantiated to "u_spi" is swept in optimizing("D:\GowinProject\TangNano4k\Project\HiSound_Server\src\i2s_clk_top.v":67)
 [95%] Generate netlist file "D:\GowinProject\TangNano4k\Project\HiSound_Server\impl\gwsynthesis\HiSound_Server.vg" completed
 [100%] Generate report file "D:\GowinProject\TangNano4k\Project\HiSound_Server\impl\gwsynthesis\HiSound_Server_syn.rpt.html" completed
 GowinSynthesis finish

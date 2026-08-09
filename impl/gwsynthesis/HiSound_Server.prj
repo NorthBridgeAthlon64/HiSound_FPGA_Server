@@ -14,12 +14,14 @@
         <File path="D:\GowinProject\TangNano4k\Project\HiSound_Server\src\i2s_clk_mux2.v" type="verilog"/>
         <File path="D:\GowinProject\TangNano4k\Project\HiSound_Server\src\i2s_clk_top.v" type="verilog"/>
         <File path="D:\GowinProject\TangNano4k\Project\HiSound_Server\src\i2s_data_mux4.v" type="verilog"/>
+        <File path="D:\GowinProject\TangNano4k\Project\HiSound_Server\src\i2s_dds_ii\i2s_dds_ii.v" type="verilog"/>
         <File path="D:\GowinProject\TangNano4k\Project\HiSound_Server\src\i2s_dual_pll_sync.v" type="verilog"/>
         <File path="D:\GowinProject\TangNano4k\Project\HiSound_Server\src\i2s_pll_wrapper.v" type="verilog"/>
         <File path="D:\GowinProject\TangNano4k\Project\HiSound_Server\src\i2s_transmitter.v" type="verilog"/>
         <File path="D:\GowinProject\TangNano4k\Project\HiSound_Server\src\pdm_to_pcm.v" type="verilog"/>
         <File path="D:\GowinProject\TangNano4k\Project\HiSound_Server\src\pll_i2s_44_1k\pll_i2s_44_1k.v" type="verilog"/>
         <File path="D:\GowinProject\TangNano4k\Project\HiSound_Server\src\pll_i2s_48k\pll_i2s_48k.v" type="verilog"/>
+        <File path="D:\GowinProject\TangNano4k\Project\HiSound_Server\src\spi_dds_slave.v" type="verilog"/>
     </FileList>
     <OptionList>
         <Option type="disable_insert_pad" value="0"/>

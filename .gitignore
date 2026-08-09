@@ -6,3 +6,4 @@ impl/temp/
 
 # Synthesis logs (optional, keep or ignore)
 # impl/gwsynthesis/*.log
+Gowin_PDM2PCM_RefDesign/

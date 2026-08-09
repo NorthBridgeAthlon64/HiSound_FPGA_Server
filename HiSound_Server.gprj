@@ -15,12 +15,14 @@
         <File path="src/i2s_clk_mux2.v" type="file.verilog" enable="1"/>
         <File path="src/i2s_clk_top.v" type="file.verilog" enable="1"/>
         <File path="src/i2s_data_mux4.v" type="file.verilog" enable="1"/>
+        <File path="src/i2s_dds_ii/i2s_dds_ii.v" type="file.verilog" enable="1"/>
         <File path="src/i2s_dual_pll_sync.v" type="file.verilog" enable="1"/>
         <File path="src/i2s_pll_wrapper.v" type="file.verilog" enable="1"/>
         <File path="src/i2s_transmitter.v" type="file.verilog" enable="1"/>
         <File path="src/pdm_to_pcm.v" type="file.verilog" enable="1"/>
         <File path="src/pll_i2s_44_1k/pll_i2s_44_1k.v" type="file.verilog" enable="1"/>
         <File path="src/pll_i2s_48k/pll_i2s_48k.v" type="file.verilog" enable="1"/>
+        <File path="src/spi_dds_slave.v" type="file.verilog" enable="1"/>
         <File path="src/HiSound_Server.cst" type="file.cst" enable="1"/>
         <File path="src/HiSound_Server.sdc" type="file.sdc" enable="1"/>
     </FileList>
