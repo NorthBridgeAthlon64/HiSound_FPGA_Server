@@ -33,7 +33,7 @@ module PDM_TO_PCM (
     localparam integer FIR_IN_SHR  = 1;
     localparam integer FIR_GAIN    = 7;
     // 旁路：GAIN+1 提人声；softclip 防爆；轻扩展器压安静沙沙（无硬静噪、无关麦时钟）
-    localparam integer BYPASS_GAIN = 6;
+    localparam integer BYPASS_GAIN = 4;  // ×16（旧版×64过大→中等音量也软限幅→失真）
     localparam integer LPF_SHIFT   = 3;   // 3 级 IIR；越小越闷
     localparam integer PRE_LPF_SHIFT  = 3;
     localparam integer POST_LPF_SHIFT = 2;
@@ -43,8 +43,8 @@ module PDM_TO_PCM (
     localparam integer EXP_EN       = 1;
     localparam integer EXP_UNITY_SH = 6;   // unity = 64<<6 = 4096
     localparam integer EXP_FLOOR    = 16;  // −14.5dB 地板（再压安静沙沙；人声被压则改回 16）
-    localparam integer EXP_ATK      = 5;
-    localparam integer EXP_REL      = 8;   // 词间更快收沙沙
+    localparam integer EXP_ATK      = 9;   // ≈21ms 攻击（旧版5=667μs太快→包络追波形→滋滋声）
+    localparam integer EXP_REL      = 12;  // ≈85ms 释放（旧版8=5.3ms太快→增益抖动）
     localparam integer EXP_SQL_EN   = 0;   // 禁止硬静噪 gt=0
     localparam integer EXP_SQL_CLOSE = 2000;
     localparam integer EXP_SQL_OPEN  = 4000;
@@ -166,12 +166,11 @@ module PDM_TO_PCM (
 
     // -------- PDM 采样：双沿独立中窗锁存 --------
     // IM72D128V01：DATA1(LR=GND)下降沿驱动、DATA2(LR=VDD)上升沿驱动；
-    // tDV≤100ns，对面沿后 tHZ=5~30ns 高阻。半周期=16 快拍≈163ns。
-    // 旧实现 SMP_OFF=14 + 共用计数：采样点贴在交接缝，占空比略偏时
-    // 某一沿（常为下降沿→右声道）掉进高阻/串音 → 左右能量失衡。
-    // 现：上升/下降各计各的；默认偏窗中（检测后再等 ~10 拍≈中部有效区）。
-    localparam integer SMP_OFF_RISE = 10; // DATA2 窗中
-    localparam integer SMP_OFF_FALL = 10; // DATA1 窗中；若右仍弱可试 8~11
+    // tDV≤100ns，对面沿后 tHZ=5~30ns 高阻。半周期=16快拍≈163ns。
+    // SMP_OFF=10 时有效延迟≈9拍(92ns)压在tDV极限，微抖即入高阻→爆鸣声
+    // 降至4拍(≈31ns有效延迟)，留70ns裕量，稳固落在数据有效窗内
+    localparam integer SMP_OFF_RISE = 4; // DATA2 窗前部（避开高阻区）
+    localparam integer SMP_OFF_FALL = 4; // DATA1 窗前部
     localparam integer TEST_PDM_MUTE = 0;
     reg [1:0] pdm_clk_sr, pdm_di_sr;
     reg [4:0] smp_cnt_r, smp_cnt_f;
@@ -237,7 +236,10 @@ module PDM_TO_PCM (
 
     reg signed [23:0] cic_cap_l, cic_cap_r;
     reg               cic_ready;
-    reg signed [23:0] dc_x1_l, dc_y1_l, dc_x1_r, dc_y1_r;
+    // 2 级级联 DC 阻断/高通，滚降 40dB/dec，有效压制 50Hz 工频及低频噪声
+    // >>6: fc≈120Hz, 50Hz 衰减约 -7dB/级(共 -14dB)
+    reg signed [23:0] dc_x1_l, dc_y1_l, dc_x2_l, dc_y2_l;
+    reg signed [23:0] dc_x1_r, dc_y1_r, dc_x2_r, dc_y2_r;
     reg signed [23:0] lpf1_l, lpf1_r, lpf2_l, lpf2_r, lpf3_l, lpf3_r;
     reg signed [23:0] lpf4_l, lpf4_r;
     reg signed [23:0] pre_lpf_l, pre_lpf_r;
@@ -385,7 +387,8 @@ module PDM_TO_PCM (
             comb_z1_l <= 0; comb_z2_l <= 0; comb_z3_l <= 0; comb_z4_l <= 0;
             comb_z1_r <= 0; comb_z2_r <= 0; comb_z3_r <= 0; comb_z4_r <= 0;
             cic_cap_l <= 0; cic_cap_r <= 0; cic_ready <= 0;
-            dc_x1_l <= 0; dc_y1_l <= 0; dc_x1_r <= 0; dc_y1_r <= 0;
+            dc_x1_l <= 0; dc_y1_l <= 0; dc_x2_l <= 0; dc_y2_l <= 0;
+            dc_x1_r <= 0; dc_y1_r <= 0; dc_x2_r <= 0; dc_y2_r <= 0;
             lpf1_l <= 0; lpf1_r <= 0; lpf2_l <= 0; lpf2_r <= 0;
             lpf3_l <= 0; lpf3_r <= 0; lpf4_l <= 0; lpf4_r <= 0;
             pre_lpf_l <= 0; pre_lpf_r <= 0;
@@ -435,6 +438,7 @@ module PDM_TO_PCM (
                 reg kick_now;
                 reg signed [17:0] kick_l, kick_r;
                 reg signed [23:0] dc_l, dc_r;
+                reg signed [23:0] dc2_l, dc2_r;  // 第2级HPF输出
                 reg signed [23:0] leak_l, leak_r, step_l, step_r;
                 reg signed [31:0] by_l, by_r;
                 reg signed [23:0] a_l, a_r, b_l, b_r, c_l, c_r, d_l, d_r;
@@ -543,22 +547,31 @@ module PDM_TO_PCM (
 
                 // 2) 再处理新 CIC 样点（用 busy_nxt，避免同拍竞态）
                 if (cic_ready) begin
-                    // DC 阻断器泄漏保底：y1∈[0,255] 时 y1>>>8=0 → 移位死区！
-                    // 大声后残余直流(≤255，∝大声尾部)永久卡死，经 FIR×166 放大成
-                    // 输出恒定直流(实测 ~61%FS) → 后级功放工作点偏移 =
-                    // "大声后持续沙沙/破音、响度正比、断电才恢复"的真根因。
-                    leak_l = dc_y1_l >>> 8;
+                    // === 2级级联高通滤波器（DC阻断 + 低频噪声压制）===
+                    // H(z) = [(1-z⁻¹)/(1-63/64·z⁻¹)]²  fc≈120Hz/级
+                    // 50Hz 衰减 -14dB，100Hz -3dB，有效压制工频及<550Hz底噪
+                    // 第1级：y1 = (x - x1_prev) + y1_prev - y1_prev/64
+                    leak_l = dc_y1_l >>> 6;
                     if (dc_y1_l > 24'sd0 && leak_l == 24'sd0) leak_l = 24'sd1;
-                    leak_r = dc_y1_r >>> 8;
+                    leak_r = dc_y1_r >>> 6;
                     if (dc_y1_r > 24'sd0 && leak_r == 24'sd0) leak_r = 24'sd1;
                     dc_l = (cic_cap_l - dc_x1_l) + (dc_y1_l - leak_l);
                     dc_r = (cic_cap_r - dc_x1_r) + (dc_y1_r - leak_r);
                     dc_x1_l <= cic_cap_l; dc_y1_l <= dc_l;
                     dc_x1_r <= cic_cap_r; dc_y1_r <= dc_r;
+                    // 第2级：级联加倍滚降至 40dB/dec
+                    leak_l = dc_y2_l >>> 6;
+                    if (dc_y2_l > 24'sd0 && leak_l == 24'sd0) leak_l = 24'sd1;
+                    leak_r = dc_y2_r >>> 6;
+                    if (dc_y2_r > 24'sd0 && leak_r == 24'sd0) leak_r = 24'sd1;
+                    dc2_l = (dc_l - dc_x2_l) + (dc_y2_l - leak_l);
+                    dc2_r = (dc_r - dc_x2_r) + (dc_y2_r - leak_r);
+                    dc_x2_l <= dc_l; dc_y2_l <= dc2_l;
+                    dc_x2_r <= dc_r; dc_y2_r <= dc2_r;
 
                     if (BYPASS_FIR != 0) begin
-                        a_l = lpf1_l + ((dc_l - lpf1_l) >>> LPF_SHIFT);
-                        a_r = lpf1_r + ((dc_r - lpf1_r) >>> LPF_SHIFT);
+                        a_l = lpf1_l + ((dc2_l - lpf1_l) >>> LPF_SHIFT);
+                        a_r = lpf1_r + ((dc2_r - lpf1_r) >>> LPF_SHIFT);
                         b_l = lpf2_l + ((a_l - lpf2_l) >>> LPF_SHIFT);
                         b_r = lpf2_r + ((a_r - lpf2_r) >>> LPF_SHIFT);
                         c_l = lpf3_l + ((b_l - lpf3_l) >>> LPF_SHIFT);
@@ -613,10 +626,10 @@ module PDM_TO_PCM (
                     end else begin
                         // 前置 LPF 再进 FIR，先砍一层高频沙沙
                         // 同型移位死区保底：正向差值<2^SHIFT 时步进为 0 会残留直流
-                        step_l = (dc_l - pre_lpf_l) >>> PRE_LPF_SHIFT;
-                        if ((dc_l > pre_lpf_l) && step_l == 24'sd0) step_l = 24'sd1;
-                        step_r = (dc_r - pre_lpf_r) >>> PRE_LPF_SHIFT;
-                        if ((dc_r > pre_lpf_r) && step_r == 24'sd0) step_r = 24'sd1;
+                        step_l = (dc2_l - pre_lpf_l) >>> PRE_LPF_SHIFT;
+                        if ((dc2_l > pre_lpf_l) && step_l == 24'sd0) step_l = 24'sd1;
+                        step_r = (dc2_r - pre_lpf_r) >>> PRE_LPF_SHIFT;
+                        if ((dc2_r > pre_lpf_r) && step_r == 24'sd0) step_r = 24'sd1;
                         p_l = pre_lpf_l + step_l;
                         p_r = pre_lpf_r + step_r;
                         pre_lpf_l <= p_l;

@@ -51,7 +51,7 @@ module i2s_clk_top(
     wire pll_4x_g;
     wire cnt_reset;
 
-    // SPI从机：MCU→FPGA单向控制，接收源选择命令
+    // SPI从机：MCU→FPGA单向控制（预留DDS频率/配置下发）
     // SPI_SCK 为独立时钟域，与 I2S 时钟(bclk/pll_4x)完全隔离
     // spi_slave 全部逻辑在 SCK 域运行，输出经 CDC 同步到 bclk 域
     wire [7:0] spi_rx_data;
@@ -67,27 +67,26 @@ module i2s_clk_top(
     );
 
     // CDC：独立SPI域(SCK) → I2S域(bclk)，2-FF同步 + 边沿检测
-    // rx_data 在 valid 同步稳定后才被采样，无亚稳态风险
     reg spi_valid_meta, spi_valid_sync, spi_valid_d;
-    reg [1:0] spi_cs_bin;
+    reg [7:0] spi_rx_sync;   // SPI接收数据同步到bclk域，预留DDS等用途
     always @(posedge bclk or negedge locked) begin
         if (!locked) begin
             spi_valid_meta <= 1'b0;
             spi_valid_sync <= 1'b0;
             spi_valid_d    <= 1'b0;
-            spi_cs_bin     <= 2'b11;  // 默认 Reset
+            spi_rx_sync    <= 8'd0;
         end else begin
             spi_valid_meta <= spi_rx_valid;
             spi_valid_sync <= spi_valid_meta;
             spi_valid_d    <= spi_valid_sync;
             if (spi_valid_sync && !spi_valid_d)
-                spi_cs_bin <= spi_rx_data[1:0];
+                spi_rx_sync <= spi_rx_data;
         end
     end
 
     // cs：00=ADC 01=RJ12 10=PDM 11=Reset（与 mux4 一致）
-    // SPI软件设定 OR 硬件开关（开关拉高即覆盖）
-    wire [1:0] cs_bin = spi_cs_bin | dev_cs_bin_switch;
+    // 仅由硬件开关控制，与SPI无关
+    wire [1:0] cs_bin = dev_cs_bin_switch;
     wire       en_adc  = (cs_bin == 2'b00);
     wire       en_rj12 = (cs_bin == 2'b01);
     wire       en_pdm  = (cs_bin == 2'b10);
@@ -193,8 +192,8 @@ module i2s_clk_top(
         .RESET     (pdm_rst_n),
         .PCM_L     (pcm_l),
         .PCM_R     (pcm_r),
-        .PCM_VALID (pcm_valid),
-        .I2S_DATA  (i2s_pdm_do)
+        .I2S_DATA  (i2s_pdm_do),
+        .READY     ()             // 帧间隙握手，PDM_TO_PCM 未用
     );
 
     // Hi3863：有音频源时开，Reset(11) 时关
@@ -206,11 +205,11 @@ module i2s_clk_top(
     wire mux4_do;
     i2s_data_mux4 mux4(
         .cs_bin(cs_bin),
-        .di0(di0),
-        .di1(di1),
-        .di2(i2s_pdm_do),
+        .di0(di0),        // ADC (00)
+        .di1(di1),        // RJ12 (01)
+        .di2(i2s_pdm_do), // PDM (10)
         .do(mux4_do),
-        .reset(reset) //高电平有效
+        .reset(reset)     // Reset (11)
     );
     assign do2 = ph_sd ? mux4_do : 1'b0;
 
